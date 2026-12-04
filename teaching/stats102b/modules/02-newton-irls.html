@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Newton's Method &amp; Fisher Scoring — Stats 102B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 4: Newton's Method &amp; Fisher Scoring</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Newton's Method, Fisher Scoring &amp; IRLS</h1>
+      <p class="lede">Using second-order curvature $H(x) = \nabla^2 f(x)$ transforms elongated bowls into circular bowls—jumping straight to the quadratic minimum and powering <code>glm()</code> via IRLS.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We derive multivariate Newton steps $x_{k+1} = x_k - H(x_k)^{-1} g(x_k)$, compare against Fisher Scoring (replacing observed Hessian with expected Fisher Information $I(\theta)$), and show how Fisher Scoring for GLMs simplifies to Iteratively Reweighted Least Squares.</p>
+          <div class="eq">$$\theta^{(t+1)} = \theta^{(t)} - \left[\nabla^2 \ell(\theta^{(t)})\right]^{-1}\nabla \ell(\theta^{(t)}), \qquad \beta^{(t+1)} = (X^\top W^{(t)} X)^{-1} X^\top W^{(t)} z^{(t)}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Quadratic local model:</b> Minimize the 2nd-order Taylor expansion of $f$ around $x_k$.</li>
+<li><b>Fisher scoring:</b> Replace $-\nabla^2 \ell(\theta)$ by positive-definite $I(\theta) = E[-\nabla^2 \ell(\theta)]$ so every step is an ascent direction.</li>
+<li><b>IRLS for logistic regression:</b> $W = \text{diag}(\hat{p}_i(1 - \hat{p}_i))$ and working response $z_i = \eta_i + (y_i - \hat{p}_i)/(\hat{p}_i(1 - \hat{p}_i))$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Non-convexity:</b> Pure Newton can head toward saddle points or maxima if $H$ is indefinite—add Hessian damping ($H + \lambda I$) or use Fisher scoring.</li>
+          </ul>
+          <div class="callout"><b>Why <code>glm()</code> converges in ~5 iterations:</b> Logistic log-likelihood is globally concave and IRLS takes full second-order Newton steps!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Multiplying by $H^{-1}$ stretches flat coordinates and shrinks steep ones so every direction has curvature $1$—turning ellipses into circles.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Newton's Method vs. Gradient Descent on Ill-Conditioned Contours</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Switch to 'Newton':</b> Regardless of $\kappa$, Newton rescales by $H^{-1}$ and reaches $(0, 0)$ in a single step on quadratic objectives.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="optim-contour"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Logistic Regression via Custom IRLS in R</span><span class="tag">Optimization II</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>irls_logit &lt;- function(X, y, max_iter = 25) {
+  b &lt;- rep(0, ncol(X))
+  for (it in seq_len(max_iter)) {
+    eta &lt;- drop(X %*% b)
+    p &lt;- 1 / (1 + exp(-eta))
+    w &lt;- p * (1 - p)
+    z &lt;- eta + (y - p) / w
+    b_new &lt;- solve(crossprod(X, w * X), crossprod(X, w * z))
+    if (max(abs(b_new - b)) &lt; 1e-8) return(b_new)
+    b &lt;- b_new
+  }
+  b
+}</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Connect Hessian conditioning and IRLS weights.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 2.1: Logistic IRLS Weights</h4>
+          <p class="goal"><b>Goal:</b> Interpret the diagonal weight matrix W in logistic regression.</p>
+          <ol class="parts"><li>In logistic IRLS, $W_{ii} = \hat{p}_i(1 - \hat{p}_i)$. Where are observations weighted heaviest—at $\hat{p}_i = 0.5$ or $\hat{p}_i = 0.99$?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $p(1-p)$ is maximized at $\hat{p}_i = 0.5$ ($W_{ii} = 0.25$) and shrinks toward $0$ at extreme probabilities ($0.99(0.01) \approx 0.01$): points near the decision boundary carry the most curvature information.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-gradient-descent.html">← Module 1: Gradient Descent &amp; Line Search</a>
+    <a href="03-em-algorithm.html">Module 3: Expectation–Maximization (EM) →</a>
+  </nav>
+</body>
+</html>

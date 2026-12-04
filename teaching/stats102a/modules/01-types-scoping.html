@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: R Types, Coercion, Vectorization &amp; Scoping — Stats 102A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 5: R Types, Coercion, Vectorization &amp; Scoping</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. R Data Structures, Vectorization &amp; Lexical Scoping</h1>
+      <p class="lede">Clean, fast R code starts with knowing how R coerces mixed types, why <code>[]</code> differs from <code>[[]]</code> on lists, why pre-allocation beats growing vectors in loops, and how functions resolve variables across environments.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From Week 1–3 discussions (including the Chutes &amp; Ladders simulation and <code>by_type()</code>), we cover R's atomic coercion hierarchy, pre-allocating memory, list indexing, and lexical scoping rules.</p>
+          <div class="eq">$$\text{logical} \prec \text{integer} \prec \text{double} \prec \text{character} \prec \text{list}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>List subsetting:</b> <code>L[i]</code> always returns a <b>list</b>; <code>L[[i]]</code> or <code>L$name</code> extracts the single underlying element.</li>
+<li><b>Memory pre-allocation:</b> Allocate <code>y &lt;- numeric(N)</code> before filling in a loop—growing <code>x[i] &lt;- i</code> copies the entire vector on every step.</li>
+<li><b>Lexical scoping:</b> R searches the function's local environment first, then the enclosing environment where the function was <i>defined</i> (not called).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Logical operators:</b> <code>&amp;</code> and <code>|</code> are element-wise for vectors; <code>&amp;&amp;</code> and <code>||</code> check only the first element inside <code>if()</code>.</li>
+<li><b><code>%/%</code> and <code>%%</code>:</b> Integer division and modulo remainders (used heavily in prime factoring and board coordinates).</li>
+          </ul>
+          <div class="callout"><b>From HW 1 Discussion:</b> Vectorized operations execute in compiled C (0.000s vs ~1.0s for a 10k loop), and pre-allocation turns quadratic copying time into linear time.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Dynamic growth is like moving apartments every time you buy a new book; pre-allocation rents a bookshelf of size $N$ once upfront.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Coercion Hierarchy &amp; Pre-Allocation Cost</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Toggle vector elements:</b> Combine <code>TRUE</code>, <code>1L</code>, <code>2.5</code>, <code>"hello"</code>, and <code>list()</code> to watch <code>typeof(c(...))</code> climb the coercion hierarchy.</li>
+<li><b>Inspect the right plot:</b> Compare $O(n^2)$ dynamic copying against $O(n)$ pre-allocation and vectorized C ops.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="r-vectorize"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Vectorization, Pre-Allocation &amp; List Indexing</span><span class="tag">HW 1 &amp; 2 Discussion</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Coercion hierarchy examples
+typeof(c(FALSE, 1L))      # &quot;integer&quot;
+typeof(c(1L, 2.5))        # &quot;double&quot;
+typeof(c(1, &quot;2&quot;))         # &quot;character&quot;
+
+# Pre-allocate before loops (HW1 Discussion)
+N &lt;- 1e5
+y &lt;- numeric(N)
+for (i in seq_len(N)) y[i] &lt;- i
+
+# List [] vs [[]]
+l1 &lt;- list(a = 1:5, b = c(&quot;x&quot;, &quot;y&quot;))
+l1[1]      # still a list of length 1
+l1[[1]]    # atomic integer vector 1:5</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Test your understanding of R coercion, vector recycling, and scoping.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 1.1: Predicting typeof() &amp; Vector Recycling</h4>
+          <p class="goal"><b>Goal:</b> Trace R's implicit coercion and recycling rules without running code.</p>
+          <ol class="parts"><li>Evaluate <code>typeof(c(list("a"), "b"))</code> and <code>typeof(mean(c(T, F, T, T, F)))</code>.</li>
+<li>What does <code>(1:6) + (1:2)</code> produce?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Mixing a list with a character produces a <code>"list"</code>. <code>mean()</code> coerces logicals to numeric <code>1/0</code> and returns a <code>"double"</code> ($0.6$).</p>
+<p><b>(b)</b> R recycles the shorter vector <code>c(1,2,1,2,1,2)</code>, yielding <code>c(2, 4, 4, 6, 6, 8)</code>.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-tidy-regex.html">Module 2: Tidy Data, dplyr, Scraping &amp; Regex →</a>
+  </nav>
+</body>
+</html>

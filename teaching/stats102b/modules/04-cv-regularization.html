@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Cross-Validation, Ridge &amp; LASSO — Stats 102B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 4: Cross-Validation, Ridge &amp; LASSO</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Cross-Validation &amp; Regularized Regression (Ridge &amp; LASSO)</h1>
+      <p class="lede">When $p$ is large or predictors are collinear, shrinking coefficients toward $0$ trades a small bias for a large drop in variance—with $L_1$ LASSO producing exact sparse zeros via soft-thresholding.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We cover $K$-fold cross-validation for tuning $\lambda$, compare Ridge ($\lambda \|\beta\|_2^2$) against LASSO ($\lambda \|\beta\|_1$), and derive coordinate-wise soft-thresholding $S_\lambda(z)$.</p>
+          <div class="eq">$$\hat{\beta}_{\text{Ridge}} = (X^\top X + \lambda I)^{-1}X^\top y, \qquad S_\lambda(z) = \text{sign}(z)\max(0, |z| - \lambda)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Standardize predictors first:</b> Penalized regression depends on variable scale—center and scale columns of $X$ before applying $\lambda$.</li>
+<li><b>$K$-fold CV:</b> Partition data into $K$ folds; train on $K-1$, evaluate prediction MSE on held-out fold, and average across folds for each $\lambda$.</li>
+<li><b>Coordinate descent for LASSO:</b> Update each $\beta_j$ using the soft-thresholding operator $S_\lambda$ on its partial residual.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Do NOT penalize the intercept $\beta_0$:</b> Center $y$ or exclude $\beta_0$ from the penalty term.</li>
+<li><b>Never tune $\lambda$ on training MSE:</b> Training MSE always favors $\lambda = 0$; always use CV or validation error.</li>
+          </ul>
+          <div class="callout"><b>Why LASSO creates zeros while Ridge doesn't:</b> The $L_1$ constraint diamond has sharp corners right on the coordinate axes, whereas the smooth $L_2$ circle almost always touches OLS ellipses off-axis!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Shrinkage acts like a tether pulling noisy correlated coefficients back toward $0$: Ridge pulls proportionally, while LASSO clips weak signals cleanly to zero.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Ridge vs. LASSO Geometry &amp; Soft-Thresholding</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide budget $t$:</b> Shrink the constraint region and observe how the OLS ellipse hits the orange $L_1$ diamond right on the $\beta_1 = 0$ axis.</li>
+<li><b>Slide unpenalized $z$:</b> Watch $S_\lambda(z)$ clamp $|z| \le \lambda$ strictly to $0$ while Ridge shrinks continuously.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ridge-lasso"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — 5-Fold Cross-Validation for Ridge Shrinkage in Base R</span><span class="tag">CV &amp; Regularization</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># 5-fold CV for Ridge regression in base R
+ridge_cv &lt;- function(X, y, lambdas, K = 5) {
+  n &lt;- nrow(X); folds &lt;- sample(rep(1:K, length.out = n))
+  sapply(lambdas, function(lam) {
+    mse &lt;- numeric(K)
+    for (k in 1:K) {
+      tr &lt;- folds != k; te &lt;- !tr
+      Xtr &lt;- scale(X[tr, ]); ytr &lt;- y[tr] - mean(y[tr])
+      Xte &lt;- scale(X[te, ], center = attr(Xtr, &quot;scaled:center&quot;), scale = attr(Xtr, &quot;scaled:scale&quot;))
+      b &lt;- solve(crossprod(Xtr) + lam * diag(ncol(Xtr)), crossprod(Xtr, ytr))
+      pred &lt;- mean(y[tr]) + drop(Xte %*% b)
+      mse[k] &lt;- mean((y[te] - pred)^2)
+    }
+    mean(mse)
+  })
+}</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Compute Ridge shrinkage and LASSO soft-threshold updates.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 4.1: Soft-Thresholding &amp; Ridge Closed Form</h4>
+          <p class="goal"><b>Goal:</b> Compute orthonormal LASSO and Ridge estimates by hand.</p>
+          <ol class="parts"><li>For an orthonormal design ($X^\top X = I$) with OLS estimate $\hat{\beta}_{\text{OLS}} = (2.5, -0.8, 0.3)^\top$ and $\lambda = 0.5$, compute both the LASSO estimate $S_{0.5}(\hat{\beta}_{\text{OLS}})$ and Ridge estimate $\hat{\beta}_{\text{OLS}}/(1 + 0.5)$.</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> LASSO: $(2.5 - 0.5,\; -(0.8 - 0.5),\; 0) = (2.0,\; -0.3,\; 0)^\top$. Ridge: $(2.5/1.5,\; -0.8/1.5,\; 0.3/1.5) \approx (1.67, -0.53, 0.20)^\top$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-em-algorithm.html">← Module 3: Expectation–Maximization (EM)</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

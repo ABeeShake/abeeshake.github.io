@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 8: Markov Chains &amp; Metropolis-Hastings (MCMC) — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 8 of 8: Markov Chains &amp; MCMC</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>8. Markov Chains &amp; Metropolis-Hastings (MCMC)</h1>
+  <p class="lede">Every sampling method so far generated independent draws. This final module relaxes independence in two steps: <b>Block A</b> develops the theory of dependent <b>Markov chains</b> and their long-run behavior, and <b>Block B</b> flips that theory in reverse via <b>Metropolis-Hastings (MCMC)</b> to design chains converging to any target distribution $f(x)$.</p>
+  <nav class="nav" aria-label="Blocks">
+    <a href="#markov-chains">Block A: Markov Chains</a>
+    <a href="#mcmc">Block B: Metropolis-Hastings (MCMC)</a>
+  </nav>
+</div>
+</header>
+
+<!-- ======================== BLOCK A: MARKOV CHAINS ======================== -->
+<section class="band" id="markov-chains">
+<div class="wrap">
+  <h2>Block A: Discrete &amp; Continuous Markov Chains</h2>
+  <p class="lede">Before building MCMC algorithms, we study forward Markov models: given a state space and a one-step rule (a transition matrix $P$ or kernel $K$), how do multi-step probabilities $v_t = v_0 P^t$ evolve, which chains forget their starting point, and when does a unique limiting distribution exist?</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview · Block A</div>
+      <h3>Markov Property, Transition Matrices &amp; Kernels</h3>
+      <p><b>What we are modeling:</b> Unlike i.i.d. draws from Modules 1–6, a <b>Markov chain</b> $\{X_t\}_{t \ge 0}$ allows each draw to depend on the current state—governed by the <b>Markov property</b> (memorylessness): given the present, the future is conditionally independent of the entire past:</p>
+      <div class="eq">$P(X_{t+1} = j \mid X_t = i, X_{t-1} = i_{t-1}, \dots, X_0 = i_0) = P(X_{t+1} = j \mid X_t = i) = P_{ij}$</div>
+      <p class="note"><b>Transition matrices vs. kernels:</b> On a finite state space $\{1, \dots, S\}$, all one-step probabilities $P_{ij}$ form an $S \times S$ <b>transition matrix</b> $P$ ($P_{ij} \ge 0$, every row sums to $1$). On a continuous state space $\mathbb{R}^d$, $P$ generalizes to a <b>transition kernel</b> $K(x, dy)$ (or transition density $k(y \mid x)$ with $\int k(y \mid x)\,dy = 1$).</p>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Core Dynamics · Block A</div>
+      <h3>Multi-Step Transitions, Stationary &amp; Limiting Laws</h3>
+      <ol class="steps">
+        <li><b>Multi-step transitions (Chapman–Kolmogorov):</b> Summing over intermediate states $k$, the $t$-step transition probability $(P^t)_{ij} = P(X_t = j \mid X_0 = i)$ equals the $(i, j)$ entry of the $t$-th matrix power $P^t = P \cdots P$ (continuous: $K^{(t)}(x, B) = \int K^{(t-1)}(x, dy)K(y, B)$).</li>
+        <li><b>Evolving state vectors:</b> Starting from initial row distribution $v_0$, the distribution at step $t$ is $v_t = v_0 P^t$.</li>
+        <li><b>Stationary distribution ($\pi$):</b> A row vector satisfying global balance $\pi P = \pi$ (continuous: $\int \pi(x)K(x, y)\,dx = \pi(y)$). If $X_0 \sim \pi$, then $X_t \sim \pi$ for all $t \ge 0$ forever.</li>
+        <li><b>Limiting distribution:</b> The long-run limit $\lim_{t\to\infty} (P^t)_{ij} = \pi_j$ independent of starting state $i$. Note that a chain can have a stationary distribution <i>without</i> a limiting distribution (cycles), or infinitely many stationary distributions (reducible classes).</li>
+      </ol>
+      <div class="eq">$v_t = v_0 P^t, \qquad \text{Stationary: } \pi P = \pi, \qquad \text{Limiting: } \lim_{t \to \infty} v_0 P^t = \pi \;\; \forall\, v_0$</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Properties · Block A</div>
+      <h3>Irreducibility, Periodicity, Recurrence &amp; Ergodicity</h3>
+      <ul class="steps">
+        <li><b>Irreducibility:</b> Every state can reach every other state in finite steps: $\forall\, i, j,\; \exists\, t \ge 1$ with $(P^t)_{ij} &gt; 0$. If not, the chain splits into disjoint or one-way classes (<i>reducible</i>).</li>
+        <li><b>Periodicity:</b> The period of state $i$ is $d(i) = \gcd\{t \ge 1 : (P^t)_{ii} &gt; 0\}$. A chain is <b>aperiodic</b> if $d(i) = 1$ for all $i$. A cyclic loop $1 \to 2 \to 3 \to 1$ has $d = 3$ and oscillates forever without converging.</li>
+        <li><b>Recurrence vs. transience:</b> Let $T_i = \inf\{t \ge 1 : X_t = i\}$ be the first return time. State $i$ is <b>recurrent</b> if $P(T_i &lt; \infty \mid X_0 = i) = 1$ (revisited infinitely often; mean return time is $1/\pi_i$), and <b>transient</b> if $P(T_i &lt; \infty \mid X_0 = i) &lt; 1$ (the chain eventually leaks out and never returns).</li>
+      </ul>
+      <div class="callout"><b>Fundamental Theorem &amp; Nice to have:</b> Any finite chain that is <b>irreducible and aperiodic</b> is automatically positive recurrent and ergodic: a <i>unique</i> stationary distribution $\pi$ exists, equals the limiting distribution $\lim_{t\to\infty} v_0 P^t = \pi$, and time averages match $\pi$ ($\frac{1}{T}\sum_{t=1}^T \mathbf{1}\{X_t = i\} \to \pi_i$). Having self-loops ($P_{ii} &gt; 0$) guarantees aperiodicity immediately, and strong cross-transitions speed up mixing.</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Intuition · Block A</div>
+      <h3>Mixing Away Initial Conditions Over Repeated Steps</h3>
+      <p>Because the next step depends only on where the chain stands right now, multiplying by transition matrix $P$ step after step ($v_t = v_0 P^t$) gradually mixes probabilities across connected states toward a stationary balance $\pi P = \pi$.</p>
+      <p class="note">When every state can reach every other (<b>irreducible</b>) without getting trapped in a fixed modular loop (<b>aperiodic</b>), repeated mixing eventually erases all memory of the starting state $v_0$, pulling $v_t \to \pi$ smoothly. Conversely, probability in a <b>transient</b> state leaks out without returning (draining to $0$), and isolated closed classes settle to different equilibria depending on where the chain started.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px">Visualization 1 (Block A): Transition Matrix $P$, Multi-Step $P^t$, &amp; Structural Regimes</h3>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab A1</div>
+    <h3>Controls for Transition Matrix, Graph &amp; $t$-Step Powers</h3>
+    <ul class="steps">
+      <li><b>Regime presets (<i>Ergodic Weather</i>, <i>Periodic 3-Cycle</i>, <i>Transient State 1</i>, <i>Disjoint Recurrent Classes</i>):</b> Loads four classic transition matrices demonstrating unique limits vs. period-$3$ cycling vs. transient leakage vs. multiple stationary distributions. You can also edit any entry of $P$ manually (rows auto-normalize).</li>
+      <li><b>Starting state buttons (<i>Start: 1, 2, 3</i>) &amp; Time step slider $t$:</b> Picks initial $v_0$ and computes $v_t = v_0 P^t$ and the full $t$-step matrix $P^t$, highlighting node occupancy in the directed graph and diagnosing structural properties in the verdict box.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <div class="eq">$v_t = v_0 P^t, \quad \text{Stationary } \pi P = \pi \quad (\text{Irreducible} + \text{aperiodic} \implies \text{unique limit } \pi)$</div>
+      <div class="btns" style="margin-top:6px">
+        <button type="button" data-mcpreset="weather">Ergodic (Weather)</button>
+        <button type="button" data-mcpreset="cycle">Periodic 3-Cycle ($d=3$)</button>
+        <button type="button" data-mcpreset="transient">Transient State 1</button>
+        <button type="button" data-mcpreset="multi">2 Disjoint Classes</button>
+      </div>
+      <p class="note" style="margin-top:8px">Row-stochastic transition matrix $P$ (rows = State 1, State 2, State 3; rows normalize to $1$):</p>
+      <div class="mc-mat" id="mcMat"></div>
+      <div class="btns">
+        <button type="button" data-mcstart="0">Start: State 1</button>
+        <button type="button" data-mcstart="1">Start: State 2</button>
+        <button type="button" data-mcstart="2">Start: State 3</button>
+      </div>
+      <label for="mcT"><span>Multi-step horizon $t$</span><output id="mcTv">2</output></label>
+      <input type="range" id="mcT" min="0" max="30" step="1" value="2">
+      <div class="verdict" id="mcChainVerdict"></div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">$P(X_t = 1)$</div><div class="v" id="mcP0"></div></div>
+        <div class="stat"><div class="k">$P(X_t = 2)$</div><div class="v" id="mcP1"></div></div>
+        <div class="stat"><div class="k">$E[X_t \mid X_0]$</div><div class="v" id="mcEW" style="color:var(--ind)"></div></div>
+      </div>
+      <div id="mcBars"></div>
+      <div class="fig short" id="mcGraph" style="margin-top:12px"><svg></svg></div>
+      <p class="note" style="margin-top:10px"><b>$t$-step transition matrix $P^t$</b> (row $i$, col $j$ gives $P(X_t = j \mid X_0 = i)$):</p>
+      <div id="mcPtGrid" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px">Visualization 2 (Block A): Multi-Step Convergence Curves &amp; Simulated Sample Path</h3>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab A2</div>
+    <h3>Controls for Time-Evolution &amp; Recurrence Simulation</h3>
+    <ul class="steps">
+      <li><b>Synced with Matrix $P$ &amp; Start State $X_0$:</b> Automatically updates whenever you switch presets, edit $P$, or pick a different starting state above.</li>
+      <li><b>Top Plot (Exact Multi-Step Probabilities $v_t$ for $t = 0\dots 25$):</b> Plots $P(X_t = 1)$, $P(X_t = 2)$, and $P(X_t = 3)$ simultaneously—revealing smooth convergence to $\pi$ for ergodic chains, non-decaying waves for periodic chains, decay to $0$ for transient states, and starting-state dependence when reducible.</li>
+      <li><b>Bottom Plot &amp; <i>Simulate new 150-step path</i> button:</b> Runs one random trajectory $X_0, \dots, X_{150}$ and displays empirical visit fractions and return counts, letting you see transient states go silent after early steps while recurrent states keep getting revisited.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><div class="k">Emp. Share State 1 (Visits)</div><div class="v" id="mcSim1" style="font-size:17px"></div></div>
+        <div class="stat"><div class="k">Emp. Share State 2 (Visits)</div><div class="v" id="mcSim2" style="font-size:17px"></div></div>
+        <div class="stat"><div class="k">Emp. Share State 3 (Visits)</div><div class="v" id="mcSim3" style="font-size:17px"></div></div>
+      </div>
+      <div class="btns" style="margin-top:4px"><button type="button" id="mcSimRun">Simulate new 150-step path</button></div>
+      <div class="verdict" id="mcSimVerdict"></div>
+      <p class="note">Compare the empirical visit shares $\frac{1}{150}\sum_{t=1}^{150}\mathbf{1}\{X_t = i\}$ from one long chain against the exact limiting probabilities $v_t$ on the right (Ergodic Theorem).</p>
+    </div>
+    <div class="card">
+      <div class="fig short" id="mcTrajFig"><svg></svg></div>
+      <div class="fig short" id="mcPathFig" style="margin-top:10px"><svg></svg></div>
+      <div class="key" id="mcTrajKey">
+        <span style="color:var(--ind)">Indigo: State 1</span>
+        <span style="color:var(--org)">Orange: State 2</span>
+        <span style="color:var(--ok)">Teal/Green: State 3</span>
+      </div>
+    </div>
+  </div>
+
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Multi-Step Power $v_0 P^t$, Stationary $\pi$, &amp; Simulated Path</span><span class="tag">Week 8 · HW7 Q2</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># 1) Island Weather Markov Chain (Week 8 / HW7 Q2): multi-step v_t = v_0 P^t
+P &lt;- matrix(c(0.6,0.3,0.1, 0.5,0.4,0.1, 0.2,0.2,0.6), nrow = 3, byrow = TRUE)
+v2 &lt;- c(0, 0, 1) %*% (P %*% P); c(v2 = v2, expected_state = sum((1:3) * v2)) # 2.06
+
+# 2) Stationary distribution pi satisfying pi %*% P = pi (left eigenvector for lambda = 1)
+eig &lt;- eigen(t(P))
+pi_stat &lt;- Re(eig$vectors[, which.min(abs(eig$values - 1))])
+pi_stat &lt;- pi_stat / sum(pi_stat)
+
+# 3) Simulate 2,000 steps and verify Ergodic Theorem empirical shares match pi
+set.seed(102); T_steps &lt;- 2000; X &lt;- integer(T_steps); X[1] &lt;- 3
+for (t in 2:T_steps) X[t] &lt;- sample(1:3, size = 1, prob = P[X[t - 1], ])
+rbind(empirical = prop.table(table(X)), stationary = pi_stat)</code></pre></div>
+  </details>
+
+  <h3 style="margin-top:26px">Markov Chain Practice Problems (Similar to HW #7 Q2)</h3>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 8.1: Multi-Step Powers $v_0 P^t$, Expectations &amp; Stationary $\pi$</h4>
+      <p class="goal"><b>Overarching goal:</b> Compute finite-horizon Markov probabilities using the Markov property, evaluate expected states $E[X_t \mid X_0]$, and connect long-run distributions to global balance $\pi P = \pi$.</p>
+      <ol class="parts">
+        <li>For the Island Weather transition matrix $P = \begin{bmatrix}0.6 &amp; 0.3 &amp; 0.1\\ 0.5 &amp; 0.4 &amp; 0.1\\ 0.2 &amp; 0.2 &amp; 0.6\end{bmatrix}$ over states $\{1:\text{Rainy},\, 2:\text{Cloudy},\, 3:\text{Sunny}\}$, use the Markov property and Chapman–Kolmogorov multiplication $v_t = v_0 P^t$ starting at Sunny ($v_0 = [0, 0, 1]$) to compute $v_1$ and $v_2$ by hand.</li>
+        <li>Compute $E[X_2 \mid X_0 = 3] = \sum_{j=1}^3 j\,(v_2)_j$ cleanly from $v_2$.</li>
+        <li>Write out the linear equations for the stationary distribution $\pi P = \pi$ (together with $\pi_1 + \pi_2 + \pi_3 = 1$), solve for $\pi$, and explain why $\lim_{t\to\infty} v_0 P^t = \pi$ regardless of $v_0$.</li>
+        <li>Verify $v_2$, $E[X_2 \mid X_0 = 3]$, stationary $\pi$, and empirical visit proportions of a $10{,}000$-step simulated Markov chain in R.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Starting from Sunny gives $v_1 = v_0 P = \text{row } 3 \text{ of } P = [0.2,\, 0.2,\, 0.6]$. Multiplying again by $P$ computes $v_2 = v_1 P$: $(v_2)_1 = 0.2(0.6)+0.2(0.5)+0.6(0.2) = 0.34$, $(v_2)_2 = 0.2(0.3)+0.2(0.4)+0.6(0.2) = 0.26$, and $(v_2)_3 = 0.2(0.1)+0.2(0.1)+0.6(0.6) = 0.40$, so $v_2 = [0.34,\, 0.26,\, 0.40]$.</p>
+        <p><b>(b)</b> Weighting state labels $\{1, 2, 3\}$ by $v_2$ gives $E[X_2 \mid X_0 = 3] = 1(0.34) + 2(0.26) + 3(0.40) = 2.06$.</p>
+        <p><b>(c)</b> Solving $\pi_3 = 0.1\pi_1 + 0.1\pi_2 + 0.6\pi_3 \implies 0.4\pi_3 = 0.1(1 - \pi_3) \implies \pi_3 = 0.20$. Then $\pi_1 + \pi_2 = 0.80$, and using the first-column balance $0.6\pi_1 + 0.5\pi_2 + 0.2(0.20) = \pi_1$ gives $0.5\pi_2 + 0.04 = 0.4(0.80 - \pi_2) \implies 0.9\pi_2 = 0.28 \implies \pi_2 = 14/45 \approx 0.3111$ and $\pi_1 = 22/45 \approx 0.4889$. Because every entry $P_{ij} &gt; 0$, the chain is irreducible and aperiodic ($d = 1$), guaranteeing $\lim_{t\to\infty} v_0 P^t = \pi$ from every starting distribution.</p>
+        <p><b>(d)</b> Running matrix powers, `eigen(t(P))`, and a $10{,}000$-step random trajectory in R matches $v_2 = [0.34, 0.26, 0.40]$, $2.06$, and $\pi = (22/45, 14/45, 9/45)$ closely.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+P &lt;- matrix(c(0.6,0.3,0.1, 0.5,0.4,0.1, 0.2,0.2,0.6), nrow = 3, byrow = TRUE)
+v2 &lt;- c(0, 0, 1) %*% P %*% P
+pi_th &lt;- c(22/45, 14/45, 9/45)
+X &lt;- integer(10000); X[1] &lt;- 3
+for (t in 2:10000) X[t] &lt;- sample(1:3, 1, prob = P[X[t - 1], ])
+list(v2 = drop(v2), EW2 = sum((1:3) * v2), emp = prop.table(table(X)), exact_pi = pi_th)</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 8.2: Irreducibility, Periodicity &amp; Lazy Self-Loops</h4>
+      <p class="goal"><b>Overarching goal:</b> See why irreducibility and recurrence guarantee a stationary distribution $\pi$, yet aperiodicity is still required for $P^t$ to converge to a limiting distribution.</p>
+      <ol class="parts">
+        <li>Inspect $P_1 = \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$: verify that it is irreducible and recurrent, find all return times $\{t \ge 1 : (P_1^t)_{11} &gt; 0\}$ to compute period $d(1)$, and solve $\pi P_1 = \pi$.</li>
+        <li>Compute $P_1^t$ for odd vs. even $t$ and explain why $P_1$ has a unique stationary distribution $\pi$ but <b>no limiting distribution</b>.</li>
+        <li>Now create a "lazy" Markov chain $P_2 = \frac{1}{2}I_2 + \frac{1}{2}P_1 = \begin{bmatrix}0.5 &amp; 0.5\\ 0.5 &amp; 0.5\end{bmatrix}$. Show that $\pi = [0.5, 0.5]$ remains stationary for $P_2$, compute its period, and find $\lim_{t\to\infty} v_0 P_2^t$.</li>
+        <li>Compare the running distribution $v_t$ for $t = 1, \dots, 6$ (starting from $v_0 = [1, 0]$) under $P_1$ vs. $P_2$ in R.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> State $1$ moves to $2$ w.p. $1$ and state $2$ moves to $1$ w.p. $1$, so both states reach each other (<b>irreducible</b>) and return every $2$ steps w.p. $1$ (<b>recurrent</b>). Return times to state $1$ are $\{2, 4, 6, \dots\}$, giving period $d(1) = \gcd(2, 4, 6, \dots) = 2$. Solving $[\pi_1, \pi_2]P_1 = [\pi_2, \pi_1] = [\pi_1, \pi_2]$ yields unique $\pi = [0.5, 0.5]$.</p>
+        <p><b>(b)</b> By matrix multiplication, $P_1^2 = I_2$, so $P_1^t = P_1$ for all odd $t$ and $P_1^t = I_2$ for all even $t$. Starting from $v_0 = [1, 0]$, $v_t$ bounces forever between $[1, 0]$ and $[0, 1]$ instead of settling to $[0.5, 0.5]$—so no limiting distribution exists.</p>
+        <p><b>(c)</b> Checking stationary balance: $\pi P_2 = \pi(\frac{1}{2}I_2 + \frac{1}{2}P_1) = \frac{1}{2}\pi + \frac{1}{2}\pi = \pi$, so adding self-loops never alters stationary $\pi$. Because $(P_2)_{11} = 0.5 &gt; 0$, return time $t = 1$ is possible, giving period $d = 1$ (<b>aperiodic</b>). Thus $P_2$ is ergodic and converges in $1$ step directly to $\pi = [0.5, 0.5]$.</p>
+        <p><b>(d)</b> Printing $v_t$ for $t = 1\dots 6$ in R clearly contrasts eternal oscillation under $P_1$ against immediate convergence under lazy $P_2$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>P1 &lt;- matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE)
+P2 &lt;- 0.5 * diag(2) + 0.5 * P1
+step_probs &lt;- function(P, T_max = 6) {
+  out &lt;- matrix(0, T_max, 2); v &lt;- c(1, 0)
+  for (t in 1:T_max) { v &lt;- v %*% P; out[t, ] &lt;- v }
+  out
+}
+cbind(t = 1:6, P1_state1 = step_probs(P1)[, 1], P2_state1 = step_probs(P2)[, 1])</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 8.3: Recurrence vs. Transience &amp; Multiple Stationary Laws</h4>
+      <p class="goal"><b>Overarching goal:</b> Classify transient and absorbing recurrent classes in a reducible chain, and derive starting-state-dependent limiting absorption probabilities.</p>
+      <ol class="parts">
+        <li>Examine $P = \begin{bmatrix}0.4 &amp; 0.4 &amp; 0.2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$ over states $\{1, 2, 3\}$. Is this chain irreducible? Classify each state as <b>recurrent</b> or <b>transient</b>.</li>
+        <li>Verify that <i>every</i> vector of the form $\pi = (0,\, \alpha,\, 1 - \alpha)$ for $\alpha \in [0, 1]$ satisfies $\pi P = \pi$ (infinitely many stationary distributions).</li>
+        <li>Starting from transient State $1$ ($X_0 = 1$), use first-step conditioning $q = 0.4\,q + 0.4(1) + 0.2(0)$ to compute the exact absorption probability $\lim_{t\to\infty} P(X_t = 2 \mid X_0 = 1)$.</li>
+        <li>Simulate $2{,}000$ independent absorbing paths starting at $X_0 = 1$ in R to verify the $(2/3, 1/3)$ absorption split and track how quickly State $1$ stops being visited.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> State $2$ only transitions to $2$ and State $3$ only transitions to $3$ (cannot reach each other or return to $1$), so the chain is <b>reducible</b>. States $2$ and $3$ are <b>absorbing recurrent</b> states ($P(T_i &lt; \infty \mid X_0 = i) = 1$). State $1$ has probability $0.6$ at every step of leaking permanently into $\{2, 3\}$ and never returning ($P(\text{never return} \mid X_0 = 1) \ge 0.6 &gt; 0$), so State $1$ is <b>transient</b>.</p>
+        <p><b>(b)</b> Multiplying gives $[0,\, \alpha,\, 1-\alpha] P = [0\cdot 0.4,\, 0\cdot 0.4 + \alpha\cdot 1,\, 0\cdot 0.2 + (1-\alpha)\cdot 1] = [0,\, \alpha,\, 1-\alpha]$. Any probability weight placed purely across the two closed recurrent states stays invariant—yielding uncountably many stationary distributions.</p>
+        <p><b>(c)</b> Let $q = P(\text{eventually hit } 2 \mid X_0 = 1)$. After one step from State $1$, with prob. $0.4$ we stay at $1$ (facing the same absorption probability $q$ by the Markov property), w.p. $0.4$ we land in absorbing State $2$ ($1$), and w.p. $0.2$ we land in absorbing State $3$ ($0$): $q = 0.4q + 0.4 \implies 0.6q = 0.4 \implies q = 2/3$. Thus $\lim_{t\to\infty} v_t = [0, 2/3, 1/3]$ from $X_0 = 1$, whereas starting at $X_0 = 2$ gives $[0, 1, 0]$.</p>
+        <p><b>(d)</b> Simulating $2{,}000$ runs from $X_0 = 1$ until hitting $\{2, 3\}$ confirms $\approx 66.7\%$ absorb into State $2$ and mean steps in transient State $1$ equals $1/(1 - 0.4) = 5/3 \approx 1.67$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+sim_abs &lt;- function() {
+  x &lt;- 1; visits_1 &lt;- 1
+  while (x == 1) {
+    x &lt;- sample(1:3, 1, prob = c(0.4, 0.4, 0.2))
+    if (x == 1) visits_1 &lt;- visits_1 + 1
+  }
+  c(final = x, visits_state1 = visits_1)
+}
+res &lt;- replicate(2000, sim_abs())
+c(prob_abs_2 = mean(res["final", ] == 2), mean_visits_1 = mean(res["visits_state1", ]))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ======================== BLOCK B: METROPOLIS-HASTINGS (MCMC) ======================== -->
+<section class="band" id="mcmc">
+<div class="wrap">
+  <h2>Block B: Metropolis-Hastings &amp; MCMC Sampling</h2>
+  <p class="lede">Block A asked: <i>"Given transition kernel $K$, what stationary distribution $\pi$ does it converge to?"</i> MCMC flips that question around: <i>"Given an arbitrary target density $f(x) = \tilde{f}(x)/Z$, how can we design a Markov transition kernel whose unique limiting distribution IS $f(x)$?"</i></p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview · Block B</div>
+      <h3>Motivation &amp; Why Rejection / Importance Sampling Break</h3>
+      <p><b>Problem we are solving:</b> In high-dimensional Bayesian posteriors, $f(\mathbf{x}) = \tilde{f}(\mathbf{x})/Z$ has an intractable normalizing constant $Z$ and spans dozens of dimensions. Rejection Sampling's bounding constant $M$ explodes exponentially with dimension, and Importance Sampling weights degenerate to $\text{ESS} \approx 1$.</p>
+      <p class="note"><b>What we already know:</b> We can evaluate the unnormalized ratio $\tilde{f}(Y)/\tilde{f}(X_t)$ pointwise (so $Z$ cancels identically). Instead of insisting on independent draws, Metropolis-Hastings builds an ergodic Markov chain whose stationary distribution equals $f(x)$.</p>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Algorithm · Block B</div>
+      <h3>The Metropolis-Hastings (M-H) Algorithm</h3>
+      <ol class="steps">
+        <li><b>Initialize:</b> Pick a starting point $X_0$ inside the support of $f$.</li>
+        <li><b>Propose candidate:</b> Given current state $X_{t-1}$, draw $Y \sim g(\cdot \mid X_{t-1})$ from an easy proposal kernel.</li>
+        <li><b>Compute Hastings acceptance probability:</b> $r(X_{t-1}, Y) = \min\!\left(1,\, \frac{f(Y)\, g(X_{t-1} \mid Y)}{f(X_{t-1})\, g(Y \mid X_{t-1})}\right)$ (symmetric $g(y\mid x) = g(x\mid y)$ simplifies to $\min(1, f(Y)/f(X_{t-1}))$).</li>
+        <li><b>Accept or repeat:</b> Draw $u \sim \text{Unif}(0, 1)$. Set $X_t = Y$ if $u \le r$; otherwise stay at $X_t = X_{t-1}$ (crucial). Discard an initial burn-in prefix.</li>
+      </ol>
+      <div class="eq">$r(X_t, Y) = \min\!\left(1,\, \frac{f(Y)\, g(X_t \mid Y)}{f(X_t)\, g(Y \mid X_t)}\right)$</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Conditions · Block B</div>
+      <h3>Detailed Balance &amp; Convergence Diagnostics</h3>
+      <ul class="steps">
+        <li><b>Detailed balance (reversibility):</b> $f(x)Q(x, y) = f(y)Q(y, x)$ guarantees $f$ is stationary ($\int f(x)Q(x,y)\,dx = f(y)$). Leaving out the Hastings factor $g(X_t\mid Y)/g(Y\mid X_t)$ on asymmetric proposals violates detailed balance and converges to the wrong target.</li>
+        <li><b>Irreducibility &amp; aperiodicity:</b> The proposal $g$ must allow the chain to visit the entire support of $f$, and rejecting with positive probability creates self-loops ($X_t = X_{t-1}$) that ensure aperiodicity.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Tuning proposal spread $C$ to a "Goldilocks" scale avoids tiny creeping steps ($C \ll 1$, high acceptance but lag-1 ACF $\approx 1$) and constant rejections ($C \gg 1$, sticky flat plateaus), maximizing Effective Sample Size $\text{ESS} = \frac{n}{1 + 2\sum_{k=1}^\infty \rho_k}$ after discarding burn-in.</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">Intuition · Block B</div>
+      <h3>Balancing Step Flow &amp; Why Rejected Moves Stay Put</h3>
+      <p>Instead of starting from a transition matrix and solving for $\pi$, Metropolis-Hastings starts from a target density $f(x)$ and sets up a balancing rule: between any two points $x$ and $y$, average probability flow $f(x)Q(x \to y)$ must match return flow $f(y)Q(y \to x)$ (<b>detailed balance</b>), ensuring $\int f(x)Q(x, y)\,dx = f(y)$.</p>
+      <p class="note">Setting acceptance probability $r(x, y) = \min\!\left(1, \frac{f(y)g(x\mid y)}{f(x)g(y\mid x)}\right)$ moves readily toward higher-target regions (adjusted for any proposal asymmetry) and accepts downhill steps less often. Crucially, whenever a proposed move $Y$ is rejected, keeping $X_t = X_{t-1}$ instead of discarding the step makes the chain linger proportionally longer at high-density regions so long-run sample shares match $f(x)$.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px">Visualization 1 (Block B): Step-by-Step Metropolis-Hastings Mechanics</h3>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab B1</div>
+    <h3>Controls for Tracing One Iteration &amp; Growing the Sample</h3>
+    <ul class="steps">
+      <li><b>Target / Proposal dropdown (<code>mhsMode</code>):</b> Switches between a <i>Symmetric Random Walk</i> on $N(0,1)$ (where $g(X\mid Y)/g(Y\mid X) = 1$) and an <i>Asymmetric $\text{Exp}(1/X_t)$ Proposal</i> on $\text{Exp}(1)$ (where the Hastings correction factor is essential).</li>
+      <li><b>Proposal half-width $C$ slider (<code>mhsC</code>, symmetric mode):</b> Widens or narrows the orange proposal box $[X_{t-1}-C, X_{t-1}+C]$ around the current state.</li>
+      <li><b>Step buttons (<i>Step 1 iteration</i>, <i>Run 25 steps</i>, <i>Run 200 steps</i>, <i>Reset chain</i>):</b> Steps through candidate proposal $Y$, target ratio $f(Y)/f(X)$, Hastings factor, coin flip $u$ vs. acceptance prob $r$, and adds $Y$ (if accepted) or repeats $X_{t-1}$ (if rejected) into the sample histogram and trace below.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <div class="eq" id="mhsEq">$r(X, Y) = \min\!\left(1,\; \frac{f(Y)}{f(X)} \cdot \frac{g(X \mid Y)}{g(Y \mid X)}\right)$</div>
+      <label for="mhsMode"><span>Target density &amp; proposal kernel</span></label>
+      <select id="mhsMode">
+        <option value="sym">Symmetric: Target N(0, 1), Proposal Unif(X - C, X + C)</option>
+        <option value="asym">Asymmetric: Target Exp(1), Proposal Exp(rate = 1 / X)</option>
+      </select>
+      <label for="mhsC" id="mhsCLab"><span>Proposal half-width $C$</span><output id="mhsCv">1.2</output></label>
+      <input type="range" id="mhsC" min="0.2" max="4.0" step="0.1" value="1.2">
+      <div class="btns" style="margin-top:10px">
+        <button type="button" id="mhsOne">Step 1 iteration</button>
+        <button type="button" id="mhsMany">Run 25 steps</button>
+        <button type="button" id="mhs200">Run 200 steps</button>
+        <button type="button" id="mhsReset">Reset chain</button>
+      </div>
+      <div class="verdict" id="mhsVerdict"></div>
+      <p class="note" style="margin-top:10px"><b>Key difference from Rejection Sampling:</b> When $u &gt; r$, M-H does <i>not</i> throw the iteration away—it sets $X_t = X_{t-1}$ and records the current state again in the histogram (visible as flat plateaus in the bottom trace).</p>
+    </div>
+
+    <div class="card">
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat"><div class="k">From $X \to Y$</div><div class="v" id="mhsXY" style="font-size:17px">—</div></div>
+        <div class="stat"><div class="k">Target $\times$ Hastings</div><div class="v" id="mhsRat" style="font-size:16px">—</div></div>
+        <div class="stat"><div class="k">Accept $r$ vs. $u$</div><div class="v" id="mhsRU" style="font-size:16px">—</div></div>
+        <div class="stat"><div class="k">Outcome &amp; Size $n$</div><div class="v" id="mhsOut" style="font-size:16px">—</div></div>
+      </div>
+      <div class="fig short" id="mhsPdfBox" style="height:260px"><svg id="mhsPdfSvg" viewBox="0 0 620 260"></svg></div>
+      <div class="fig short" id="mhsTraceBox" style="height:145px;margin-top:10px"><svg id="mhsTraceSvg" viewBox="0 0 620 145"></svg></div>
+      <div class="key">
+        <span style="color:var(--ind)">Indigo: Target $f(x)$, sample histogram &amp; current $X_{t-1}$ (● Moved)</span>
+        <span style="color:var(--org)">Orange: Proposal $g(y \mid X_{t-1})$ &amp; candidate $Y$ (■ Repeated stay)</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px">Visualization 2 (Block B): M-H Mixing, Burn-In &amp; Autocorrelation Diagnostics</h3>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab B2</div>
+    <h3>Controls for Metropolis-Hastings Mixing, Burn-In &amp; ACF</h3>
+    <ul class="steps">
+      <li><b>Diagnostic presets (<i>Good</i>, <i>Too small</i>, <i>Burn-in</i>, <i>Too large</i>):</b> Jumps immediately to four classic MCMC behaviors on $N(0,1)$ with uniform random-walk proposal $Y \sim \text{Unif}(X_{t-1} - C, X_{t-1} + C)$.</li>
+      <li><b>Proposal spread $C$ &amp; Initial state $X_0$ sliders:</b> Dragging $C \to 0.1$ spikes acceptance near $98\%$ while trace moves sluggishly (ACF near $1$); $C = 25$ produces flat rejected plateaus; $X_0 = 10$ shows the initial transient drift into the stationary region.</li>
+      <li><b>Burn-in slider &amp; <i>Run M-H chain</i> button:</b> Shifts the orange vertical cutoff line on the trace plot, recalculating post-burn-in mean and autocorrelation (ACF lags $1\text{–}40$) without re-running the chain.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <div class="eq">Target $N(0,1)$, proposal $Y \sim \text{Unif}(X_{t-1} - C,\; X_{t-1} + C) \implies r = \min\!\left(1,\, e^{-\frac{1}{2}(Y^2 - X_{t-1}^2)}\right)$</div>
+      <div class="btns" style="margin-top:6px">
+        <button type="button" data-mhpreset="good">$X_0=0, C=1$ (Good)</button>
+        <button type="button" data-mhpreset="small">$X_0=0, C=0.1$ (Too small)</button>
+        <button type="button" data-mhpreset="burn">$X_0=10, C=1$ (Burn-in)</button>
+        <button type="button" data-mhpreset="big">$X_0=0, C=25$ (Too large)</button>
+      </div>
+      <label for="mhC"><span>Proposal spread $C$</span><output id="mhCv">1.0</output></label>
+      <input type="range" id="mhC" min="0.1" max="30" step="0.1" value="1.0">
+      <label for="mhX0"><span>Initial state $X_0$</span><output id="mhX0v">0</output></label>
+      <input type="range" id="mhX0" min="-10" max="10" step="1" value="0">
+      <label for="mhBurn"><span>Burn-in iterations discarded</span><output id="mhBurnv">200</output></label>
+      <input type="range" id="mhBurn" min="0" max="1000" step="50" value="200">
+      <div class="btns"><button type="button" id="mhRun">Run M-H chain ($n = 2500$)</button></div>
+      <div class="verdict" id="mhVerdict"></div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Acceptance rate</div><div class="v" id="mhAcc"></div></div>
+        <div class="stat"><div class="k">Post-burn-in mean</div><div class="v" id="mhMean" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Lag-1 ACF</div><div class="v" id="mhAcf1" style="color:var(--org)"></div></div>
+      </div>
+      <div class="fig short" id="mhTrace"><svg></svg></div>
+      <div class="fig short" id="mhAcfFig" style="margin-top:10px"><svg></svg></div>
+      <div class="key">
+        <span style="color:var(--ind)">Top: Trace plot $X_t$ (vertical dashed $=$ burn-in)</span>
+        <span style="color:var(--org)">Bottom: Autocorrelation (ACF) lags $1\text{–}40$</span>
+      </div>
+    </div>
+  </div>
+
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Symmetric Metropolis-Hastings for $N(0,1)$ &amp; ACF</span><span class="tag">Ch 6-2 · HW8</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Symmetric Metropolis-Hastings for N(0,1) (Ch 6-2)
+set.seed(102)
+n &lt;- 10000; X &lt;- numeric(n); X[1] &lt;- 0; C &lt;- 1; acc &lt;- 0
+for (t in 2:n) {
+  Y &lt;- runif(1, X[t - 1] - C, X[t - 1] + C)
+  if (runif(1) &lt;= exp(-0.5 * (Y^2 - X[t - 1]^2))) { X[t] &lt;- Y; acc &lt;- acc + 1 } else X[t] &lt;- X[t - 1]
+}
+c(acc_rate = acc / (n - 1), mean = mean(X[501:n]), sd = sd(X[501:n]))
+acf(X[501:n], lag.max = 40)</code></pre></div>
+  </details>
+
+  <h3 style="margin-top:26px">MCMC Practice Problems (Similar to HW #8)</h3>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 8.4: Practical vs. Theoretical Irreducibility in Bimodal M-H</h4>
+      <p class="goal"><b>Overarching goal:</b> Distinguish mathematical irreducibility from practical mode trapping when running random-walk Metropolis on a bimodal Gaussian mixture $f(x) = 0.5\,\phi(x + 6) + 0.5\,\phi(x - 6)$, where $\phi(z) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}$ denotes the standard Normal $N(0, 1)$ density.</p>
+      <ol class="parts">
+        <li>Starting at $X_0 = -6$ with uniform step proposal $Y \mid X_t \sim \text{Unif}(X_t - C,\, X_t + C)$ and $C = 0.5$, explain why the chain is <i>theoretically</i> irreducible (can reach $+6$ in finite steps).</li>
+        <li>Compute the density at the valley midpoint $x = 0$ compared to the peak $x = -6$, and explain why a $C = 0.5$ chain suffers practical trapping (pseudo-convergence) over $n = 5{,}000$ draws.</li>
+        <li>Why does enlarging the proposal spread to $C = 8.0$ cure this failure without changing the target stationary distribution?</li>
+        <li>Verify both chains in R (`n = 5000`), comparing acceptance rate, `mean(X &gt; 0)`, and sample mean against truth $0$.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> From $-6$ with half-width $C = 0.5$, any sequence of $24$ consecutive $+0.5$ steps moves cleanly to $+6$ (each single step has positive proposal density and positive acceptance probability), so every region communicates in finite steps—making the Markov kernel theoretically irreducible.</p>
+        <p><b>(b)</b> At $x = -6$, $f(-6) \approx 0.5\,\phi(0) \approx 0.20$. At the separating valley $x = 0$, $f(0) = \phi(6) \approx 6.08 \times 10^{-9}$, so crossing the valley step-by-step requires surviving acceptance ratios of order $10^{-8}$. Thus $C = 0.5$ stays stranded in the negative mode over $5{,}000$ draws, misleading trace plots into thinking the chain converged to $N(-6, 1)$.</p>
+        <p><b>(c)</b> Widening $C = 8.0$ allows proposals directly from $-6$ across the zero valley into $[-6 + 8 = +2, \dots]$ around $+6$ in a single jump—bypassing $x = 0$ completely while symmetric Metropolis ratio $\min(1, f(Y)/f(X_t))$ preserves exact detailed balance for $f$.</p>
+        <p><b>(d)</b> Running both in R yields `prob_pos = 0` for $C = 0.5$ versus `prob_pos ≈ 0.50` and sample mean $\approx 0$ for $C = 8.0$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+f_bimod &lt;- function(x) 0.5 * dnorm(x, -6, 1) + 0.5 * dnorm(x, 6, 1)
+mh_bimod &lt;- function(C, n = 5000) {
+  X &lt;- numeric(n); X[1] &lt;- -6; acc &lt;- 0
+  for (t in 2:n) {
+    Y &lt;- runif(1, X[t - 1] - C, X[t - 1] + C)
+    if (runif(1) &lt;= f_bimod(Y) / f_bimod(X[t - 1])) { X[t] &lt;- Y; acc &lt;- acc + 1 } else X[t] &lt;- X[t - 1]
+  }
+  c(acc_rate = acc / (n - 1), prob_pos = mean(X &gt; 0), mean = mean(X))
+}
+rbind(C_0.5 = mh_bimod(0.5), C_8.0 = mh_bimod(8.0))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 8.5: Asymmetric Hastings Ratio &amp; Effective Sample Size</h4>
+      <p class="goal"><b>Overarching goal:</b> Verify why asymmetric proposals (like $\chi^2$ and Gamma in HW #8) require the $g(x\mid y)/g(y\mid x)$ Hastings factor when sampling $f(x) = e^{-x}$ ($x &gt; 0$) via $Y \mid X_t \sim \text{Exp}(1/X_t)$.</p>
+      <ol class="parts">
+        <li>Write the proposal density $g(y \mid x) = \frac{1}{x}e^{-y/x}$ and derive the exact M-H acceptance ratio $r(x, y) = \min\!\left(1, \frac{f(y)g(x\mid y)}{f(x)g(y\mid x)}\right)$.</li>
+        <li>Explain why dropping $g(x \mid y)/g(y \mid x)$ violates detailed balance for $f(x) = e^{-x}$.</li>
+        <li>Define Effective Sample Size $\text{ESS} = \frac{n}{1 + 2\sum_{k=1}^\infty \rho_k}$ and explain why high autocorrelation shrinks ESS.</li>
+        <li>Compare the correct M-H sampler against the "missing Hastings ratio" bug in R (`n = 5000`), checking mean ($1.0$), lag-1 ACF, and ESS.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> With proposal $Y \mid X_t \sim \text{Exp}(\text{rate} = 1/X_t)$ having mean $X_t$, $g(y \mid x) = \frac{1}{x}e^{-y/x}$ ($y &gt; 0$). Reversing $x$ and $y$ gives $g(x \mid y) = \frac{1}{y}e^{-x/y}$. Thus $r(x, y) = \min\!\left(1,\, \frac{e^{-y}\cdot \frac{1}{y}e^{-x/y}}{e^{-x}\cdot \frac{1}{x}e^{-y/x}}\right)$.</p>
+        <p><b>(b)</b> Because $g(y \mid x) \ne g(x \mid y)$, proposing moves out from large $x$ has wider spread than proposing back from small $y$: without the Hastings correction factor $\frac{g(x\mid y)}{g(y\mid x)}$, net probability flow fails detailed balance $f(x)Q(x,y) = f(y)Q(y,x)$, drifting the chain toward overly large $x$ and biasing the sample mean far above $1.0$.</p>
+        <p><b>(c)</b> Because MCMC observations are positively correlated ($\rho_k = \text{Corr}(X_t, X_{t+k}) &gt; 0$), each draw carries less fresh information than an i.i.d. sample. Dividing $n$ by $1 + 2\sum_{k=1}^\infty \rho_k$ converts $n$ correlated draws into the equivalent number of independent draws ($\text{ESS}$): sluggish mixing makes $\rho_k$ stay large for many lags, collapsing $\text{ESS} \ll n$.</p>
+        <p><b>(d)</b> Running both versions in R shows `correct_MH` hitting mean $\approx 1.0$, whereas `missing_Hastings` drifts systematically upward away from $\text{Exp}(1)$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+run_exp_mh &lt;- function(use_hastings = TRUE, n = 5000) {
+  X &lt;- numeric(n); X[1] &lt;- 1; acc &lt;- 0
+  for (t in 2:n) {
+    xt &lt;- X[t - 1]; y &lt;- rexp(1, rate = 1 / xt)
+    r &lt;- dexp(y, 1) / dexp(xt, 1)
+    if (use_hastings) r &lt;- r * dexp(xt, 1 / y) / dexp(y, 1 / xt)
+    if (runif(1) &lt;= r) { X[t] &lt;- y; acc &lt;- acc + 1 } else X[t] &lt;- xt
+  }
+  post &lt;- X[501:n]; ac &lt;- acf(post, lag.max = 20, plot = FALSE)$acf[-1]
+  c(mean = mean(post), acc_rate = acc / (n - 1), lag1_acf = ac[1], ess = length(post) / (1 + 2 * sum(pmax(0, ac))))
+}
+rbind(correct_MH = run_exp_mh(TRUE), missing_Hastings = run_exp_mh(FALSE))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 8.6: Goldilocks Spread &amp; Cauchy Quantile Diagnostics (HW #8 Q1)</h4>
+      <p class="goal"><b>Overarching goal:</b> See why a $95\%$ acceptance rate is often terrible in Metropolis-Hastings, and how to validate a heavy-tailed $\text{Cauchy}(0, 1)$ chain.</p>
+      <ol class="parts">
+        <li>For sampling $\text{Cauchy}(0, 1)$ with proposal $Y \sim N(X_t, \sigma^2)$, compare the expected behavior of $\sigma = 0.05$, $\sigma = 2$, and $\sigma = 40$ on acceptance rate and lag-1 autocorrelation.</li>
+        <li>Why shouldn't you use <code>mean(X)</code> to diagnose whether a Cauchy M-H chain converged? What should you compare instead?</li>
+        <li>Run all three $\sigma$ values in R (`n = 6000`, `1000` burn-in) and compare acceptance rate, lag-1 ACF, and ESS.</li>
+        <li>Compare the $\sigma = 2$ chain's $\{0.1, 0.25, 0.5, 0.75, 0.9\}$ quantiles against <code>qcauchy()</code>.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> At $\sigma = 0.05$, tiny proposed moves leave $f(Y)/f(X_t) \approx 1$, yielding $> 98\%$ acceptance—yet the chain takes minuscule baby steps so lag-1 ACF stays near $0.99$ and ESS collapses. At $\sigma = 40$, almost every jump lands far out in the low-density Cauchy tails and is rejected, repeating the same state repeatedly (low acceptance and high sticky ACF). Balanced $\sigma = 2$ yields moderate acceptance ($\approx 45\%$–$60\%$), rapid exploration, low ACF, and the highest ESS.</p>
+        <p><b>(b)</b> Because $\text{Cauchy}(0, 1)$ has <b>no finite mean</b> (or variance), <code>mean(X)</code> never settles down—not because MCMC failed, but because the target distribution itself has infinite expectation. Instead, check convergence by comparing sample quantiles across percentiles $\{0.1, 0.25, 0.5, 0.75, 0.9\}$ against `qcauchy()`.</p>
+        <p><b>(c)</b> Comparing all three spreads in R (`n = 6000`, `1000` burn-in) shows $\sigma = 2$ beats both $\sigma = 0.05$ and $\sigma = 40$ dramatically in ESS.</p>
+        <p><b>(d)</b> Comparing empirical quantiles of the $\sigma = 2$ chain against `qcauchy(c(0.1, 0.25, 0.5, 0.75, 0.9))` verifies the stationary distribution matches $\text{Cauchy}(0, 1)$ cleanly.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+mh_cauchy &lt;- function(sig, n = 6000) {
+  X &lt;- numeric(n); X[1] &lt;- 0; acc &lt;- 0
+  for (t in 2:n) {
+    y &lt;- rnorm(1, X[t - 1], sig)
+    if (runif(1) &lt;= dcauchy(y) / dcauchy(X[t - 1])) { X[t] &lt;- y; acc &lt;- acc + 1 } else X[t] &lt;- X[t - 1]
+  }
+  post &lt;- X[1001:n]; ac &lt;- acf(post, lag.max = 20, plot = FALSE)$acf[-1]
+  list(stats = c(acc = acc/(n-1), acf1 = ac[1], ess = length(post)/(1 + 2*sum(pmax(0, ac)))), post = post)
+}
+rbind(sig_0.05 = mh_cauchy(0.05)$stats, sig_2 = (c2 &lt;- mh_cauchy(2))$stats, sig_40 = mh_cauchy(40)$stats)
+probs &lt;- c(0.1, 0.25, 0.5, 0.75, 0.9); rbind(sample = quantile(c2$post, probs), qcauchy = qcauchy(probs))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="07-bayesian-coverage.html">← Previous: 7. Bayesian Statistics</a>
+  <a href="../index.html">Back to All Modules</a>
+</nav>
+
+<script>
+{
+/* ============== BLOCK A: MARKOV CHAINS (LAB A1 & LAB A2) ============== */
+const mcPresets = {
+  weather:   [[0.6,0.3,0.1],[0.5,0.4,0.1],[0.2,0.2,0.6]],
+  cycle:     [[0,1,0],[0,0,1],[1,0,0]],
+  transient: [[0.3,0.4,0.3],[0,0.8,0.2],[0,0.4,0.6]],
+  multi:     [[1,0,0],[0.3,0.2,0.5],[0,0,1]]
+};
+let mcP = mcPresets.weather.map(r => [...r]), mcStart = 2;
+const stateNames = ['State 1', 'State 2', 'State 3'];
+
+function buildMcGrid() {
+  let h = '';
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    h += `<input type="number" step="0.05" min="0" max="1" value="${mcP[i][j]}" data-mi="${i}" data-mj="${j}" aria-label="P(${i+1},${j+1})">`;
+  }
+  $('mcMat').innerHTML = h;
+  $('mcMat').querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+    mcP[+inp.dataset.mi][+inp.dataset.mj] = Math.max(0, +inp.value || 0);
+    drawMC(); simPathMC();
+  }));
+}
+const matMulVec = (v, P) => [0, 1, 2].map(j => v[0]*P[0][j] + v[1]*P[1][j] + v[2]*P[2][j]);
+const matMulMat = (A, B) => [0, 1, 2].map(i => [0, 1, 2].map(j => A[i][0]*B[0][j] + A[i][1]*B[1][j] + A[i][2]*B[2][j]));
+
+function getNormP() {
+  return mcP.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => v / s); });
+}
+function analyzeMC(P) {
+  // Reachability via powers P^1..P^6
+  const reach = Array.from({length: 3}, () => [false, false, false]);
+  let Pk = [[1,0,0],[0,1,0],[0,0,1]];
+  const diagTimes = [[],[],[]];
+  for (let step = 1; step <= 8; step++) {
+    Pk = matMulMat(Pk, P);
+    for (let i = 0; i < 3; i++) {
+      if (Pk[i][i] > 1e-6) diagTimes[i].push(step);
+      for (let j = 0; j < 3; j++) if (Pk[i][j] > 1e-6) reach[i][j] = true;
+    }
+  }
+  const irred = reach.every(r => r.every(Boolean));
+  const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+  const periods = diagTimes.map(ts => ts.length ? ts.reduce((g, x) => gcd(g, x), 0) : 0);
+  const rec = [0,1,2].map(i => [0,1,2].every(j => !reach[i][j] || reach[j][i]));
+  return { irred, periods, rec };
+}
+
+function drawMC() {
+  const t = +$('mcT').value; $('mcTv').textContent = t;
+  const P = getNormP();
+  let v = [0, 0, 0]; v[mcStart] = 1;
+  let Pt = [[1,0,0],[0,1,0],[0,0,1]];
+  for (let k = 0; k < t; k++) { v = matMulVec(v, P); Pt = matMulMat(Pt, P); }
+  $('mcP0').textContent = v[0].toFixed(3);
+  $('mcP1').textContent = v[1].toFixed(3);
+  $('mcEW').textContent = (1*v[0] + 2*v[1] + 3*v[2]).toFixed(3);
+  $('mcBars').innerHTML = stateNames.map((nm, i) => `<div class="row"><span class="lab">${nm}</span><div class="trk"><div class="fill" style="width:${(v[i]*100).toFixed(1)}%"></div></div><span class="val mono">${v[i].toFixed(3)}</span></div>`).join('');
+
+  // Render P^t table
+  let tbl = `<table class="tbl" style="margin-top:4px"><thead><tr><th>From \\ To</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>`;
+  for (let i = 0; i < 3; i++) {
+    tbl += `<tr><td><b>${i+1}</b></td><td class="mono">${Pt[i][0].toFixed(3)}</td><td class="mono">${Pt[i][1].toFixed(3)}</td><td class="mono">${Pt[i][2].toFixed(3)}</td></tr>`;
+  }
+  $('mcPtGrid').innerHTML = tbl + `</tbody></table>`;
+
+  const info = analyzeMC(P);
+  const maxPer = Math.max(...info.periods);
+  const transStates = [1, 2, 3].filter((_, i) => !info.rec[i]);
+  let verdict = '', cls = 'good';
+  if (info.irred && maxPer === 1) {
+    verdict = `<b>Irreducible, Aperiodic ($d=1$), All Recurrent</b> $\\implies$ Ergodic. Every starting state converges to the unique stationary &amp; limiting distribution $\\pi$.`;
+  } else if (info.irred && maxPer > 1) {
+    cls = 'bad';
+    verdict = `<b>Irreducible &amp; Recurrent, but Periodic ($d=${maxPer}$)</b>. Stationary $\\pi$ exists, yet $v_t = v_0 P^t$ cycles endlessly and no limiting distribution exists.`;
+  } else {
+    cls = 'bad';
+    const trTxt = transStates.length ? `Transient state(s): $\{${transStates.join(',')}\}$ (leak out permanently).` : `Disjoint closed recurrent classes.`;
+    verdict = `<b>Reducible.</b> ${trTxt} Different starting states lead to different long-run distributions.`;
+  }
+  $('mcChainVerdict').className = 'verdict ' + cls;
+  $('mcChainVerdict').innerHTML = verdict;
+  typeset($('mcChainVerdict'));
+
+  // Transition graph SVG
+  const fig = $('mcGraph'), s = fig.querySelector('svg'), W = fig.clientWidth || 500, H = fig.clientHeight || 210;
+  const pos = [[W*0.2, H*0.72], [W*0.5, H*0.25], [W*0.8, H*0.72]];
+  let svg = `<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0, 7 3.5, 0 7" style="fill:var(--soft)"/></marker></defs>`;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (P[i][j] > 0.01) {
+    if (i === j) {
+      const [x, y] = pos[i], dy = i === 1 ? -26 : 26;
+      svg += `<circle cx="${x}" cy="${y+dy}" r="14" style="fill:none;stroke:var(--soft);stroke-width:${1 + 2*P[i][j]};opacity:0.75"/>`;
+    } else {
+      const [x1, y1] = pos[i], [x2, y2] = pos[j], dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+      const nx = -dy / d * 10, ny = dx / d * 10, ux = dx / d * 24, uy = dy / d * 24;
+      svg += `<line x1="${x1+ux+nx}" y1="${y1+uy+ny}" x2="${x2-ux+nx}" y2="${y2-uy+ny}" marker-end="url(#arr)" style="stroke:var(--soft);stroke-width:${1 + 2.5*P[i][j]};opacity:0.75"/>`;
+    }
+  }
+  pos.forEach(([x, y], i) => {
+    const active = v[i] > 0.05;
+    svg += `<circle cx="${x}" cy="${y}" r="22" style="fill:${active ? 'var(--ind)' : 'var(--panel)'};opacity:${0.25 + 0.75*v[i]};stroke:var(--ink);stroke-width:1.8"/>`;
+    svg += `<text x="${x}" y="${y+5}" text-anchor="middle" style="fill:${v[i] > 0.5 ? '#fff' : 'var(--ink)'};font:700 13px Inter">${i+1}</text>`;
+  });
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = svg;
+
+  // Multi-step trajectories v_t for t = 0..25 in Lab A2
+  const c1 = [], c2 = [], c3 = [];
+  let vt = [0, 0, 0]; vt[mcStart] = 1;
+  for (let step = 0; step <= 25; step++) {
+    c1.push([step, vt[0]]); c2.push([step, vt[1]]); c3.push([step, vt[2]]);
+    vt = matMulVec(vt, P);
+  }
+  plot($('mcTrajFig'), {
+    x: [0, 25], y: [0, 1], yt: [0, 0.5, 1], xt: [0, 5, 10, 15, 20, 25],
+    xl: 'Exact multi-step probabilities v_t = v_0 P^t across t = 0..25',
+    series: [{pts: c1, c: 'var(--ind)', w: 2.5}, {pts: c2, c: 'var(--org)', w: 2.3}, {pts: c3, c: 'var(--ok)', w: 2.3}]
+  });
+}
+
+function simPathMC() {
+  const P = getNormP(), T = 150;
+  let cur = mcStart;
+  const path = [[0, cur + 1]], counts = [0, 0, 0];
+  counts[cur]++;
+  for (let step = 1; step <= T; step++) {
+    const u = Math.random(), row = P[cur];
+    if (u < row[0]) cur = 0; else if (u < row[0] + row[1]) cur = 1; else cur = 2;
+    counts[cur]++;
+    path.push([step, cur + 1]);
+  }
+  $('mcSim1').textContent = `${(counts[0]/(T+1)).toFixed(2)} (${counts[0]})`;
+  $('mcSim2').textContent = `${(counts[1]/(T+1)).toFixed(2)} (${counts[1]})`;
+  $('mcSim3').textContent = `${(counts[2]/(T+1)).toFixed(2)} (${counts[2]})`;
+  const info = analyzeMC(P);
+  const tr = [0,1,2].filter(i => !info.rec[i]).map(i => i + 1);
+  $('mcSimVerdict').className = 'verdict ' + (info.irred && Math.max(...info.periods) === 1 ? 'good' : '');
+  $('mcSimVerdict').textContent = tr.length
+    ? `Notice transient state(s) {${tr.join(',')}} only get early visits before the path enters a closed recurrent class.`
+    : `Over 150 steps, empirical visit fractions track the exact stationary / cycle-averaged frequencies.`;
+  plot($('mcPathFig'), {
+    x: [0, T], y: [0.6, 3.4], yt: [1, 2, 3], xt: [0, 50, 100, 150],
+    xl: 'One simulated chain trajectory X_t (t = 0..150)',
+    series: [{pts: path, c: 'var(--ind)', w: 1.5, dots: true, r: 2.0}]
+  });
+}
+
+/* ============== BLOCK B LAB 1: STEP-BY-STEP METROPOLIS-HASTINGS ============== */
+let mhsChain = [1.5], mhsMoved = [true], mhsLast = null;
+function resetStepMH() {
+  const mode = $('mhsMode').value;
+  mhsChain = [mode === 'sym' ? 1.5 : 1.0];
+  mhsMoved = [true];
+  mhsLast = null;
+  stepMH(1);
+}
+function stepMH(count = 1) {
+  const mode = $('mhsMode').value, C = +$('mhsC').value;
+  for (let k = 0; k < count; k++) {
+    const x = mhsChain[mhsChain.length - 1];
+    let y, fX, fY, gXY, gYX;
+    if (mode === 'sym') {
+      y = x + (2 * Math.random() - 1) * C;
+      fX = normPDF(x); fY = normPDF(y);
+      gYX = 1 / (2 * C); gXY = 1 / (2 * C);
+    } else {
+      y = rexp(1 / x);
+      fX = Math.exp(-x); fY = Math.exp(-y);
+      gYX = (1 / x) * Math.exp(-y / x);
+      gXY = (1 / y) * Math.exp(-x / y);
+    }
+    const tgtRat = fY / Math.max(1e-12, fX);
+    const hasRat = gXY / Math.max(1e-12, gYX);
+    const r = Math.min(1, tgtRat * hasRat);
+    const u = Math.random();
+    const acc = u <= r;
+    const nextX = acc ? y : x;
+    mhsChain.push(nextX);
+    mhsMoved.push(acc);
+    mhsLast = { x, y, nextX, fX, fY, gYX, gXY, tgtRat, hasRat, r, u, acc };
+  }
+  drawStepMH();
+}
+function drawStepMH() {
+  const mode = $('mhsMode').value, C = +$('mhsC').value;
+  $('mhsCv').textContent = C.toFixed(1);
+  $('mhsC').disabled = mode !== 'sym';
+  $('mhsCLab').style.opacity = mode === 'sym' ? '1' : '0.45';
+  $('mhsEq').innerHTML = mode === 'sym'
+    ? `Symmetric $g(Y\\mid X) = g(X\\mid Y) = \\frac{1}{2C} \\implies r(X,Y) = \\min\\!\\left(1,\\; \\frac{\\phi(Y)}{\\phi(X)}\\right)$`
+    : `Asymmetric $g(y\\mid x) = \\frac{1}{x}e^{-y/x} \\implies r(X,Y) = \\min\\!\\left(1,\\; \\frac{e^{-Y}}{e^{-X}}\\cdot\\frac{\\tfrac{1}{Y}e^{-X/Y}}{\\tfrac{1}{X}e^{-Y/X}}\\right)$`;
+  typeset($('mhsEq'));
+
+  const Lst = mhsLast;
+  if (Lst) {
+    $('mhsXY').textContent = `${Lst.x.toFixed(2)} → ${Lst.y.toFixed(2)}`;
+    $('mhsRat').textContent = `${Lst.tgtRat.toFixed(2)} × ${Lst.hasRat.toFixed(2)}`;
+    $('mhsRU').textContent = `${Lst.r.toFixed(2)} vs ${Lst.u.toFixed(2)}`;
+    $('mhsOut').textContent = `${Lst.acc ? 'ACCEPT' : 'STAY'} (n=${mhsChain.length})`;
+    $('mhsOut').style.color = Lst.acc ? 'var(--ok)' : 'var(--bad)';
+    $('mhsVerdict').className = 'verdict ' + (Lst.acc ? 'good' : 'bad');
+    $('mhsVerdict').textContent = Lst.acc
+      ? `Proposed $Y = ${Lst.y.toFixed(2)}$ from $X_{t-1} = ${Lst.x.toFixed(2)}$. Target ratio $${Lst.tgtRat.toFixed(2)}$ $\\times$ Hastings $${Lst.hasRat.toFixed(2)} \\implies r = ${Lst.r.toFixed(3)}$. Since $u = ${Lst.u.toFixed(2)} \\le r$, we ACCEPT and move to $X_t = ${Lst.nextX.toFixed(2)}$.`
+      : `Proposed $Y = ${Lst.y.toFixed(2)}$ from $X_{t-1} = ${Lst.x.toFixed(2)}$. Acceptance $r = ${Lst.r.toFixed(3)} &lt; u = ${Lst.u.toFixed(2)}$, so we REJECT $Y$ and STAY at $X_t = ${Lst.x.toFixed(2)}$ (repeating ${Lst.x.toFixed(2)} again in our sample).`;
+    typeset($('mhsVerdict'));
+  }
+
+  // Draw top SVG (#mhsPdfSvg): histogram + target f(x) + proposal g(y|x) + X -> Y step arrow
+  const svg = $('mhsPdfSvg');
+  const W = 620, H = 260, L = 44, R = 16, T = 16, B = 32;
+  const xr = mode === 'sym' ? [-3.8, 3.8] : [0, 4.8];
+  const ym = mode === 'sym' ? 0.65 : 1.15;
+  const sx = x => L + ((x - xr[0]) / (xr[1] - xr[0])) * (W - L - R);
+  const sy = y => H - B - ((y - 0) / ym) * (H - T - B);
+  const f1 = v => v.toFixed(1);
+  const tgt = x => mode === 'sym' ? normPDF(x) : (x < 0 ? 0 : Math.exp(-x));
+
+  let out = '';
+  [0, 0.25, 0.5, 1.0].filter(v => v <= ym).forEach(yv => {
+    out += `<line x1="${L}" y1="${f1(sy(yv))}" x2="${W - R}" y2="${f1(sy(yv))}" stroke="var(--line)" stroke-width="1"/>`;
+    out += `<text x="${L - 6}" y="${f1(sy(yv) + 4)}" text-anchor="end" font-size="11" fill="var(--soft)">${yv.toFixed(2)}</text>`;
+  });
+  const xTicks = mode === 'sym' ? [-3, -2, -1, 0, 1, 2, 3] : [0, 1, 2, 3, 4];
+  xTicks.forEach(xv => {
+    out += `<text x="${f1(sx(xv))}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="var(--soft)">${xv}</text>`;
+  });
+  out += `<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--muted)" stroke-width="1.2"/>`;
+  out += `<line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--muted)" stroke-width="1.2"/>`;
+  out += `<text x="${(L + W - R)/2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--muted)">State space x (growing sample histogram behind target curve)</text>`;
+
+  // Histogram of chain so far (if >= 5 points)
+  if (mhsChain.length >= 5) {
+    const nb = 22, bw = (xr[1] - xr[0]) / nb, cnt = Array(nb).fill(0);
+    mhsChain.forEach(v => { const b = Math.floor((v - xr[0]) / bw); if (b >= 0 && b < nb) cnt[b]++; });
+    for (let i = 0; i < nb; i++) {
+      const hVal = Math.min(ym, cnt[i] / (mhsChain.length * bw));
+      if (hVal > 0) {
+        const x0p = sx(xr[0] + i * bw), x1p = sx(xr[0] + (i + 1) * bw), yTop = sy(hVal);
+        out += `<rect x="${f1(x0p + 0.5)}" y="${f1(yTop)}" width="${f1(Math.max(1, x1p - x0p - 1))}" height="${f1(sy(0) - yTop)}" fill="var(--ind)" opacity="0.22"/>`;
+      }
+    }
+  }
+
+  // Target density f(x)
+  let dF = '';
+  for (let k = 0; k <= 120; k++) {
+    const xv = xr[0] + (xr[1] - xr[0]) * k / 120;
+    dF += (k ? ' L' : 'M') + `${f1(sx(xv))},${f1(sy(Math.min(ym, tgt(xv))))}`;
+  }
+  out += `<path d="${dF}" fill="none" stroke="var(--ind)" stroke-width="2.6"/>`;
+
+  // Proposal density g(y | x_prev) & step stems
+  if (Lst) {
+    const xc = Lst.x, yc = Lst.y;
+    if (mode === 'sym') {
+      const pH = Math.min(ym * 0.95, 1 / (2 * C));
+      const pL = Math.max(xr[0], xc - C), pR = Math.min(xr[1], xc + C);
+      out += `<path d="M${f1(sx(pL))},${f1(sy(0))} L${f1(sx(pL))},${f1(sy(pH))} L${f1(sx(pR))},${f1(sy(pH))} L${f1(sx(pR))},${f1(sy(0))}" fill="var(--org)" fill-opacity="0.10" stroke="var(--org)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    } else {
+      let dG = '';
+      for (let k = 0; k <= 100; k++) {
+        const xv = xr[0] + (xr[1] - xr[0]) * k / 100;
+        const gv = Math.min(ym * 0.95, (1 / xc) * Math.exp(-xv / xc));
+        dG += (k ? ' L' : 'M') + `${f1(sx(xv))},${f1(sy(gv))}`;
+      }
+      out += `<path d="${dG}" fill="none" stroke="var(--org)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    }
+    const clampX = v => sx(Math.max(xr[0], Math.min(xr[1], v)));
+    const px = clampX(xc), py = clampX(yc);
+    const fxY = sy(Math.min(ym, Lst.fX)), fyY = sy(Math.min(ym, Lst.fY));
+    out += `<line x1="${f1(px)}" y1="${f1(sy(0))}" x2="${f1(px)}" y2="${f1(fxY)}" stroke="var(--ind)" stroke-width="2.4"/>`;
+    out += `<circle cx="${f1(px)}" cy="${f1(fxY)}" r="5.5" fill="var(--ind)" stroke="#fff" stroke-width="1.5"/>`;
+    out += `<text x="${f1(px)}" y="${f1(Math.max(T + 10, fxY - 10))}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ind)">X=${xc.toFixed(2)}</text>`;
+
+    out += `<line x1="${f1(py)}" y1="${f1(sy(0))}" x2="${f1(py)}" y2="${f1(fyY)}" stroke="var(--org)" stroke-width="2.2" stroke-dasharray="3 3"/>`;
+    out += `<circle cx="${f1(py)}" cy="${f1(fyY)}" r="5.5" fill="${Lst.acc ? 'var(--ok)' : 'var(--bad)'}" stroke="#fff" stroke-width="1.5"/>`;
+    out += `<text x="${f1(py)}" y="${f1(Math.max(T + 10, fyY - 10))}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${Lst.acc ? 'var(--ok)' : 'var(--bad)'}">Y=${yc.toFixed(2)} (${Lst.acc ? 'ACC' : 'STAY'})</text>`;
+  }
+  svg.innerHTML = out;
+
+  // Draw bottom mini trace SVG (#mhsTraceSvg) showing moves (●) vs repeated stays (■)
+  const ts = $('mhsTraceSvg'), tW = 620, tH = 145, tL = 44, tR = 16, tT = 14, tB = 26;
+  const maxShow = Math.max(20, mhsChain.length - 1);
+  const startIdx = Math.max(0, mhsChain.length - 120);
+  const sub = mhsChain.slice(startIdx), subM = mhsMoved.slice(startIdx);
+  const yMinT = mode === 'sym' ? -3.5 : 0, yMaxT = mode === 'sym' ? 3.5 : 4.5;
+  const tx = i => tL + (i / Math.max(1, sub.length - 1, 15)) * (tW - tL - tR);
+  const ty = v => tH - tB - ((Math.max(yMinT, Math.min(yMaxT, v)) - yMinT) / (yMaxT - yMinT)) * (tH - tT - tB);
+
+  let tout = `<line x1="${tL}" y1="${tH - tB}" x2="${tW - tR}" y2="${tH - tB}" stroke="var(--muted)" stroke-width="1.1"/>`;
+  tout += `<line x1="${tL}" y1="${tT}" x2="${tL}" y2="${tH - tB}" stroke="var(--muted)" stroke-width="1.1"/>`;
+  [yMinT, (yMinT + yMaxT)/2, yMaxT].forEach(yv => {
+    tout += `<line x1="${tL}" y1="${f1(ty(yv))}" x2="${tW - tR}" y2="${f1(ty(yv))}" stroke="var(--line)" stroke-width="1"/>`;
+    tout += `<text x="${tL - 6}" y="${f1(ty(yv) + 4)}" text-anchor="end" font-size="10.5" fill="var(--soft)">${yv.toFixed(1)}</text>`;
+  });
+  tout += `<text x="${(tL + tW - tR)/2}" y="${tH - 4}" text-anchor="middle" font-size="11" fill="var(--muted)">Step index (showing latest ${sub.length} draws; flat steps = repeated X_t)</text>`;
+
+  if (sub.length > 1) {
+    let pLine = '';
+    sub.forEach((v, i) => { pLine += (i ? ' L' : 'M') + `${f1(tx(i))},${f1(ty(v))}`; });
+    tout += `<path d="${pLine}" fill="none" stroke="var(--ind)" stroke-width="1.6" opacity="0.7"/>`;
+  }
+  sub.forEach((v, i) => {
+    const cx = tx(i), cy = ty(v), isLast = i === sub.length - 1;
+    if (subM[i]) {
+      tout += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${isLast ? 4.8 : 2.6}" fill="var(--ind)" ${isLast ? 'stroke="#fff" stroke-width="1.4"' : ''}/>`;
+    } else {
+      const sz = isLast ? 4.5 : 2.6;
+      tout += `<rect x="${f1(cx - sz)}" y="${f1(cy - sz)}" width="${2*sz}" height="${2*sz}" fill="var(--org)" ${isLast ? 'stroke="#fff" stroke-width="1.2"' : ''}/>`;
+    }
+  });
+  ts.innerHTML = tout;
+}
+
+$('mhsMode').addEventListener('change', resetStepMH);
+$('mhsC').addEventListener('input', drawStepMH);
+$('mhsOne').addEventListener('click', () => stepMH(1));
+$('mhsMany').addEventListener('click', () => stepMH(25));
+$('mhs200').addEventListener('click', () => stepMH(200));
+$('mhsReset').addEventListener('click', resetStepMH);
+resetStepMH();
+
+/* ============== BLOCK B LAB 2: METROPOLIS-HASTINGS MIXING & ACF ============== */
+let mhChain = [], mhAccRate = 0;
+function runMH() {
+  const C = +$('mhC').value, x0 = +$('mhX0').value, n = 2500;
+  $('mhCv').textContent = C.toFixed(1); $('mhX0v').textContent = x0;
+  mhChain = new Float64Array(n); mhChain[0] = x0; let acc = 0;
+  for (let t = 1; t < n; t++) {
+    const xt = mhChain[t - 1], y = xt + (2 * Math.random() - 1) * C, r = Math.min(1, Math.exp(-0.5 * (y * y - xt * xt)));
+    if (Math.random() <= r) { mhChain[t] = y; acc++; } else mhChain[t] = xt;
+  }
+  mhAccRate = acc / (n - 1); drawMH();
+}
+function drawMH() {
+  const burn = +$('mhBurn').value, C = +$('mhC').value; $('mhBurnv').textContent = burn;
+  const post = Array.from(mhChain.slice(burn)), m = mean(post), nP = post.length;
+  const v = post.reduce((s, x) => s + (x - m) ** 2, 0) || 1, acf = [];
+  for (let lag = 1; lag <= 40; lag++) { let cov = 0; for (let i = 0; i < nP - lag; i++) cov += (post[i] - m) * (post[i + lag] - m); acf.push([lag, cov / v]); }
+  $('mhAcc').textContent = (100 * mhAccRate).toFixed(1) + '%'; $('mhMean').textContent = m.toFixed(3); $('mhAcf1').textContent = acf[0][1].toFixed(3);
+  const tooSmall = C < 0.35 || (acf[0][1] > 0.85 && mhAccRate >= 0.5);
+  const tooLarge = C > 10 || mhAccRate < 0.12;
+  let mhCls = 'good', mhMsg = 'Good mixing. Balanced acceptance rate and fast-decaying autocorrelation.';
+  if (tooSmall) {
+    mhCls = 'bad';
+    mhMsg = 'Proposal too small. Acceptance is high, but the chain moves slowly with high autocorrelation.';
+  } else if (tooLarge) {
+    mhCls = 'bad';
+    mhMsg = 'Proposal too large. Most jumps are rejected, leaving flat repeated plateaus and high ACF.';
+  }
+  $('mhVerdict').className = 'verdict ' + mhCls;
+  $('mhVerdict').textContent = mhMsg;
+  const tracePts = []; for (let i = 0; i < mhChain.length; i += 4) tracePts.push([i, mhChain[i]]);
+  const yMax = Math.max(4, Math.ceil(Math.max(...tracePts.map(p => Math.abs(p[1])))));
+  plot($('mhTrace'), { x: [0, mhChain.length], y: [-yMax, yMax], yt: [-yMax, 0, yMax], xt: [0, 500, 1500, 2500], xl: 'Iteration t', series: [{pts: tracePts, c: 'var(--ind)', w: 1.4}, {pts: [], vline: burn, c: 'var(--org)'}] });
+  plot($('mhAcfFig'), { x: [0, 41], y: [-0.2, 1], yt: [0, 0.5, 1], xt: [0, 10, 20, 30, 40], xl: 'Lag k (ACF after burn-in)', series: [{pts: [], hline: 0, c: 'var(--soft)'}, {pts: acf, c: 'var(--org)', bars: true, op: 0.75}] });
+}
+
+document.querySelectorAll('[data-mcpreset]').forEach(b => b.addEventListener('click', () => {
+  mcP = mcPresets[b.dataset.mcpreset].map(r => [...r]); buildMcGrid(); drawMC(); simPathMC();
+}));
+document.querySelectorAll('[data-mcstart]').forEach(b => b.addEventListener('click', () => {
+  mcStart = +b.dataset.mcstart; drawMC(); simPathMC();
+}));
+$('mcT').addEventListener('input', drawMC);
+$('mcSimRun').addEventListener('click', simPathMC);
+
+document.querySelectorAll('[data-mhpreset]').forEach(b => b.addEventListener('click', () => {
+  const p = b.dataset.mhpreset;
+  if (p === 'good') { $('mhX0').value = 0; $('mhC').value = 1; }
+  else if (p === 'small') { $('mhX0').value = 0; $('mhC').value = 0.1; }
+  else if (p === 'burn') { $('mhX0').value = 10; $('mhC').value = 1; }
+  else { $('mhX0').value = 0; $('mhC').value = 25; }
+  runMH();
+}));
+$('mhC').addEventListener('input', runMH);
+$('mhX0').addEventListener('input', runMH);
+$('mhBurn').addEventListener('input', drawMH);
+$('mhRun').addEventListener('click', runMH);
+
+buildMcGrid(); drawMC(); simPathMC(); runMH();
+}
+</script>
+</body>
+</html>

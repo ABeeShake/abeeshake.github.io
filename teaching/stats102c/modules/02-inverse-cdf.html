@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2: Inverse CDF &amp; Variable Transformations — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 2 of 8: Inverse CDF &amp; Variable Transformations</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>2. Inverse CDF &amp; Variable Transformations</h1>
+  <p class="lede">This module covers two foundational ways to turn $\text{Unif}(0, 1)$ (or existing random variables) into a target distribution: <b>Block A</b> uses the inverse of a known CDF, and <b>Block B</b> applies analytic transformations $Y = g(X)$ where the Jacobian $\left|\frac{dx}{dy}\right|$ stretches or compresses probability density.</p>
+  <nav class="nav" aria-label="Blocks">
+    <a href="#inverse-cdf">Block A: Inverse-CDF Method</a>
+    <a href="#transformations">Block B: Transformations &amp; the Jacobian</a>
+  </nav>
+</div>
+</header>
+
+<!-- BLOCK A: INVERSE-CDF METHOD -->
+<section class="band" id="inverse-cdf">
+<div class="wrap">
+  <h2>Block A: The Inverse-CDF Method</h2>
+  <p class="lede">Suppose we want to sample values of $X$, which has a known CDF $F_X(x)$. Because $P(U \le u) = u$ for $U \sim \text{Unif}(0, 1)$, mapping $U$ backward through $F_X^{-1}$ turns uniform vertical draws into horizontal draws from $X$.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; What We Know</h3>
+      <p><b>Problem we are solving:</b> Given only a uniform random number generator $U \sim \text{Unif}(0, 1)$ (from <code>runif()</code>), we want exact, independent draws $X_1, \dots, X_n$ from a target distribution $F_X$.</p>
+      <p class="note"><b>What we already know:</b> We have a closed-form CDF $F_X(x)$ (or cumulative PMF table) whose inverse $F_X^{-1}(u)$ can be solved algebraically or searched. This is our baseline direct sampler—we only move to Rejection Sampling or MCMC in later modules when $F_X^{-1}$ cannot be written or evaluated cleanly.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>The 3-Step Inverse-CDF Method</h3>
+      <ol class="steps">
+        <li><b>Invert the CDF:</b> Set $u = F_X(x)$ and solve for $x = F_X^{-1}(u)$ (or generalized inverse $F_X^-(u) = \min\{k : F_X(k) \ge u\}$ for discrete RVs).</li>
+        <li><b>Draw uniforms:</b> Sample $u_1, \dots, u_n \stackrel{\text{iid}}{\sim} \text{Unif}(0, 1)$.</li>
+        <li><b>Map horizontal quantiles:</b> Set $x_i = F_X^{-1}(u_i)$; then $x_1, \dots, x_n \stackrel{\text{iid}}{\sim} F_X$.</li>
+      </ol>
+      <div class="eq">$P\bigl(F_X^{-1}(U) \le x\bigr) = P\bigl(U \le F_X(x)\bigr) = F_X(x)$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Requirements &amp; Efficiency Notes</h3>
+      <ul class="steps">
+        <li><b>Necessary condition:</b> Every probability distribution has a generalized inverse $F_X^-(u) = \inf\{x : F_X(x) \ge u\}$, so $F_X^-(U) \stackrel{d}{=} X$ holds universally—even for discrete or mixed jump CDFs. (In contrast, the forward direction $F_X(X) \sim \text{Unif}(0,1)$ requires $F_X$ to be continuous.)</li>
+        <li><b>Practical requirement:</b> You must be able to compute $F_X^{-1}(u)$ accurately without needing numerical root-finding on every single draw.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> A simple closed-form formula for $F_X^{-1}(u)$ (like Exponential or Cauchy) gives $O(1)$ per draw with zero rejections ($100\%$ efficiency) and preserves monotonicity, making it ideal for antithetic pairing in Module 5. For discrete distributions with many categories, sorting $p_k$ descending (or using binary search) cuts lookup cost.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Matching Vertical Probability Slices to Target Draws</h3>
+      <p>Generating $U \sim \text{Unif}(0, 1)$ picks a completely uniform cumulative percentage along the vertical $[0, 1]$ axis—so any vertical interval $[F_X(a), F_X(b)]$ is hit strictly in proportion to its vertical height $F_X(b) - F_X(a) = P(a \le X \le b)$.</p>
+      <p class="note">Tracing horizontally from height $U$ over to the CDF curve and dropping down to $x = F_X^{-1}(U)$ converts that uniform vertical draw into an $x$-value inside $[a, b]$. Where $F_X$ climbs steeply (high density), a wide span of $U$-values funnels down into a tight cluster of $x$-values—automatically reproducing the target distribution with zero rejections.</p>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide</div>
+    <h3>Interactive Controls Explained</h3>
+    <ul class="steps">
+      <li><b>Target distribution dropdown:</b> Switches the CDF geometry and inverse formula between <i>Cauchy</i>, <i>Shifted Exponential</i>, <i>Geometric</i> (rounded ceiling step function), and <i>Discrete PMF</i> $\{0.1, 0.4, 0.3, 0.2\}$.</li>
+      <li><b>Uniform draw slider $u$ &amp; <i>Draw random $u$</i> button:</b> Moves the horizontal orange ray starting at height $u$ on the $y$-axis, bouncing off $F_X(x)$ down to the sampled $x = F_X^{-1}(u)$ readout.</li>
+      <li><b>Parameter slider (Scale $\gamma$, Rate $\lambda$, or Probability $p$):</b> Rescales the shape/steepness of the active CDF (disabled for the fixed Discrete PMF preset) and updates the live $1{,}000$-draw simulation mean.</li>
+      <li><b><i>Sample $1{,}000$ draws</i> button:</b> Runs $1{,}000$ fresh Inverse-CDF draws and refreshes the empirical sample mean card.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <label for="invDist"><span>Target distribution</span></label>
+      <select id="invDist">
+        <option value="cauchy">Cauchy(0, γ): F⁻¹(u) = x₀ + γ tan(π(u − 1/2))</option>
+        <option value="sexp">Shifted Exp(λ, η): η − log(1 − u)/λ</option>
+        <option value="geom">Geometric(p): ⌈log(1 − u) / log(1 − p)⌉</option>
+        <option value="disc">Discrete PMF {0.1, 0.4, 0.3, 0.2}: min{k : F(k) ≥ u}</option>
+      </select>
+      <div class="eq" id="invFormula"></div>
+      <label for="invU"><span>Uniform draw $u \sim \text{Unif}(0, 1)$</span><output id="invUv">0.70</output></label>
+      <input type="range" id="invU" min="0.02" max="0.98" step="0.01" value="0.70">
+      <label for="invParam" id="invParamLab"><span>Scale $\gamma$</span><output id="invParamv">1.0</output></label>
+      <input type="range" id="invParam" min="0.2" max="3.0" step="0.1" value="1.0">
+      <div class="btns">
+        <button type="button" id="invDraw1">Draw random $u$</button>
+        <button type="button" id="invSim">Sample $1{,}000$ draws</button>
+      </div>
+      <div class="verdict" id="invNote"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Uniform input $u$</div><div class="v" id="invStatU"></div></div>
+        <div class="stat"><div class="k">Mapped value $x$</div><div class="v" id="invStatX" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">$1{,}000$-sample mean</div><div class="v" id="invStatM"></div></div>
+      </div>
+      <div class="fig" id="invFig"><svg></svg></div>
+      <div class="key" id="invKey"></div>
+    </div>
+  </div>
+
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Continuous &amp; Discrete Inverse-CDF Samplers</span><span class="tag">Week 1 · Week 3 · HW1 · HW2 · HW3</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); u &lt;- runif(1000)
+
+# 1) Shifted Exponential: f(x) = lambda * exp(-lambda * (x - eta)), x &gt;= eta (HW2)
+x_sexp &lt;- -log(1 - u) / 2 + 4
+
+# 2) Geometric (1-based trials until 1st success; note R's qgeom counts failures)
+x_geom &lt;- ceiling(log(1 - u) / log(1 - 0.3))
+
+# 3) Discrete PMF inverse CDF: X in {1,2,3,4} with probs c(0.1, 0.4, 0.3, 0.2)
+cdf_vals &lt;- cumsum(c(0.1, 0.4, 0.3, 0.2))
+x_disc &lt;- sapply(u, function(ui) min(which(cdf_vals &gt;= ui)))</code></pre></div>
+  </details>
+
+  <h3 style="margin-top:26px">Inverse-CDF Practice Problems (Similar to HW #2 &amp; HW #3)</h3>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 2.1: Inverse-CDF Drill 1 — Weibull Distribution</h4>
+      <p class="goal"><b>Overarching goal:</b> Derive and implement an Inverse-CDF sampler for $X \sim \text{Weibull}(k, \lambda)$ with PDF $f_X(x) = \frac{k}{\lambda}(x/\lambda)^{k-1}e^{-(x/\lambda)^k}$ ($x \ge 0$).</p>
+      <ol class="parts">
+        <li>Integrate $f_X(t)$ from $0$ to $x$ via $w = (t/\lambda)^k$ to find $F_X(x)$.</li>
+        <li>Set $u = F_X(x)$ and solve for $F_X^{-1}(u)$.</li>
+        <li>Why does replacing $1 - u$ with $u$ produce the exact same distribution?</li>
+        <li>Simulate $10{,}000$ draws in R ($k=2, \lambda=3$) and compare quantiles to <code>qweibull()</code>.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Substituting $w = (t/\lambda)^k$ gives $dw = \frac{k}{\lambda}(t/\lambda)^{k-1}\,dt$, so $F_X(x) = \int_0^{(x/\lambda)^k} e^{-w}\,dw = 1 - e^{-(x/\lambda)^k}$ for $x \ge 0$.</p>
+        <p><b>(b)</b> Set $u = 1 - e^{-(x/\lambda)^k} \implies e^{-(x/\lambda)^k} = 1 - u \implies -(x/\lambda)^k = \log(1 - u)$. Taking the $1/k$ root yields $F_X^{-1}(u) = \lambda(-\log(1 - u))^{1/k}$.</p>
+        <p><b>(c)</b> Because $U \sim \text{Unif}(0,1)$ is symmetric around $1/2$, $1 - U$ also follows $\text{Unif}(0,1)$. Substituting $U$ in place of $1 - U$ therefore yields the exact same distribution (though $X(U)$ becomes decreasing rather than increasing in $U$).</p>
+        <p><b>(d)</b> Running $10{,}000$ Weibull$(2, 3)$ draws in R produces sample quantiles matching `qweibull()` to two decimal places.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); u &lt;- runif(10000); x &lt;- 3 * (-log(1 - u))^(1 / 2)
+probs &lt;- c(0.1, 0.5, 0.9); rbind(sample = quantile(x, probs), theory = qweibull(probs, 2, 3))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 2.2: Inverse-CDF Drill 2 — Logistic Distribution</h4>
+      <p class="goal"><b>Overarching goal:</b> Sample from the Logistic distribution with CDF $F_X(x) = \frac{1}{1 + e^{-(x-\mu)/s}}$ ($x \in \mathbb{R}, s &gt; 0$) using the Inverse-CDF method.</p>
+      <ol class="parts">
+        <li>Verify $F_X(x)$ is strictly increasing from $0$ to $1$.</li>
+        <li>Solve $u = F_X(x)$ for $F_X^{-1}(u)$ in terms of $\log\bigl(\frac{u}{1-u}\bigr)$.</li>
+        <li>Compute $F_X^{-1}(u) + F_X^{-1}(1-u)$ to see the symmetry around $\mu$.</li>
+        <li>Simulate $10{,}000$ draws in R ($\mu=2, s=1.5$) and check against <code>qlogis()</code>.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> As $x \to -\infty$, $e^{-(x-\mu)/s} \to \infty$ so $F_X(x) \to 0$; as $x \to +\infty$, $e^{-(x-\mu)/s} \to 0$ so $F_X(x) \to 1$. Its derivative $f_X(x) = \frac{1}{s}\frac{e^{-(x-\mu)/s}}{(1 + e^{-(x-\mu)/s})^2} &gt; 0$ everywhere, so $F_X$ is strictly increasing and invertible.</p>
+        <p><b>(b)</b> Writing $u = \frac{1}{1 + e^{-(x-\mu)/s}}$ gives $e^{-(x-\mu)/s} = \frac{1}{u} - 1 = \frac{1 - u}{u}$. Flipping signs gives $e^{(x-\mu)/s} = \frac{u}{1 - u}$, so $F_X^{-1}(u) = \mu + s\log\bigl(\frac{u}{1 - u}\bigr)$.</p>
+        <p><b>(c)</b> Adding opposite quantiles cancels the log-odds terms: $F_X^{-1}(u) + F_X^{-1}(1 - u) = 2\mu + s\bigl[\log\frac{u}{1-u} + \log\frac{1-u}{u}\bigr] = 2\mu + s\log(1) = 2\mu$, proving symmetry about $\mu$.</p>
+        <p><b>(d)</b> Simulating $10{,}000$ draws in R reproduces the theoretical `qlogis()` quantiles cleanly.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); u &lt;- runif(10000); x &lt;- 2 + 1.5 * log(u / (1 - u))
+probs &lt;- c(0.1, 0.5, 0.9); rbind(sample = quantile(x, probs), theory = qlogis(probs, 2, 1.5))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 2.3: Inverse-CDF Drill 3 — Mixed CDF with a Jump at $0$</h4>
+      <p class="goal"><b>Overarching goal:</b> Check why the generalized inverse $F_X^-(u) = \inf\{x : F_X(x) \ge u\}$ works for $F_X(x) = 0.4 + 0.6(1 - e^{-x})$ ($x \ge 0$), while forward PIT fails.</p>
+      <ol class="parts">
+        <li>Evaluate $F_X^-(u)$ separately on $u \in (0, 0.4]$ and $u \in (0.4, 1)$.</li>
+        <li>Prove $P(F_X^-(U) \le x) = F_X(x)$ still holds for all $x \in \mathbb{R}$.</li>
+        <li>Why does $F_X(X) \sim \text{Unif}(0,1)$ fail when $X$ has an atom at $0$?</li>
+        <li>Verify <code>mean(x == 0)</code> and <code>mean(x[x &gt; 0])</code> in R (`n = 5000`).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Since $F_X(0) = 0.4$, any $u \in (0, 0.4]$ already satisfies $F_X(0) \ge u$ while $F_X(x) = 0 &lt; u$ for all $x &lt; 0$, so $F_X^-(u) = 0$. For $u &gt; 0.4$, solving $0.4 + 0.6(1 - e^{-x}) = u$ gives $1 - e^{-x} = \frac{u - 0.4}{0.6} \implies e^{-x} = \frac{1 - u}{0.6}$, so $F_X^-(u) = -\log\bigl(\frac{1 - u}{0.6}\bigr)$.</p>
+        <p><b>(b)</b> If $x &lt; 0$, $F_X^-(u) \ge 0$ for all $u &gt; 0$, so $P(F_X^-(U) \le x) = 0 = F_X(x)$. If $x \ge 0$, $F_X^-(U) \le x \iff U \le 0.4$ or $-\log\bigl(\frac{1 - U}{0.6}\bigr) \le x \iff U \le 0.4 + 0.6(1 - e^{-x}) = F_X(x)$, proving exact equality everywhere.</p>
+        <p><b>(c)</b> Because $X = 0$ happens with probability $0.4$, transforming forward gives $F_X(X) = F_X(0) = 0.4$ with point mass $0.4$—violating the continuity of $\text{Unif}(0,1)$.</p>
+        <p><b>(d)</b> Notice why `mean(x[x &gt; 0])` equals $1.0$: conditioning on $u &gt; 0.4$ rescales $(1 - u)/0.6 \sim \text{Unif}(0,1)$, leaving a pure $\text{Exp}(1)$ positive tail with mean $1$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); u &lt;- runif(5000); x &lt;- ifelse(u &lt;= 0.4, 0, -log((1 - u) / 0.6))
+c(prob_zero = mean(x == 0), cond_mean_pos = mean(x[x &gt; 0]))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 2.4: Discrete Inverse-CDF Search Efficiency</h4>
+      <p class="goal"><b>Overarching goal:</b> Determine how category ordering impacts the speed of discrete linear search <code>min(which(cumsum(p) &gt;= u))</code>.</p>
+      <ol class="parts">
+        <li>Write the expected number of comparisons for linear search over ordered probabilities $(p_1, \dots, p_K)$.</li>
+        <li>Which ordering of the categories minimizes expected comparisons, and what is the complexity of binary search (<code>findInterval</code>) instead?</li>
+        <li>Benchmark ascending vs. descending linear search in R for $K = 200$ skewed categories.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Category $k$ is selected with probability $p_k$ and requires checking indices $1, 2, \dots, k$ before hitting `cumsum(p)[k] &gt;= u`, so the expected number of comparisons is $E[\text{steps}] = \sum_{k=1}^K k\, p_k$.</p>
+        <p><b>(b)</b> By the rearrangement inequality, $\sum_{k=1}^K k\,p_k$ is minimized by pairing small indices $k$ with the largest weights—i.e. sorting probabilities in <b>descending</b> order ($p_{(1)} \ge p_{(2)} \ge \dots \ge p_{(K)}$) so frequent outcomes terminate early. Using binary search (e.g. `findInterval()`) reduces lookup complexity from $O(K)$ to $O(\log K)$ regardless of ordering.</p>
+        <p><b>(c)</b> With $K = 200$ quadratic probabilities, ascending order puts the heaviest outcomes at the end (averaging $\approx 150$ checks per draw), whereas descending order finds them near index $1$–$50$ (roughly $3\times$ fewer checks).</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); p_asc &lt;- (1:200)^2; p_asc &lt;- p_asc / sum(p_asc); u &lt;- runif(5000)
+c(ascending = mean(sapply(u, function(ui) which(cumsum(p_asc) &gt;= ui)[1])),
+  descending = mean(sapply(u, function(ui) which(cumsum(rev(p_asc)) &gt;= ui)[1])))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- BLOCK B: TRANSFORMATIONS & JACOBIAN -->
+<section class="band" id="transformations">
+<div class="wrap">
+  <h2>Block B: Variable Transformations &amp; the Jacobian</h2>
+  <p class="lede">If we already know how to sample $X \sim f_X$, we can obtain new distributions via $Y = g(X)$. Because probability mass is conserved—$P(Y \in [y, y+dy]) = P(X \in g^{-1}([y, y+dy]))$—stretching an interval by $|g'(x)|$ must squash the output density by the <b>Jacobian</b> factor $\left|\frac{dx}{dy}\right| = \frac{1}{|g'(x)|}$.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; Types of Transformations</h3>
+      <p><b>Problem &amp; what we know:</b> Often $F_X^{-1}(u)$ has no closed form (such as $N(0,1)$), or we already have an easy sampler $X \sim f_X$ (e.g. $\text{Unif}(0,1)$, $\text{Exp}$, $N(0, I)$) and want a derived variable $Y = g(X)$ without paying any rejection cost.</p>
+      <ul class="steps">
+        <li><b>1-to-1 ($Y = g(X)$):</b> $Y = aX, e^X, 1/X$, Pareto $\alpha U^{-1/\beta}$.</li>
+        <li><b>2-to-1 ($Y = X^2$):</b> Multiple inputs $\pm\sqrt{y}$ fold onto $y$; sum over inverse branches ($\chi_1^2 \leftrightarrow \text{Half-Normal} \to N(0,1)$).</li>
+        <li><b>2D / MVN Linear &amp; Composition:</b> Box-Muller polar pairs $(Z_1, Z_2)$, $t_\nu = Z/\sqrt{\chi_\nu^2/\nu}$, and correlated MVN $X = LZ + \mu$ ($\Sigma = LL^T$).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Change-of-Variables &amp; Cholesky Recipe</h3>
+      <ol class="steps">
+        <li><b>Find all pre-images &amp; support:</b> Map the input support carefully under $g$ and solve $x = g_j^{-1}(y)$ on each locally monotonic piece.</li>
+        <li><b>Apply the Jacobian:</b> Multiply each branch density by the stretch correction $\left|\frac{dx}{dy}\right|$ and sum branches: $f_Y(y) = \sum_j f_X(x_j)\left|\frac{dx_j}{dy}\right|$.</li>
+        <li><b>Cholesky MVN ($d$-dimensional linear):</b> Factor $\Sigma = L L^T$ via <code>L &lt;- t(chol(Sigma))</code>, draw $Z \sim N_d(0, I_d)$, and set $X = LZ + \mu$.</li>
+      </ol>
+      <div class="eq">$f_Y(y) = \sum_{x : g(x) = y} f_X(x) \left|\frac{dx}{dy}\right|, \qquad f_X(\mathbf{x}) = f_Z(\mathbf{z})\left|\det \frac{\partial \mathbf{z}}{\partial \mathbf{x}}\right|$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Differentiability, Rank &amp; Speed Notes</h3>
+      <ul class="steps">
+        <li><b>Continuous 1D transformations:</b> $g$ must be piecewise monotone and continuously differentiable with $g'(x) \ne 0$ inside each piece (using $|\frac{dx}{dy}|$ guarantees density stays $\ge 0$ even when $g$ is decreasing).</li>
+        <li><b>Cholesky MVN condition:</b> $\Sigma$ must be <b>symmetric positive-definite</b>; in R, remember <code>chol(Sigma)</code> returns upper-triangular $R$ with $R^T R = \Sigma$, so transpose via <code>t(chol(Sigma))</code>.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Exact 1-to-1 algebraic transforms (like Box-Muller or Cholesky) accept $100\%$ of draws. Factoring $L$ once costs $O(d^3)$, after which generating massive $N_d(\mu, \Sigma)$ batches only costs $O(d^2)$ matrix multiplication per vector.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Why Stretching Coordinates Lowers Density</h3>
+      <p>Under any density curve, the probability of falling inside a narrow slice equals the slice's rectangular area ($\text{height} \times \text{width} \approx f_X(x)\,\Delta x$). Applying a smooth transform $y = g(x)$ rescales each small interval locally from width $\Delta x$ to new width $\Delta y \approx |g'(x)|\,\Delta x$.</p>
+      <p class="note">Because the total probability inside that transformed slice cannot change ($f_Y(y)\,\Delta y = f_X(x)\,\Delta x$), stretching an interval $2\times$ wider forces the density height $f_Y(y)$ to drop by $1/2$. That exact width-ratio factor $\frac{\Delta x}{\Delta y} = \left|\frac{dx}{dy}\right|$ is the <b>Jacobian</b>—and when multiple $x$-branches map to the same $y$ (like $\pm x_0 \mapsto x_0^2$), both slices' probabilities add together.</p>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide</div>
+    <h3>Interactive Jacobian Controls Explained</h3>
+    <ul class="steps">
+      <li><b>Transformation $Y = g(X)$ dropdown:</b> Chooses linear scaling ($aX$), exponential ($e^{aX}$), unit-square power ($X^p$), or 2-to-1 folding ($Y = X^2$), immediately updating the top input plot ($f_X$) and bottom output plot ($f_Y$).</li>
+      <li><b>Probe point slider $x_0$:</b> Slides the shaded orange strip $\Delta x$ along $f_X(x)$ and moves the mapped orange strip $\Delta y$ along $f_Y(y)$. Under $Y = X^2$, two symmetric strips at $\pm x_0$ merge into one output strip.</li>
+      <li><b>Parameter slider ($a$ or $p$):</b> Controls how strongly $g$ stretches or compresses space (disabled when $Y = X^2$ is selected), letting you watch $\Delta y$, $|dx/dy|$, and $f_Y(y_0)$ respond live while strip probability area stays conserved.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <div class="eq" id="trFormula"></div>
+      <label for="trType"><span>Transformation $Y = g(X)$</span></label>
+      <select id="trType">
+        <option value="lin">Invertible Linear: Y = a·X, where X ~ N(0, 1)</option>
+        <option value="exp">Invertible Exponential: Y = e^(a·X), where X ~ N(0, 1)</option>
+        <option value="pow">Invertible Power: Y = X^p, where X ~ Unif(0, 1)</option>
+        <option value="sq">Non-invertible 2-to-1: Y = X², where X ~ N(0, 1)</option>
+      </select>
+      <label for="trX0"><span>Probe point $x_0$ (centers input strip $\Delta x$)</span><output id="trX0v">0.80</output></label>
+      <input type="range" id="trX0" min="-2.0" max="2.0" step="0.05" value="0.80">
+      <label for="trPar" id="trParLab"><span>Scale $a$</span><output id="trParv">1.50</output></label>
+      <input type="range" id="trPar" min="0.4" max="2.5" step="0.05" value="1.50">
+      <div class="verdict" id="trVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Input width $\Delta x$</div><div class="v" id="trDx"></div></div>
+        <div class="stat"><div class="k">Mapped width $\Delta y$</div><div class="v" id="trDy" style="color:var(--org)"></div></div>
+        <div class="stat"><div class="k">Jacobian $|dx/dy|$</div><div class="v" id="trJac" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Output density $f_Y(y_0)$</div><div class="v" id="trFy"></div></div>
+      </div>
+      <div class="fig short" id="trFigX"><svg></svg></div>
+      <div class="fig short" id="trFigY" style="margin-top:10px"><svg></svg></div>
+      <div class="key" id="trKey"></div>
+    </div>
+  </div>
+
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Variable Transformations ($1/X$, $\sqrt{\chi_1^2}$, Box-Muller &rarr; $t_{10}$, Cholesky MVN)</span><span class="tag">Week 3–4 · HW4 · HW5 Q1</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(111); n &lt;- 10000
+
+# 1) Box-Muller Transform -&gt; Student-t(df = 10) (HW4 Q1)
+box_muller &lt;- function(m) {
+  u1 &lt;- runif(m); u2 &lt;- runif(m)
+  list(Z1 = sqrt(-2 * log(u1)) * cos(2 * pi * u2),
+       Z2 = sqrt(-2 * log(u1)) * sin(2 * pi * u2))
+}
+t10 &lt;- replicate(2000, {
+  z &lt;- box_muller(6); norm12 &lt;- c(z$Z1, z$Z2)
+  norm12[1] / sqrt(sum(norm12[2:11]^2) / 10)
+})
+
+# 2) Non-invertible + sign flip: chi^2_1 -&gt; Half-Normal -&gt; N(0,1) (HW4 Q2)
+X_chi &lt;- rchisq(n, df = 1)
+Y_half &lt;- sqrt(X_chi)
+Z_norm &lt;- (-1)^rbinom(n, 1, 0.5) * Y_half
+
+# 3) Inverse transformation: X ~ Gamma(2, scale = 3) -&gt; Y = 1/X ~ Inv-Gamma (HW4 Q3)
+Y_invg &lt;- 1 / rgamma(n, shape = 2, scale = 3)
+
+# 4) Multivariate Normal via Cholesky Decomposition (HW5 Q1)
+mu &lt;- c(2, 1.5, 3, 1)
+Sigma &lt;- matrix(c(2.8,0,0.2,2, 0,1.7,2,0, 0.2,2,3.6,-1.2, 2,0,-1.2,3), nrow = 4)
+L &lt;- t(chol(Sigma))
+X_mvn &lt;- t(L %*% matrix(rnorm(4 * n), nrow = 4) + mu)</code></pre></div>
+  </details>
+
+  <h3 style="margin-top:26px">Transformation &amp; Jacobian Practice Problems (Similar to HW #4)</h3>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 2.5: Invertible Jacobian Drill — Inverse-Gamma &amp; Pareto</h4>
+      <p class="goal"><b>Overarching goal:</b> Practice computing the Jacobian $|dx/dy|$ and tracking the transformed support carefully (fixing common pitfalls from Week 3 notes).</p>
+      <ol class="parts">
+        <li>Let $X \sim \text{Gamma}(\alpha, \beta)$ with shape-scale PDF $f_X(x) = \frac{1}{\Gamma(\alpha)\beta^\alpha}x^{\alpha-1}e^{-x/\beta}$ ($x &gt; 0$). Set $Y = 1/X$. Find $x = g^{-1}(y)$, the Jacobian $\left|\frac{dx}{dy}\right|$, and the PDF $f_Y(y)$ on $y &gt; 0$.</li>
+        <li>Now let $U \sim \text{Unif}(0, 1)$ and define $Y = \alpha U^{-1/\beta}$ ($\alpha, \beta &gt; 0$). Check what happens to the support $U \in (0, 1)$ under a negative exponent $-1/\beta$.</li>
+        <li>Apply the Jacobian formula to prove $Y \sim \text{Pareto}(\alpha, \beta)$ with PDF $\beta\alpha^\beta y^{-(\beta+1)}$ for $y &gt; \alpha$.</li>
+        <li>Verify both transformations empirically in R against histograms / quantiles.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Solving $y = 1/x$ gives inverse $x = 1/y$ on $y &gt; 0$. Differentiating yields $\frac{dx}{dy} = -1/y^2$, so the Jacobian $|\frac{dx}{dy}| = 1/y^2$ (note why we take absolute value: $1/x$ is decreasing, so density must stay positive). Plugging into $f_X(1/y)|dx/dy|$ gives $f_Y(y) = \frac{1}{\Gamma(\alpha)\beta^\alpha}(1/y)^{\alpha - 1}e^{-1/(\beta y)}\cdot \frac{1}{y^2} = \frac{1}{\Gamma(\alpha)\beta^\alpha}y^{-(\alpha + 1)}e^{-1/(\beta y)}$ for $y &gt; 0$.</p>
+        <p><b>(b)</b> Because $U \in (0, 1)$ has a negative exponent $-1/\beta$, small $U \to 0^+$ sends $U^{-1/\beta} \to +\infty$, while $U = 1$ gives $Y = \alpha$. Thus the transformed support expands from $(0, 1)$ to $y &gt; \alpha$ (forgetting to update support bounds is a classic error).</p>
+        <p><b>(c)</b> Solving $y = \alpha u^{-1/\beta}$ gives $u = (\alpha / y)^\beta$, so $\frac{du}{dy} = -\beta \alpha^\beta y^{-(\beta+1)}$ and $|\frac{du}{dy}| = \beta \alpha^\beta y^{-(\beta+1)}$. Since $f_U(u) = 1$ on $(0, 1)$, $f_Y(y) = 1 \cdot \beta\alpha^\beta y^{-(\beta+1)}$ on $y &gt; \alpha$—the exact $\text{Pareto}(\alpha, \beta)$ PDF.</p>
+        <p><b>(d)</b> For Pareto$(\alpha=2, \beta=4)$, all simulated draws stay strictly above $2$ and the sample mean matches $\frac{\beta\alpha}{\beta - 1} = \frac{8}{3} \approx 2.667$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 10000
+y_pareto &lt;- 2 * runif(n)^(-1 / 4) # Pareto(alpha = 2, beta = 4)
+c(min_y = min(y_pareto), sample_mean = mean(y_pareto), exact_mean = 4 * 2 / (4 - 1))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 2.6: Non-Invertible Transformation — $Y = X^2$ &amp; $\chi_1^2 \to N(0,1)$</h4>
+      <p class="goal"><b>Overarching goal:</b> Master splitting the domain for 2-to-1 transformations and see how randomizing the sign inverts $Y = X^2$.</p>
+      <ol class="parts">
+        <li>Let $X \sim N(0, 1)$ and $Y = X^2$. Why can't we apply the single-branch formula $f_X(g^{-1}(y))|dg^{-1}/dy|$ directly?</li>
+        <li>Use the CDF method $F_Y(y) = P(-\sqrt{y} \le X \le \sqrt{y}) = F_X(\sqrt{y}) - F_X(-\sqrt{y})$ and differentiate w.r.t. $y &gt; 0$ to derive $f_Y(y) = \frac{1}{\sqrt{2\pi y}}e^{-y/2}$ ($\chi_1^2$).</li>
+        <li>Now go backwards (HW #4 Q2): starting from $W \sim \chi_1^2$, find the PDF of $V = \sqrt{W}$ ($v &gt; 0$) via Jacobian $dw/dv = 2v$.</li>
+        <li>Verify in R that <code>(-1)^rbinom(10000, 1, 0.5) * sqrt(rchisq(10000, 1))</code> matches $N(0, 1)$ quantiles.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Because $g(x) = x^2$ is U-shaped on $\mathbb{R}$, every output $y &gt; 0$ comes from two distinct inputs ($x = +\sqrt{y}$ and $x = -\sqrt{y}$), so a single inverse $g^{-1}$ does not exist globally.</p>
+        <p><b>(b)</b> Writing $F_Y(y) = P(X^2 \le y) = P(-\sqrt{y} \le X \le \sqrt{y}) = \Phi(\sqrt{y}) - \Phi(-\sqrt{y})$ and differentiating by the chain rule adds both branches (note the minus signs cancel on $-\sqrt{y}$): $f_Y(y) = \frac{1}{2\sqrt{y}}\phi(\sqrt{y}) + \frac{1}{2\sqrt{y}}\phi(-\sqrt{y}) = \frac{1}{\sqrt{2\pi y}}e^{-y/2}$ for $y &gt; 0$, which is $\chi_1^2$.</p>
+        <p><b>(c)</b> Going backward on $v &gt; 0$ is 1-to-1: $w = v^2 \implies \frac{dw}{dv} = 2v$. Multiplying gives $f_V(v) = \frac{1}{\sqrt{2\pi v^2}}e^{-v^2/2}\cdot (2v) = \frac{2}{\sqrt{2\pi}}e^{-v^2/2}$ ($v &gt; 0$), the Half-Normal PDF. Multiplying by a fair $\pm 1$ coin flip splits half the mass to $(-\infty, 0)$, halving the density to $\phi(z) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}$ on all of $\mathbb{R}$.</p>
+        <p><b>(d)</b> Comparing quantiles of `(-1)^rbinom(...) * sqrt(rchisq(...))` against `qnorm()` verifies exact $N(0,1)$ agreement.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); z &lt;- (-1)^rbinom(10000, 1, 0.5) * sqrt(rchisq(10000, 1))
+probs &lt;- c(0.05, 0.25, 0.5, 0.75, 0.95); rbind(sample = quantile(z, probs), exact = qnorm(probs))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 2.7: Convolutions vs. Transformations ($Z = X + Y$)</h4>
+      <p class="goal"><b>Overarching goal:</b> Compute the density of a sum of independent random variables via convolution and verify it against Monte Carlo sampling.</p>
+      <ol class="parts">
+        <li>Let $X, Y \stackrel{\text{iid}}{\sim} \text{Exp}(1)$ and $Z = X + Y$. Write the convolution integral $f_Z(z) = \int_{-\infty}^\infty f_X(t)f_Y(z - t)\,dt$.</li>
+        <li>Carefully determine the integration limits on $t$ so that <i>both</i> $t \ge 0$ and $z - t \ge 0$ hold (fixing the upper-limit trap).</li>
+        <li>Evaluate the integral to obtain $f_Z(z) = z e^{-z}$ for $z \ge 0$ ($\Gamma(2, 1)$).</li>
+        <li>Verify in R that <code>rexp(10000, 1) + rexp(10000, 1)</code> matches <code>dgamma(z, shape = 2, rate = 1)</code>.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> By the convolution formula for independent continuous variables, $f_Z(z) = \int_{-\infty}^\infty f_X(t)f_Y(z - t)\,dt = \int_{-\infty}^\infty e^{-t}\mathbf{1}\{t \ge 0\}\,e^{-(z-t)}\mathbf{1}\{z - t \ge 0\}\,dt$.</p>
+        <p><b>(b)</b> We need <i>both</i> indicator conditions to hold simultaneously: $t \ge 0$ AND $z - t \ge 0 \iff t \le z$. Integrating from $0$ to $\infty$ instead is a classic mistake because $Y = z - t$ cannot be negative. Thus for $z \ge 0$, the limits shrink to $0 \le t \le z$.</p>
+        <p><b>(c)</b> Inside $[0, z]$, the $t$-exponents cancel ($e^{-t}e^{-(z-t)} = e^{-z}$), leaving a constant in $t$: $f_Z(z) = \int_0^z e^{-z}\,dt = z e^{-z}$ for $z \ge 0$—the $\text{Gamma}(\text{shape}=2, \text{rate}=1)$ PDF.</p>
+        <p><b>(d)</b> Overlaying `dgamma(x, 2, 1)` on the histogram of `rexp(10000, 1) + rexp(10000, 1)` matches the shape from $0$ onward.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); z &lt;- rexp(10000, 1) + rexp(10000, 1)
+hist(z, prob = TRUE, breaks = 35, main = "Sum of two Exp(1) vs Gamma(2,1)")
+curve(dgamma(x, shape = 2, rate = 1), add = TRUE, col = "steelblue", lwd = 2)</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 2.8: Multivariate Linear Transformation — MVN via Cholesky (HW #5 Q1)</h4>
+      <p class="goal"><b>Overarching goal:</b> Extend single-variable transformations to $d$ dimensions by mapping independent standard normals $Z \sim N_d(0, I)$ into $X = LZ + \mu \sim N_d(\mu, \Sigma)$.</p>
+      <ol class="parts">
+        <li>Suppose $Z \sim N_d(0, I_d)$ and we apply the affine transformation $X = A Z + \mu$. Show that $E[X] = \mu$ and $\text{Cov}(X) = A A^T$, explaining why we choose $A = L$ from $\Sigma = L L^T$.</li>
+        <li>Compute the inverse Jacobian determinant $\left|\det\frac{\partial z}{\partial x}\right|$ for $Z = L^{-1}(X - \mu)$ and verify it gives the normalizing factor $(\det \Sigma)^{-1/2}$ in the MVN density.</li>
+        <li>What condition must $\Sigma$ satisfy for R's <code>chol(Sigma)</code> to succeed, and why must we transpose the output (`L &lt;- t(chol(Sigma))`)?</li>
+        <li>In R, generate $n = 10{,}000$ draws from a $4$-dimensional MVN using <code>t(chol(Sigma))</code> and compare the sample covariance matrix <code>cov(X)</code> against $\Sigma$.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> By linearity of expectation, $E[AZ + \mu] = A E[Z] + \mu = \mu$, and for covariance $\text{Cov}(AZ + \mu) = A\text{Cov}(Z)A^T = A I_d A^T = A A^T$. Picking $A = L$ with $L L^T = \Sigma$ ensures $X$ has the exact target mean $\mu$ and covariance matrix $\Sigma$ (and remains MVN because affine transforms of joint Normals are joint Normal).</p>
+        <p><b>(b)</b> Inverting gives $\mathbf{z} = L^{-1}(\mathbf{x} - \mu)$, whose Jacobian matrix $\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = L^{-1}$ has determinant $|\det L|^{-1}$. Since $\det \Sigma = \det(LL^T) = (\det L)^2$, the Jacobian $|\det L|^{-1} = (\det \Sigma)^{-1/2}$ supplies the exact MVN normalizing factor.</p>
+        <p><b>(c)</b> Cholesky factorization requires $\Sigma$ to be <b>symmetric positive-definite</b> (strictly positive eigenvalues, i.e., no redundant linear combinations of variables with zero variance). Base R's <code>chol(Sigma)</code> returns upper-triangular $R$ with $R^T R = \Sigma$, so setting <code>L &lt;- t(chol(Sigma))</code> yields lower-triangular $L$ with $L L^T = \Sigma$.</p>
+        <p><b>(d)</b> Once $L$ is computed once in $O(d^3)$ time, each $4 \times 4$ matrix multiply generates thousands of correlated $4$-D vectors cleanly with `cov(X)` close to $\Sigma$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 10000; mu &lt;- c(2, 1.5, 3, 1)
+Sigma &lt;- matrix(c(2.8,0,0.2,2, 0,1.7,2,0, 0.2,2,3.6,-1.2, 2,0,-1.2,3), nrow = 4)
+L &lt;- t(chol(Sigma))
+X &lt;- t(L %*% matrix(rnorm(4 * n), nrow = 4) + mu)
+list(sample_mean = colMeans(X), max_cov_err = max(abs(cov(X) - Sigma)))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="01-cdf-dkw.html">← Previous: 1. CDFs &amp; Quantiles</a>
+  <a href="../index.html">All Modules</a>
+  <a href="03-rejection.html">Next: 3. Rejection Sampling →</a>
+</nav>
+
+<script>
+{
+/* BLOCK A: INVERSE CDF */
+let invDraws = [];
+function invSetupParam() {
+  const m = $('invDist').value, p = $('invParam');
+  if (m === 'cauchy') { $('invParamLab').firstElementChild.textContent = 'Scale $\\gamma$'; p.min = 0.3; p.max = 3; p.step = 0.1; p.value = 1; }
+  else if (m === 'sexp') { $('invParamLab').firstElementChild.textContent = 'Rate $\\lambda$ (shift $\\eta = 2$)'; p.min = 0.5; p.max = 4; p.step = 0.1; p.value = 1.5; }
+  else if (m === 'geom') { $('invParamLab').firstElementChild.textContent = 'Success probability $p$'; p.min = 0.1; p.max = 0.8; p.step = 0.05; p.value = 0.3; }
+  else { $('invParamLab').firstElementChild.textContent = 'PMF preset (fixed)'; p.min = 1; p.max = 1; p.step = 1; p.value = 1; }
+  typeset($('invParamLab'));
+}
+function invSimRun() {
+  const m = $('invDist').value, par = +$('invParam').value;
+  invDraws = Array.from({length: 1000}, () => {
+    const u = Math.random();
+    if (m === 'cauchy') return par * Math.tan(Math.PI * (u - 0.5));
+    if (m === 'sexp') return 2 - Math.log(1 - u) / par;
+    if (m === 'geom') return Math.ceil(Math.log(1 - u) / Math.log(1 - par));
+    const c = [0.1, 0.5, 0.8, 1]; return c.findIndex(v => v >= u) + 1;
+  });
+}
+function drawInv() {
+  const m = $('invDist').value, u = +$('invU').value, par = +$('invParam').value;
+  $('invUv').textContent = u.toFixed(2); $('invParamv').textContent = m === 'disc' ? '—' : par.toFixed(1);
+  $('invStatU').textContent = u.toFixed(2); $('invStatM').textContent = mean(invDraws).toFixed(2);
+  let xVal = 0;
+  if (m === 'cauchy') {
+    xVal = par * Math.tan(Math.PI * (u - 0.5));
+    $('invFormula').innerHTML = `$F^{-1}(u) = x_0 + \\gamma \\tan\\bigl(\\pi(u - \\tfrac{1}{2})\\bigr)$`;
+    $('invNote').className = 'verdict'; $('invNote').textContent = 'Cauchy has heavy tails — its sample mean never settles down (no finite mean).';
+    const pts = []; for (let x = -6; x <= 6; x += 0.1) pts.push([x, Math.atan(x / par) / Math.PI + 0.5]);
+    const xc = Math.max(-6, Math.min(6, xVal));
+    plot($('invFig'), { x: [-6, 6], y: [0, 1], yt: [0, 0.25, 0.5, 0.75, 1], xt: [-6,-3,0,3,6], xl: 'x', series: [{pts, c: 'var(--ind)', w: 2.5}, {pts: [[-6, u], [xc, u], [xc, 0]], c: 'var(--org)', w: 2.2, dash: true, dots: true}] });
+    $('invKey').innerHTML = `<span style="color:var(--ind)">Curve: Cauchy CDF</span><span style="color:var(--org)">Orange path: $u = ${u.toFixed(2)} \\to x = ${xVal.toFixed(2)}$</span>`;
+  } else if (m === 'sexp') {
+    xVal = 2 - Math.log(1 - u) / par;
+    $('invFormula').innerHTML = `$F(x) = 1 - e^{-\\lambda(x-2)} \\implies F^{-1}(u) = 2 - \\frac{\\log(1 - u)}{\\lambda}$`;
+    $('invNote').className = 'verdict'; $('invNote').textContent = 'Since $1 - U \\sim \\text{Unif}(0, 1)$, $-\\log(U)/\\lambda + \\eta$ gives the exact same distribution.';
+    const pts = []; for (let x = 2; x <= 7; x += 0.05) pts.push([x, 1 - Math.exp(-par * (x - 2))]);
+    const xc = Math.min(7, xVal);
+    plot($('invFig'), { x: [2, 7], y: [0, 1], yt: [0, 0.25, 0.5, 0.75, 1], xt: [2,3,4,5,6,7], xl: 'x (support x ≥ 2)', series: [{pts, c: 'var(--ind)', w: 2.5}, {pts: [[2, u], [xc, u], [xc, 0]], c: 'var(--org)', w: 2.2, dash: true, dots: true}] });
+    $('invKey').innerHTML = `<span style="color:var(--ind)">Curve: Shifted Exp CDF</span><span style="color:var(--org)">Orange path: $u \\to ${xVal.toFixed(2)}$</span>`;
+  } else if (m === 'geom') {
+    xVal = Math.ceil(Math.log(1 - u) / Math.log(1 - par));
+    $('invFormula').innerHTML = `$F^{-1}(u) = \\left\\lceil \\frac{\\log(1 - u)}{\\log(1 - p)} \\right\\rceil$ (trials until 1st success)`;
+    $('invNote').className = 'verdict'; $('invNote').textContent = 'Careful with R. R’s pgeom/qgeom count failures before 1st success, which is 1 less than this formula.';
+    const maxK = Math.max(10, Math.min(25, Math.ceil(3 / par))), pts = [[0, 0]];
+    for (let k = 1; k <= maxK; k++) { const prev = 1 - (1 - par)**(k-1), cur = 1 - (1 - par)**k; pts.push([k, prev], [k, cur]); }
+    plot($('invFig'), { x: [0, maxK], y: [0, 1], yt: [0, 0.25, 0.5, 0.75, 1], xt: [0, Math.round(maxK/2), maxK], xl: 'k (total trials)', series: [{pts, c: 'var(--ind)', w: 2.5}, {pts: [[0, u], [Math.min(maxK, xVal), u], [Math.min(maxK, xVal), 0]], c: 'var(--org)', w: 2.2, dash: true, dots: true}] });
+    $('invKey').innerHTML = `<span style="color:var(--ind)">Step CDF: $\\text{Geom}(p)$</span><span style="color:var(--org)">Rounded up to $k = ${xVal}$</span>`;
+  } else {
+    const c = [0.1, 0.5, 0.8, 1.0]; xVal = c.findIndex(v => v >= u) + 1;
+    $('invFormula').innerHTML = `$X = \\min\\{k : F_X(k) \\ge u\\}$ for PMF $\\{0.1, 0.4, 0.3, 0.2\\}$`;
+    $('invNote').className = 'verdict'; $('invNote').textContent = 'Any $u$ falling in jump $[F(k-1), F(k)]$ maps to $k$, matching $P(X = k) = F(k) - F(k-1)$.';
+    const pts = [[0.5,0],[1,0],[1,0.1],[2,0.1],[2,0.5],[3,0.5],[3,0.8],[4,0.8],[4,1],[4.5,1]];
+    plot($('invFig'), { x: [0.5, 4.5], y: [0, 1], yt: [0, 0.1, 0.5, 0.8, 1], xt: [1,2,3,4], xl: 'x ∈ {1, 2, 3, 4}', series: [{pts, c: 'var(--ind)', w: 2.8}, {pts: [[0.5, u], [xVal, u], [xVal, 0]], c: 'var(--org)', w: 2.2, dash: true, dots: true}] });
+    $('invKey').innerHTML = `<span style="color:var(--ind)">Step CDF</span><span style="color:var(--org)">Selected $k = ${xVal}$</span>`;
+  }
+  $('invStatX').textContent = (m === 'geom' || m === 'disc') ? xVal : xVal.toFixed(2);
+  typeset($('invFormula')); typeset($('invNote')); typeset($('invKey'));
+}
+$('invDist').addEventListener('change', () => { invSetupParam(); invSimRun(); drawInv(); });
+$('invU').addEventListener('input', drawInv); $('invParam').addEventListener('input', () => { invSimRun(); drawInv(); });
+$('invDraw1').addEventListener('click', () => { $('invU').value = (0.02 + 0.96 * Math.random()).toFixed(2); drawInv(); });
+$('invSim').addEventListener('click', () => { invSimRun(); drawInv(); });
+invSetupParam(); invSimRun(); drawInv();
+
+/* BLOCK B: JACOBIAN VISUALIZATION */
+function setupTr() {
+  const t = $('trType').value, x0 = $('trX0'), par = $('trPar'), lab = $('trParLab').firstElementChild;
+  if (t === 'lin') {
+    x0.min = -2; x0.max = 2; x0.step = 0.05; x0.value = 0.6;
+    lab.textContent = 'Scale $a$ ($Y = aX$)'; par.min = 0.4; par.max = 2.5; par.step = 0.05; par.value = 1.6; par.disabled = false;
+  } else if (t === 'exp') {
+    x0.min = -1.6; x0.max = 1.6; x0.step = 0.05; x0.value = 0.3;
+    lab.textContent = 'Exponent rate $a$ ($Y = e^{aX}$)'; par.min = 0.4; par.max = 1.3; par.step = 0.05; par.value = 0.8; par.disabled = false;
+  } else if (t === 'pow') {
+    x0.min = 0.12; x0.max = 0.92; x0.step = 0.02; x0.value = 0.30;
+    lab.textContent = 'Exponent $p$ ($Y = X^p$)'; par.min = 0.35; par.max = 2.5; par.step = 0.05; par.value = 1.8; par.disabled = false;
+  } else {
+    x0.min = 0.25; x0.max = 2.0; x0.step = 0.05; x0.value = 0.80;
+    lab.textContent = 'Two-to-one map (fixed $Y = X^2$)'; par.min = 1; par.max = 1; par.step = 1; par.value = 1; par.disabled = true;
+  }
+  typeset($('trParLab'));
+}
+function drawTr() {
+  const t = $('trType').value, x0 = +$('trX0').value, a = +$('trPar').value;
+  $('trX0v').textContent = x0.toFixed(2); $('trParv').textContent = t === 'sq' ? '—' : a.toFixed(2);
+  const dx = t === 'pow' ? 0.08 : 0.30;
+  let xr, yr, xt, yt, fx, fy, y0, yLo, yHi, jac, fYval, eqHtml, msg, extraStrip = null;
+
+  if (t === 'lin') {
+    xr = [-3.5, 3.5]; xt = [-3,-1.5,0,1.5,3]; yr = [-4.5, 4.5]; yt = [-4,-2,0,2,4];
+    fx = normPDF; fy = y => normPDF(y / a) / a;
+    y0 = a * x0; yLo = a * (x0 - dx/2); yHi = a * (x0 + dx/2); jac = 1 / a; fYval = fy(y0);
+    eqHtml = `$Y = ${a.toFixed(2)}X \\implies \\left|\\frac{dx}{dy}\\right| = \\frac{1}{${a.toFixed(2)}} = ${jac.toFixed(2)},\\quad f_Y(y) = \\frac{1}{${a.toFixed(2)}}\\phi\\!\\left(\\frac{y}{${a.toFixed(2)}}\\right)$`;
+    msg = a > 1 ? `Stretching by $${a.toFixed(2)}$ widens $\\Delta y > \\Delta x$, so $f_Y$ squashes down by $${jac.toFixed(2)}$ to keep area equal.` : `Compressing by $${a.toFixed(2)}$ narrows $\\Delta y < \\Delta x$, so $f_Y$ spikes up by $${jac.toFixed(2)}$.`;
+  } else if (t === 'exp') {
+    xr = [-3, 3]; xt = [-3,-1.5,0,1.5,3]; yr = [0.01, 5.5]; yt = [0,1,2,3,4,5];
+    fx = normPDF; fy = y => y <= 0 ? 0 : normPDF(Math.log(y) / a) / (a * y);
+    y0 = Math.exp(a * x0); yLo = Math.exp(a * (x0 - dx/2)); yHi = Math.exp(a * (x0 + dx/2));
+    jac = 1 / (a * y0); fYval = fy(y0);
+    eqHtml = `$Y = e^{${a.toFixed(2)}X} \\implies \\left|\\frac{dx}{dy}\\right| = \\frac{1}{${a.toFixed(2)}y},\\quad f_Y(y) = \\frac{1}{${a.toFixed(2)}y}\\phi\\!\\left(\\frac{\\log y}{${a.toFixed(2)}}\\right)$`;
+    msg = `Near $x_0 = ${x0.toFixed(2)}$, $y_0 = ${y0.toFixed(2)}$: where $e^{aX}$ compresses ($y &lt; 1$), density piles up near $0$; where it stretches ($y &gt; 1$), the tail flattens out.`;
+  } else if (t === 'pow') {
+    xr = [0, 1]; xt = [0, 0.25, 0.5, 0.75, 1]; yr = [0, 1]; yt = [0, 0.25, 0.5, 0.75, 1];
+    fx = x => (x >= 0 && x <= 1) ? 1 : 0;
+    fy = y => (y <= 0.002 || y > 1) ? 0 : (1 / a) * Math.pow(y, 1 / a - 1);
+    y0 = Math.pow(x0, a); yLo = Math.pow(Math.max(0.01, x0 - dx/2), a); yHi = Math.pow(Math.min(0.99, x0 + dx/2), a);
+    jac = (1 / a) * Math.pow(y0, 1 / a - 1); fYval = fy(y0);
+    eqHtml = `$Y = X^{${a.toFixed(2)}} \\; (X \\sim \\text{Unif}(0,1)) \\implies f_Y(y) = \\frac{1}{${a.toFixed(2)}} y^{1/${a.toFixed(2)} - 1} = \\text{Beta}(1/${a.toFixed(2)}, 1)$`;
+    msg = a > 1 ? `For $p &gt; 1$, small $x$ gets compressed tightly near $0$, so $f_Y(y) \\to \\infty$ as $y \\to 0^+$ (still integrates to $1$).` : `For $p &lt; 1$, values near $0$ get stretched out, shifting mass toward $y = 1$.`;
+  } else {
+    xr = [-3, 3]; xt = [-3,-1.5,0,1.5,3]; yr = [0.02, 5]; yt = [0, 1, 2, 3, 4, 5];
+    fx = normPDF; fy = y => y <= 0.01 ? 0 : normPDF(Math.sqrt(y)) / Math.sqrt(y);
+    y0 = x0 * x0; const aLo = Math.max(0.05, x0 - dx/2), aHi = x0 + dx/2;
+    yLo = aLo * aLo; yHi = aHi * aHi;
+    jac = 1 / (2 * Math.sqrt(y0)); fYval = fy(y0);
+    extraStrip = [-aHi, -aLo];
+    eqHtml = `$Y = X^2 \\implies f_Y(y) = \\frac{1}{2\\sqrt{y}}\\bigl(\\phi(\\sqrt{y}) + \\phi(-\\sqrt{y})\\bigr) = \\frac{1}{\\sqrt{2\\pi y}}e^{-y/2}$`;
+    msg = `Two-to-one folding. Both $+x_0$ and $-x_0$ strips map into $[${yLo.toFixed(2)}, ${yHi.toFixed(2)}]$, so their probabilities add together.`;
+  }
+
+  $('trFormula').innerHTML = eqHtml;
+  $('trDx').textContent = (extraStrip ? (2 * dx) : dx).toFixed(2);
+  $('trDy').textContent = (yHi - yLo).toFixed(3);
+  $('trJac').textContent = jac.toFixed(3);
+  $('trFy').textContent = fYval.toFixed(3);
+  $('trVerdict').className = 'verdict';
+  $('trVerdict').textContent = msg;
+  typeset($('trFormula')); typeset($('trVerdict'));
+
+  // Plot Input f_X(x)
+  const pX = [], sX1 = [], sX2 = [];
+  let yMaxX = 0.5;
+  for (let k = 0; k <= 120; k++) {
+    const x = xr[0] + (xr[1] - xr[0]) * k / 120, v = fx(x);
+    yMaxX = Math.max(yMaxX, v); pX.push([x, v]);
+    if (x >= x0 - dx/2 && x <= x0 + dx/2) sX1.push([x, v]);
+    if (extraStrip && x >= extraStrip[0] && x <= extraStrip[1]) sX2.push([x, v]);
+  }
+  const serX = [{pts: sX1, c: 'var(--org)', area: true, line: false, op: 0.45}];
+  if (sX2.length) serX.push({pts: sX2, c: 'var(--org)', area: true, line: false, op: 0.45});
+  serX.push({pts: pX, c: 'var(--ind)', w: 2.5});
+  plot($('trFigX'), { x: xr, y: [0, Math.ceil(yMaxX * 12) / 10], yt: [0, +(yMaxX/2).toFixed(2), +yMaxX.toFixed(2)], xt, xl: 'Input X: density f_X(x) with strip Δx', series: serX });
+
+  // Plot Output f_Y(y)
+  const pY = [], sY = [];
+  let yMaxY = 0.5;
+  for (let k = 1; k <= 120; k++) {
+    const y = yr[0] + (yr[1] - yr[0]) * k / 120, v = Math.min(3.5, fy(y));
+    yMaxY = Math.max(yMaxY, v); pY.push([y, v]);
+    if (y >= yLo && y <= yHi) sY.push([y, v]);
+  }
+  const topY = Math.min(3.5, Math.ceil(yMaxY * 11) / 10);
+  plot($('trFigY'), { x: yr, y: [0, topY], yt: [0, +(topY/2).toFixed(2), +topY.toFixed(2)], xt: yt, xl: 'Transformed Y = g(X): density f_Y(y) with mapped strip Δy', series: [{pts: sY, c: 'var(--org)', area: true, line: false, op: 0.45}, {pts: pY, c: 'var(--ind)', w: 2.5}] });
+  $('trKey').innerHTML = `<span style="color:var(--org)">Shaded orange strips have equal probability area.</span><span style="color:var(--ind)">Density scales by $|dx/dy|$</span>`;
+  typeset($('trKey'));
+}
+$('trType').addEventListener('change', () => { setupTr(); drawTr(); });
+$('trX0').addEventListener('input', drawTr); $('trPar').addEventListener('input', drawTr);
+setupTr(); drawTr();
+}
+</script>
+</body>
+</html>

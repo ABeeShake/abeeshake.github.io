@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="../assets/hbml-lab.css">
 <script src="../assets/hbml-lab.js" defer></script>
+<script src="../assets/hbml-methods.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -19,7 +20,7 @@
       <a href="../research.html" aria-current="page">Research</a>
       <a href="../teaching.html">Teaching</a>
       <a href="../projects/index.html">Projects</a>
-      <a href="../music.html">Music</a>
+      <!-- <a href="../music.html">Music</a> -->
     </nav>
   </div>
 </header>
@@ -38,22 +39,31 @@
       <li><strong>The top chart</strong> shows one simulated person's glucose (dark line) with the 70–180 mg/dL target range shaded. At the right edge, each expert draws its forecast for the next 30 minutes, and the bold indigo line is HBML's blend. The faint indigo trail shows what HBML had predicted for each moment, so you can see how close it came once the moment arrived.</li>
       <li><strong>The weights chart</strong> shows how HBML splits its trust across the five experts over time. Weights only change once a forecast's target time arrives and its error is known, so feedback is always 30 minutes (or the chosen horizon) late, just as it would be in a real device.</li>
       <li><strong>The leaderboard</strong> ranks everything by accuracy so far. Add a meal or switch to a new person and the best single expert often changes, but HBML stays close to the top without being told which expert to follow.</li>
-      <li><strong>Longer horizons</strong> make every expert worse, and at 2 hours the simple uniform average becomes hard to beat, a pattern the paper also reports.</li>
     </ul>
 
-    <h2>How the weights are set</h2>
-    <p>Each expert <i>k</i> accumulates its squared forecast errors <i>C<sub>t,k</sub></i>. HBML gives expert <i>k</i> weight proportional to exp(−η<sub>t</sub>(<i>C<sub>t,k</sub></i> − min<sub>j</sub> <i>C<sub>t,j</sub></i>)), where the learning rate η<sub>t</sub> = √(ln <i>K</i> / Σ<sub>s≤t</sub> <i>M<sub>s</sub></i><sup>2</sup>) and <i>M<sub>s</sub></i> is the largest expert error at step <i>s</i>. This is the scale-free Hedge of Orabona and Pál. Because the rate adapts to the size of the errors, the same rule works in mg/dL or mmol/L, at any horizon and for any person, with nothing to tune, and it carries a guarantee that its total error stays close to that of the best single expert in hindsight.</p>
+    <h2>How the weights are set: scale-free hedging under delay</h2>
+    <p>Each expert <i>k</i> accumulates its squared forecast errors <i>C<sub>t,k</sub></i>. HBML uses the Orabona–Pál √<i>t</i>-scale-free Hedge rule (<code>HBML-SFH-Sqrt</code>), giving expert <i>k</i> weight proportional to exp(−η<sub>t</sub>(<i>C<sub>t,k</sub></i> − min<sub>j</sub> <i>C<sub>t,j</sub></i>)), where the adaptive learning rate is η<sub>t</sub> = √(ln <i>K</i> / Σ<sub>s≤t</sub> <i>M<sub>s</sub></i><sup>2</sup>) and <i>M<sub>s</sub></i> is the largest expert loss at step <i>s</i>. Because losses are divided by their own running L<sub>2</sub> scale, the update is invariant to units (mg/dL or mmol/L) and requires no tuned step size. Use the explorer below to toggle units and feedback delay across a regime shift.</p>
 
-    <h2>The demo and the paper</h2>
-    <p>The demo runs in your browser on simulated data. Its five experts are small stand-ins for the paper's seven: an AR(3) model for ARIMA, damped-trend smoothing for ETS, and a pattern-matching forecaster for the learned models (XGBoost, Neural ODE and N-HITS), alongside persistence and the running mean. The aggregation rule is the one used in the paper.</p>
-    <p>The paper evaluates HBML on real CGM data from adults with type 1 diabetes (Weinstock 2016) and from adults across glycemic strata (CGMacros), at horizons from 30 minutes to 5 hours, including hypoglycemia alerts and clinical error-grid analysis.</p>
-    <!-- Add headline results here once you're cleared to share them, for example the 30-minute RMSE and Clarke Zone A+B figures from the abstract. -->
+    <div class="hbml-scale-viz"></div>
+
+    <h2>Evaluation &amp; clinical analysis techniques</h2>
+    <p>In the full project, seven causal experts—ARIMA, exponential smoothing (ETS), XGBoost, Neural ODE, N-HITS, persistence, and an expanding running mean—are evaluated strictly chronologically across short (30-minute), medium (2-hour), and long (5-hour) horizons using only each individual's CGM history. Because statistical error metrics alone do not determine whether a forecast supports safe clinical action, the analysis pairs predictive accuracy with clinical and hypothesis-testing diagnostics:</p>
+    <ul class="entries">
+      <li><strong>Equivalence &amp; paired inference:</strong> Participant-level paired differences are summarized with bias-corrected and accelerated (BCa) bootstrap confidence intervals and two one-sided tests (TOST) against both constituent experts and deployable fixed-weight mixtures, alongside ablation comparisons against Follow-the-Leader, Fixed-Share, and equal-weight ensembles.</li>
+      <li><strong>Clinical error-grid stratification:</strong> Forecast–reference pairs are mapped onto Clarke and Parkes Error Grids (Zones A–E), distinguishing benign errors from missed hypoglycemia or opposing-direction alerts. Drag the point below to see why identical mg/dL errors carry different clinical risk across glycemic regimes.</li>
+      <li><strong>Hypoglycemia operating curves:</strong> Pre-onset warning sensitivity is evaluated across matched false-alert rates and minimum lead times (e.g., ≥ 15 minutes before onset), alongside circular-shift chance baselines and chronological fixed-threshold detectors.</li>
+    </ul>
+
+    <div class="hbml-clarke-viz"></div>
+
+    <h2>About the interactive simulation</h2>
+    <p>The live simulator at the top runs entirely in your browser on synthetic glucose trajectories. Its five experts are lightweight stand-ins for the seven model families in the full pipeline (an AR(3) model for ARIMA, damped-trend smoothing for ETS, and a nearest-analog forecaster for the learned models, alongside persistence and the running mean) combined with the exact <code>HBML-SFH-Sqrt</code> aggregation rule.</p>
 
     <h3 style="margin-top:28px">Personalized Real-Time Blood Glucose Prediction via Hedging-Based Machine Learning</h3>
-    <p class="meta-line"><strong>Abhishek Devarajan</strong>, Judong Shen, Michael Johnson, Devan V. Mehrotra, Hua Zhou, Jin Zhou, Xiaowu Dai · [Status, for example In preparation or journal name] · <a href="[link to preprint]">Paper</a></p>
+    <p class="meta-line"><strong>Abhishek Devarajan</strong>, Judong Shen, Michael Johnson, Devan V. Mehrotra, Hua Zhou, Jin Zhou, Xiaowu Dai · Working paper</p>
   </div>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated November 2026</div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div></footer>
 </body>
 </html>

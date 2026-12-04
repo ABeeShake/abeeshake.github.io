@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5: Confidence Intervals &amp; z-Tests — Stats 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 5 of 5: Confidence Intervals &amp; z-Tests</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>5. Confidence Intervals &amp; One-Sample Hypothesis Tests</h1>
+      <p class="lede">Quantifying uncertainty around $\hat{p}$ with confidence intervals and testing a benchmark claim $H_0: p = p_0$ using null standard errors and $p$-values.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 5, we build 90%, 95%, and 99% confidence intervals from a sample of <code>pawnee.csv</code> and run a one-sided hypothesis test on <code>flint.csv</code> to decide whether more than 10% of homes exceed the 15 ppb EPA lead threshold.</p>
+          <div class="eq">$$\text{CI}:\; \hat{p} \pm z^* \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}, \qquad z_{\text{test}} = \frac{\hat{p} - p_0}{\sqrt{p_0(1-p_0)/n}}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Confidence interval:</b> Uses $\text{SE}_{\text{CI}} = \sqrt{\hat{p}(1-\hat{p})/n}$ and critical value $z^* = \texttt{qnorm}(1 - \alpha/2)$.</li>
+<li><b>Hypothesis test:</b> State $H_0$ and $H_a$, compute null standard error $\text{SE}_0 = \sqrt{p_0(1-p_0)/n}$, find $z_{\text{test}}$, and compute the $p$-value.</li>
+<li><b>Decision:</b> Reject $H_0$ if $p\text{-value} \le \alpha$; otherwise fail to reject.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Which SE goes where?</b> Confidence intervals estimate $p$ with $\hat{p}$ in the SE; hypothesis tests assume $H_0$ is true, so they plug $p_0$ into the SE!</li>
+<li><b>Never 'accept' $H_0$:</b> Failing to reject means insufficient evidence against $H_0$, not proof that $H_0$ is true.</li>
+          </ul>
+          <div class="callout"><b>Common exam trap:</b> Mixing up $\text{SE}_{\text{CI}}$ (uses $\hat{p}$) with $\text{SE}_{0}$ (uses $p_0$).</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>A $z$-statistic simply asks: 'If the null $p_0$ were true, how many null standard deviations away is our observed $\hat{p}$?' A large $z$ pushes into the extreme tail, making the $p$-value small.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: One-Sample Proportion z-Test &amp; Confidence Interval</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Adjust $p_0$ and $\hat{p}$:</b> Watch the orange observed $z$-line move across the null $\mathcal{N}(0,1)$ curve and shrink/grow the shaded $p$-value tail.</li>
+<li><b>Change confidence level:</b> Observe how higher confidence ($99\%$) widens the confidence interval.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ci-htest"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — 95% CI &amp; One-Sided Flint Lead Hypothesis Test</span><span class="tag">Lab 5</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># 95% Confidence Interval (Lab 5 Ex 1)
+p_hat &lt;- 0.20; n &lt;- 30
+SE_ci &lt;- sqrt(p_hat * (1 - p_hat) / n)
+z_star &lt;- qnorm(0.975)
+c(p_hat - z_star * SE_ci, p_hat + z_star * SE_ci)
+
+# One-sided z-test on Flint lead levels (Lab 5 Ex 2)
+flint &lt;- read.csv(&quot;flint.csv&quot;)
+n_f &lt;- nrow(flint); p0 &lt;- 0.10
+phat_f &lt;- mean(flint$Pb &gt;= 15)
+SE_0 &lt;- sqrt(p0 * (1 - p0) / n_f)
+z_stat &lt;- (phat_f - p0) / SE_0
+p_val &lt;- 1 - pnorm(z_stat)
+p_val &lt;= 0.05</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice setting up CIs and one-sample tests for proportions.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 5.1: Choosing $z^*$ and Computing a 99% CI</h4>
+          <p class="goal"><b>Goal:</b> Find the right two-sided quantile for a 99% confidence interval.</p>
+          <ol class="parts"><li>Why do we pass <code>0.995</code> (and not <code>0.99</code>) into <code>qnorm()</code> for a 99% CI?</li>
+<li>If $\hat{p} = 0.20$ from $n = 100$ households, compute the 95% CI using $z^* \approx 1.96$.</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> A two-sided 99% CI leaves $1\%$ total outside, i.e., $0.5\%$ in each tail, so the cumulative area up to the upper bound is $1 - 0.005 = 0.995$.</p>
+<p><b>(b)</b> $\text{SE} = \sqrt{0.2(0.8)/100} = 0.04$, giving $0.20 \pm 1.96(0.04) = [0.1216, 0.2784]$.</p></div></details>
+        </div>
+
+        <div class="prob">
+          <h4>Problem 5.2: Interpreting $p$-Values for Policy Decisions</h4>
+          <p class="goal"><b>Goal:</b> State hypotheses and avoid 'accepting' the null.</p>
+          <ol class="parts"><li>The EPA requires remediation if strictly more than 10% of homes exceed 15 ppb lead. Write $H_0$ and $H_a$.</li>
+<li>If $p\text{-value} = 0.18$ at $\alpha = 0.05$, what is the statistical decision and practical conclusion?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $H_0: p \le 0.10$ (or $p = 0.10$), $H_a: p &gt; 0.10$ (one-sided right-tailed test).</p>
+<p><b>(b)</b> Since $0.18 &gt; 0.05$, we <b>fail to reject $H_0$</b>: the sample does not provide sufficient statistical evidence that more than 10% of homes exceed 15 ppb.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="04-normal-clt.html">← Module 4: Normal Distribution &amp; CLT</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

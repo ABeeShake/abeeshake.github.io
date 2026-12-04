@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 7: Bayesian Statistics — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 7 of 8: Bayesian Statistics</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>7. Bayesian Statistics</h1>
+  <p class="lede">Statistical inference asks how we estimate an unknown parameter $\theta$ from observed data $X$. Here we contrast the <b>Frequentist</b> framework (Confidence Intervals, abbreviated $\text{ConfI}$) with the <b>Bayesian</b> framework (Credible Intervals, abbreviated $\text{CredI}$), and walk through exact conjugate updating via Bayes' rule.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Bayesian vs. Frequentist Inference</h3>
+      <p><b>Frequentist view:</b> Treats the true parameter $\theta$ as an <b>unknown fixed constant</b> and relies strictly on the observed data $X$ to construct point and interval estimates. For instance, Maximum Likelihood Estimation (MLE) chooses the value $\hat{\theta}_{\text{MLE}} = \arg\max_\theta p(X \mid \theta)$ that maximizes the likelihood of observing the data actually seen, and pairs it with a $t$-Confidence Interval ($t$-$\text{ConfI}$) guaranteed across repeated random samples.</p>
+      <p><b>Bayesian view &amp; why conjugates first:</b> Treats $\theta$ itself as a <b>random variable</b>. Choosing a prior distribution $\pi(\theta)$ lets researchers inject domain knowledge or personal beliefs into inference—for example, if estimating average adult height, we already know it centers near $5\text{–}6\text{ ft}$ and extreme heights like $1\text{ ft}$ or $12\text{ ft}$ are implausible, which we can quantify via a Normal prior like $\theta \sim N(5.5,\, 0.5^2)$. Selecting a <b>conjugate prior</b> gives the exact normalized posterior analytically without needing Importance Sampling or MCMC (Module 8).</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Conjugate Bayesian Updating &amp; Interval Summaries</h3>
+      <div class="eq">$p(\theta \mid X) = \frac{p(X \mid \theta)\,\pi(\theta)}{p(X)} = \frac{p(X \mid \theta)\,\pi(\theta)}{\int p(X \mid \theta')\,\pi(\theta')\,d\theta'} \propto p(X \mid \theta)\,\pi(\theta)$</div>
+      <ol class="steps">
+        <li><b>Specify likelihood &amp; prior:</b> Write the data likelihood $p(X \mid \theta)$ given parameter $\theta$ (e.g., $k = \sum_{i=1}^n x_i$ successes in $n$ trials with $X_i \mid \theta \stackrel{\text{iid}}{\sim} \text{Bern}(\theta)$) and select a prior density $\pi(\theta)$ (e.g., $\theta \sim \text{Beta}(\alpha, \beta)$).</li>
+        <li><b>Multiply &amp; match kernel to get $p(\theta \mid X)$:</b> Multiply $p(X \mid \theta)\pi(\theta)$, drop normalizing constants free of $\theta$, and recognize the updated parameter family (e.g., $\theta \mid X \propto \theta^k(1-\theta)^{n-k}\theta^{\alpha-1}(1-\theta)^{\beta-1} \implies \theta \mid X \sim \text{Beta}(\alpha + k,\, \beta + n - k)$).</li>
+        <li><b>Choose a point estimate $\hat{\theta}$:</b> Compute the <b>posterior mean</b> $E[\theta \mid X]$ (minimizes squared error), <b>posterior median</b> $Q_{0.5}(\theta \mid X)$ (minimizes absolute error), or <b>posterior mode (MAP)</b> $\arg\max_\theta p(\theta \mid X)$ (single highest-density value).</li>
+        <li><b>Build a $(1 - \alpha)$ Credible Interval ($\text{CredI}$):</b> Pick $[L, U]$ with $\int_L^U p(\theta \mid X)\,d\theta = 1 - \alpha$ (Equal-Tailed $[q_{\alpha/2}, q_{1-\alpha/2}]$, Highest Posterior Density HPD, or one-sided).</li>
+        <li><b>Contrast with frequentist $t$-$\text{ConfI}$ coverage:</b> Simulate repeated samples of size $n$ from the true population, build $\bar{x} \pm t_{n-1, 1-\alpha/2} \frac{s}{\sqrt{n}}$, and check the fraction covering true $\mu$.</li>
+      </ol>
+      <h4 style="margin-top:14px">Common Conjugate Prior–Likelihood Pairs (Parameter $\theta$)</h4>
+      <table class="tbl" style="margin-top:6px">
+        <thead><tr><th>Likelihood $p(X \mid \theta)$</th><th>Prior $\pi(\theta)$</th><th>Posterior $p(\theta \mid X)$</th></tr></thead>
+        <tbody>
+          <tr><td>$\text{Bin}(n, \theta)$, observed $k$</td><td>$\text{Beta}(\alpha, \beta)$</td><td>$\text{Beta}(\alpha + k,\; \beta + n - k)$</td></tr>
+          <tr><td>$\text{Pois}(\theta)$</td><td>$\text{Gamma}(\alpha, \beta)$</td><td>$\text{Gamma}(\alpha + \sum x_i,\; \beta + n)$</td></tr>
+          <tr><td>$\text{Exp}(\theta)$</td><td>$\text{Gamma}(\alpha, \beta)$</td><td>$\text{Gamma}(\alpha + n,\; \beta + \sum x_i)$</td></tr>
+          <tr><td>$N(\theta, \sigma^2)$, $\sigma^2$ known</td><td>$N(\mu_0, \sigma_0^2)$</td><td>$N\!\left(\tau_n^2(\frac{\mu_0}{\sigma_0^2} + \frac{\sum x_i}{\sigma^2}),\, \tau_n^2\right)$</td></tr>
+          <tr><td>$N(\mu, \theta)$, $\mu$ known ($\theta=\sigma^2$)</td><td>$\text{Inv-Gamma}(\alpha, \beta)$</td><td>$\text{Inv-Gamma}\bigl(\alpha + \frac{n}{2},\; \beta + \frac{1}{2}\sum (x_i - \mu)^2\bigr)$</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px"><b>When to use or avoid each summary:</b> Use the <b>posterior mean</b> on symmetric, light-tailed posteriors (avoid on skewed or heavy-tailed posteriors where extreme tails pull it away from typical values); use the <b>posterior median</b> when skew or heavy tails are present; use the <b>posterior mode (MAP)</b> only for unimodal interior peaks (avoid when $p(\theta \mid X)$ spikes on a boundary or has a narrow unrepresentative peak). For intervals, use an <b>Equal-Tailed $\text{CredI}$</b> when simple quantile symmetry or invariance under monotone transforms like $\log\theta$ is desired; use an <b>HPD $\text{CredI}$</b> when you want the shortest possible interval on a skewed unimodal posterior; and reserve <b>one-sided $\text{CredI}$s</b> for strictly directional upper/lower bounds.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Properties &amp; Assumptions</div>
+      <h3>HPD Definition, Conjugacy &amp; $t$-$\text{ConfI}$ Assumptions</h3>
+      <ul class="steps">
+        <li><b>Conjugate requirement:</b> The posterior $p(\theta \mid X)$ stays in the same distribution family as $\pi(\theta)$ only when the prior kernel algebraically matches the likelihood kernel. Otherwise the denominator $p(X) = \int p(X \mid \theta)\pi(\theta)\,d\theta$ lacks a closed form and requires Importance Sampling or MCMC.</li>
+        <li><b>Highest Posterior Density (HPD) $\text{CredI}$:</b> Defined as the region $C = \{ \theta : p(\theta \mid X) \ge c \}$ whose threshold $c$ is chosen so $P(\theta \in C \mid X) = 1 - \alpha$. Because every point inside has density at least as high as every point outside, HPD yields the <b>shortest possible length</b> for a unimodal $(1 - \alpha)\,\text{CredI}$.</li>
+        <li><b>Exact $t$-$\text{ConfI}$ coverage:</b> $\bar{X} \pm t_{n-1, 1-\alpha/2} \frac{s}{\sqrt{n}}$ achieves exact $1 - \alpha$ frequentist coverage only when observations are i.i.d. Normal (making $\bar{X}$ and $s$ independent). Strong right skewness (e.g., Log-Normal) correlates $\bar{X}$ and $s$ positively, shrinking intervals on low draws and causing under-coverage.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Conjugate priors bypass computing $p(X)$ via numerical integration entirely—hyperparameters update via closed-form arithmetic, and the resulting posterior density can be plotted and sampled directly in R.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Balancing Prior Beliefs With Data &amp; Why Skew Breaks Intervals</h3>
+      <p><b>Bayesian updating:</b> Bayesian inference works like a weighted compromise between preconceived beliefs (prior $\pi(\theta)$) and observed evidence. In conjugate updates like Normal–Normal, precisions add ($\tau_n^{-2} = \sigma_0^{-2} + n\sigma^{-2}$), so the posterior mean $\mu_n = w\mu_0 + (1 - w)\bar{x}$ leans on $\mu_0$ when sample size $n$ is tiny and shifts weight $1 - w \to 1$ onto $\bar{x}$ as $n$ grows—helping small samples when the prior is sensible, while large datasets overcome a misguided prior.</p>
+      <p class="note"><b>Frequentist $t$-$\text{ConfI}$ coverage:</b> A $95\%$ $t$-interval centers on $\bar{X}$ with half-width scaled by sample spread $s$. On symmetric Normal data, $\bar{X}$ and $s$ vary independently so $95\%$ of intervals cover $\mu$. On strongly right-skewed data (like Log-Normal), samples missing the upper tail simultaneously pull $\bar{X}$ too low <i>and</i> shrink $s$—narrowing the interval width right when $\bar{X}$ is farthest below $\mu$.</p>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+  <h2>Interactive Lab: Posterior Updating &amp; $t$-$\text{ConfI}$ Coverage</h2>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide</div>
+    <h3>Controls for Bayesian Updating &amp; Frequentist Coverage</h3>
+    <ul class="steps">
+      <li><b>Mode tabs (<i>Beta-Binomial Updating</i> vs. <i>$t$-$\text{ConfI}$ Coverage</i>):</b> Switches between prior-to-posterior Bayesian updating and repeated-sample $t$-$\text{ConfI}$ simulations comparing Normal vs. Log-Normal coverage.</li>
+      <li><b>Beta-Binomial controls (<code>bayA</code>, <code>bayB</code>, <code>bayN</code>, <code>bayK</code>, <code>bayCI</code>):</b> Adjusts prior parameters $(\alpha, \beta)$, total observations $n$, successes $k$, and switches $95\%$ $\text{CredI}$ construction among equal-tailed, left-tailed, and right-tailed intervals (all holding $0.95$ posterior area).</li>
+      <li><b>$t$-$\text{ConfI}$ coverage controls (<code>covN</code>, <code>covSig</code>, <i>Simulate 200 $t$-ConfIs</i>):</b> Changes sample size $n$ and Log-Normal skewness $\sigma$, plotting $25$ centered confidence intervals each for Normal (top) and Log-Normal (bottom) to expose skewness misses.</li>
+    </ul>
+  </div>
+  <div class="bench">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-baymode="bayes">Beta-Binomial Updating</button>
+        <button type="button" data-baymode="cov">$t$-ConfI Coverage (Normal vs Log-Normal)</button>
+      </div>
+      <div id="bayControls">
+        <div class="eq">$\theta \sim \text{Beta}(\alpha, \beta), \quad k \text{ successes in } n \text{ trials} \implies \theta \mid X \sim \text{Beta}(\alpha + k,\; \beta + n - k)$</div>
+        <label for="bayA"><span>Prior shape $\alpha$</span><output id="bayAv">2</output></label>
+        <input type="range" id="bayA" min="0.5" max="15" step="0.5" value="2">
+        <label for="bayB"><span>Prior shape $\beta$</span><output id="bayBv">2</output></label>
+        <input type="range" id="bayB" min="0.5" max="15" step="0.5" value="2">
+        <label for="bayN"><span>Observed trials $n$</span><output id="bayNv">10</output></label>
+        <input type="range" id="bayN" min="1" max="100" step="1" value="10">
+        <label for="bayK"><span>Observed successes $k$</span><output id="bayKv">6</output></label>
+        <input type="range" id="bayK" min="0" max="10" step="1" value="6">
+        <label for="bayCI"><span>$95\%$ Credible Interval ($\text{CredI}$) rule (not unique)</span></label>
+        <select id="bayCI">
+          <option value="eq">Equal-tailed CredI: [q₀.₀₂₅, q₀.₉₇₅]</option>
+          <option value="left">Left-tailed CredI: [q₀, q₀.₉₅]</option>
+          <option value="right">Right-tailed CredI: [q₀.₀₅, q₁]</option>
+        </select>
+      </div>
+      <div id="covControls" style="display:none">
+        <div class="eq">$C = \bar{x} \pm t_{n-1,\, 1-\alpha/2} \cdot \frac{s}{\sqrt{n}} \quad \bigl(X \sim N(0, \sigma^2) \text{ vs } Y = e^X \sim \text{LogN}(0, \sigma^2)\bigr)$</div>
+        <label for="covN"><span>Sample size $n$ per interval</span><output id="covNv">15</output></label>
+        <input type="range" id="covN" min="5" max="100" step="5" value="15">
+        <label for="covSig"><span>Underlying $\sigma$ (skewness grows with $\sigma$)</span><output id="covSigv">1.0</output></label>
+        <input type="range" id="covSig" min="0.2" max="1.6" step="0.1" value="1.0">
+        <div class="btns"><button type="button" id="covRun">Simulate 200 $t$-ConfIs</button></div>
+      </div>
+      <div class="verdict" id="bayVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k" id="bayS1k">Prior mean</div><div class="v" id="bayS1v"></div></div>
+        <div class="stat"><div class="k" id="bayS2k">Posterior mean</div><div class="v" id="bayS2v" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k" id="bayS3k">95% CredI</div><div class="v" id="bayS3v" style="font-size:17px"></div></div>
+      </div>
+      <div class="fig" id="bayFig"><svg></svg></div>
+      <div class="key" id="bayKey"></div>
+    </div>
+  </div>
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Conjugate Updating &amp; Empirical $t$-$\text{ConfI}$ Coverage</span><span class="tag">Week 6 · Week 7</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># 1) Beta-Binomial Posterior &amp; Equal-Tailed 95% CredI (Week 7)
+a &lt;- 2; b &lt;- 2; n_flips &lt;- 10; k_heads &lt;- 6
+post_a &lt;- a + k_heads; post_b &lt;- b + n_flips - k_heads
+c(post_mean = post_a / (post_a + post_b), qbeta(c(0.025, 0.975), post_a, post_b))
+
+# 2) Empirical 95% t-ConfI Coverage: Normal vs Log-Normal (Week 6 Q1)
+cov_check &lt;- function(n = 15, sigma = 1, m = 1000, lognorm = FALSE) {
+  true_mu &lt;- if (lognorm) exp(sigma^2 / 2) else 0
+  mean(replicate(m, {
+    x &lt;- rnorm(n, 0, sigma); if (lognorm) x &lt;- exp(x)
+    abs(mean(x) - true_mu) &lt;= qt(0.975, df = n - 1) * sd(x) / sqrt(n)
+  }))
+}
+c(normal_cov = cov_check(lognorm = FALSE), lognormal_cov = cov_check(lognorm = TRUE))</code></pre></div>
+  </details>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Practice Problems (Similar to HW #6 Q1–Q2)</h2>
+  <p class="lede">Practice Normal-Normal conjugate derivations, $\text{CredI}$ comparisons, and separating skewness from heavy tails in $t$-$\text{ConfI}$ coverage.</p>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 7.1: Normal-Normal Conjugacy &amp; Uncertainty Shrinkage</h4>
+      <p class="goal"><b>Overarching goal:</b> Prove that combining a Normal prior with Normal data always produces a Normal posterior with strictly smaller variance than both the prior and the sample mean alone.</p>
+      <ol class="parts">
+        <li>For $X_1, \dots, X_n \stackrel{\text{iid}}{\sim} N(\mu, \sigma^2)$ ($\sigma^2$ known) and prior $\mu \sim N(\mu_0, \sigma_0^2)$, write $\log p(\mu \mid \mathbf{x})$ up to constants by summing $-\frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2 - \frac{1}{2\sigma_0^2}(\mu - \mu_0)^2$.</li>
+        <li>Collect the $\mu^2$ and $\mu$ coefficients to read off the posterior precision $\tau_n^{-2}$ and posterior mean $\mu_n$.</li>
+        <li>Show $\mu_n = w\mu_0 + (1 - w)\bar{x}$ and prove $\tau_n^2 &lt; \min(\sigma_0^2, \sigma^2/n)$.</li>
+        <li>Simulate sequential updating in R for $\sigma^2 = 4, \mu_0 = 0, \sigma_0^2 = 1$ with $n = 1, 10, 100$ draws from $N(3, 4)$ and track $\mu_n$ and $\tau_n$.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> By Bayes' rule on the log scale, $\log p(\mu \mid \mathbf{x}) = \text{const} - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2 - \frac{1}{2\sigma_0^2}(\mu - \mu_0)^2$. Expanding $(x_i - \mu)^2 = \mu^2 - 2x_i\mu + x_i^2$ and $(\mu - \mu_0)^2 = \mu^2 - 2\mu_0\mu + \mu_0^2$ drops constants independent of $\mu$ cleanly.</p>
+        <p><b>(b)</b> Grouping terms in $\mu^2$ and $\mu$ yields $-\frac{1}{2}\bigl(\frac{1}{\sigma_0^2} + \frac{n}{\sigma^2}\bigr)\mu^2 + \bigl(\frac{\mu_0}{\sigma_0^2} + \frac{n\bar{x}}{\sigma^2}\bigr)\mu$. Comparing against $-\frac{1}{2\tau_n^2}(\mu - \mu_n)^2 = -\frac{1}{2\tau_n^2}\mu^2 + \frac{\mu_n}{\tau_n^2}\mu + \text{const}$ shows the posterior is Normal with precision $\tau_n^{-2} = \sigma_0^{-2} + n\sigma^{-2}$ and mean $\mu_n = \tau_n^2\bigl(\frac{\mu_0}{\sigma_0^2} + \frac{n\bar{x}}{\sigma^2}\bigr)$.</p>
+        <p><b>(c)</b> Setting $w = \frac{\sigma_0^{-2}}{\sigma_0^{-2} + n\sigma^{-2}}$ gives $1 - w = \frac{n\sigma^{-2}}{\sigma_0^{-2} + n\sigma^{-2}}$, so $\mu_n = w\mu_0 + (1 - w)\bar{x}$ is a precision-weighted average of prior mean and sample mean. Because precision adds strictly positive terms ($\sigma_0^{-2} + n\sigma^{-2} &gt; \max(\sigma_0^{-2}, n\sigma^{-2})$), inverting gives posterior variance $\tau_n^2 &lt; \min(\sigma_0^2, \sigma^2/n)$—strictly tighter than either source alone.</p>
+        <p><b>(d)</b> Watching $n$ grow from $1$ to $10$ to $100$ in R shows $\mu_n$ moving from $\mu_0 = 0$ toward the data mean $3$ while posterior SD $\tau_n$ shrinks steadily.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); x &lt;- rnorm(100, mean = 3, sd = 2)
+norm_post &lt;- function(xs, mu0 = 0, s02 = 1, s2 = 4) {
+  n &lt;- length(xs); tau2 &lt;- 1 / (1 / s02 + n / s2)
+  c(n = n, post_mean = tau2 * (mu0 / s02 + sum(xs) / s2), post_sd = sqrt(tau2))
+}
+rbind(norm_post(x[1]), norm_post(x[1:10]), norm_post(x))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 7.2: Equal-Tailed vs. Highest Posterior Density (HPD) Intervals</h4>
+      <p class="goal"><b>Overarching goal:</b> Compare equal-tailed and HPD $95\%$ credible intervals on a skewed posterior $\text{Beta}(2, 10)$ to understand why credible intervals are non-unique.</p>
+      <ol class="parts">
+        <li>Define the $95\%$ equal-tailed interval vs. the $95\%$ HPD interval (the interval $[L, U]$ of posterior probability $0.95$ having minimum length $U - L$).</li>
+        <li>Sketch mentally why HPD and equal-tailed are identical for symmetric unimodal posteriors like $N(\mu_n, \tau_n^2)$, yet differ for skewed $\text{Beta}(2, 10)$.</li>
+        <li>Predict which interval will be shorter on $\text{Beta}(2, 10)$ and which endpoint shifts closer to $0$.</li>
+        <li>Use <code>qbeta()</code> and <code>optimize()</code> in R to compute both $95\%$ intervals and their lengths.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> The $95\%$ <i>equal-tailed</i> interval $[q_{0.025}, q_{0.975}]$ trims exactly $2.5\%$ probability from each tail. The $95\%$ <i>HPD (Highest Posterior Density)</i> interval $[L, U]$ chooses the region $\{ \theta : p(\theta \mid X) \ge c \}$ containing $95\%$ posterior mass, which automatically minimizes total length $U - L$ (and puts equal density heights $p(L \mid X) = p(U \mid X)$ at interior endpoints).</p>
+        <p><b>(b)</b> For a symmetric unimodal posterior like $N(\mu_n, \tau_n^2)$, trimming equal $2.5\%$ probability from both tails leaves symmetric endpoints where densities are already equal—so equal-tailed and HPD match identically. For right-skewed $\text{Beta}(2, 10)$ (mode at $\frac{2-1}{12-2} = 0.1$), the left boundary drops rapidly to $0$ while the right tail stretches far, so equal-tailed leaves higher density inside the skipped left shoulder than the long right tail.</p>
+        <p><b>(c)</b> Therefore HPD shifts <i>closer toward $0$</i> on $\text{Beta}(2, 10)$ to capture the dense hump near the mode, trimming more of the sparse right tail and making its total length strictly shorter.</p>
+        <p><b>(d)</b> Optimizing `[qbeta(a + 0.95, 2, 10) - qbeta(a, 2, 10)]` in R gives length `0.3612` for HPD vs `0.3899` for equal-tailed, with the lower endpoint pulled closer to $0$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>eq_credi  &lt;- qbeta(c(0.025, 0.975), 2, 10)
+opt_a     &lt;- optimize(function(a) qbeta(a + 0.95, 2, 10) - qbeta(a, 2, 10), c(0, 0.05))$minimum
+hpd_credi &lt;- qbeta(c(opt_a, opt_a + 0.95), 2, 10)
+rbind(equal_tailed = c(eq_credi, length = diff(eq_credi)), HPD = c(hpd_credi, length = diff(hpd_credi)))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 7.3: Skewness vs. Heavy Tails in $t$-$\text{ConfI}$ Coverage</h4>
+      <p class="goal"><b>Overarching goal:</b> Test whether skewness (like Log-Normal in HW #6 Q1) or symmetric heavy tails ($t_3$) hurts the $95\%$ $t$-$\text{ConfI}$ coverage more at small and large $n$.</p>
+      <ol class="parts">
+        <li>Why does skewness make $\bar{X}$ and $s$ positively correlated in right-skewed distributions (causing the $t$-$\text{ConfI}$ to miss on the low side)?</li>
+        <li>Does $t_3$ satisfy the CLT? What happens to its $t$-$\text{ConfI}$ coverage as $n$ grows from $15$ to $100$?</li>
+        <li>Predict what happens to $\text{Pareto}(\alpha = 1.5, \beta = 1)$ (both skewed and infinite-variance) at $n = 15$ and $n = 100$.</li>
+        <li>Verify empirical coverage for $N(0,1)$, $t_3$, and $\text{Pareto}(1.5, 1)$ in R across $500$ replicates.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Under a right-skewed distribution (like Log-Normal), samples that happen to miss the long right tail have unusually <i>small</i> $\bar{X}$ AND unusually <i>tiny</i> $s$ (no big outliers to inflate sample spread). Because $\bar{X}$ and $s$ move together positively, low sample means receive ultra-narrow intervals $\bar{X} \pm t\frac{s}{\sqrt{n}}$ that fall wholly below the true $\mu$.</p>
+        <p><b>(b)</b> Student-$t_3$ is symmetric (zero skewness) and has finite variance $\text{Var}(t_3) = \frac{3}{3 - 2} = 3 &lt; \infty$. Thus it satisfies the Central Limit Theorem: even if $n = 15$ is slightly off (actually close to $95\%$), by $n = 100$ $(\bar{X}-\mu)/(s/\sqrt{n}) \xrightarrow{d} N(0,1)$ and coverage hits $\approx 95\%$.</p>
+        <p><b>(c)</b> $\text{Pareto}(1.5, 1)$ suffers a <i>double</i> failure: it is strongly right-skewed <i>and</i> has infinite variance ($\alpha = 1.5 \le 2$). Neither small-$n$ Normal theory nor large-$n$ CLT applies, so coverage stays far below $95\%$ even as $n$ rises from $15$ to $100$.</p>
+        <p><b>(d)</b> Simulating all three in R confirms $t_3$ reaches $\approx 95\%$ by $n = 100$ while $\text{Pareto}(1.5, 1)$ remains badly under-covered.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+t_cov &lt;- function(rgen, mu, n, reps = 500) mean(replicate(reps, {
+  x &lt;- rgen(n); abs(mean(x) - mu) &lt;= qt(0.975, n - 1) * sd(x) / sqrt(n)
+}))
+rpar15 &lt;- function(n) (1 - runif(n))^(-1 / 1.5)
+rbind(n15  = c(Norm = t_cov(rnorm, 0, 15),  t3 = t_cov(function(m) rt(m, 3), 0, 15),  Par1.5 = t_cov(rpar15, 3, 15)),
+      n100 = c(Norm = t_cov(rnorm, 0, 100), t3 = t_cov(function(m) rt(m, 3), 0, 100), Par1.5 = t_cov(rpar15, 3, 100)))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="06-importance.html">← Previous: 6. Importance Sampling &amp; SNIS</a>
+  <a href="../index.html">All Modules</a>
+  <a href="08-mcmc.html">Next: 8. Markov Chains &amp; M-H →</a>
+</nav>
+
+<script>
+{
+let bayMode = 'bayes', covData = null;
+function betaPDF(x, a, b) {
+  if (x <= 0 || x >= 1) return 0;
+  return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x) - (lgamma(a) + lgamma(b) - lgamma(a + b)));
+}
+function betaQuantile(q, a, b) {
+  const grid = 120, cdf = new Float64Array(grid + 1);
+  for (let i = 1; i <= grid; i++) cdf[i] = cdf[i - 1] + betaPDF((i - 0.5) / grid, a, b) / grid;
+  const tot = cdf[grid] || 1; for (let i = 1; i <= grid; i++) cdf[i] /= tot;
+  for (let i = 1; i <= grid; i++) if (cdf[i] >= q) {
+    const frac = (q - cdf[i - 1]) / Math.max(1e-9, cdf[i] - cdf[i - 1]);
+    return (i - 1 + frac) / grid;
+  }
+  return 1;
+}
+function simCov() {
+  const n = +$('covN').value, s = +$('covSig').value, df = n - 1, z = 1.959964;
+  const tCrit = z + (z**3 + z) / (4 * df) + (5*z**5 + 16*z**3 + 3*z) / (96 * df * df);
+  const runBatch = isLN => {
+    const mu = isLN ? Math.exp(0.5 * s * s) : 0, ivs = []; let hit = 0;
+    for (let r = 0; r < 200; r++) {
+      const xs = Array.from({length: n}, () => isLN ? Math.exp(s * rn()) : s * rn());
+      const m = mean(xs), se = sd(xs) / Math.sqrt(n), lo = m - tCrit * se, hi = m + tCrit * se, ok = lo <= mu && mu <= hi;
+      if (ok) hit++; if (r < 25) ivs.push([r, lo - mu, hi - mu, ok]);
+    }
+    return { cov: hit / 200, ivs };
+  };
+  covData = { norm: runBatch(false), ln: runBatch(true), tCrit };
+}
+function drawBay() {
+  if (bayMode === 'bayes') {
+    const a = +$('bayA').value, b = +$('bayB').value, n = +$('bayN').value;
+    $('bayK').max = n; if (+$('bayK').value > n) $('bayK').value = n;
+    const k = +$('bayK').value, ciType = $('bayCI').value;
+    $('bayAv').textContent = a.toFixed(1); $('bayBv').textContent = b.toFixed(1); $('bayNv').textContent = n; $('bayKv').textContent = k;
+    const pa = a + k, pb = b + n - k;
+    const qLo = ciType === 'eq' ? betaQuantile(0.025, pa, pb) : ciType === 'left' ? 0 : betaQuantile(0.05, pa, pb);
+    const qHi = ciType === 'eq' ? betaQuantile(0.975, pa, pb) : ciType === 'left' ? betaQuantile(0.95, pa, pb) : 1;
+    $('bayS1k').textContent = 'Prior mean'; $('bayS1v').textContent = (a / (a + b)).toFixed(3);
+    $('bayS2k').textContent = 'Posterior mean'; $('bayS2v').textContent = (pa / (pa + pb)).toFixed(3);
+    $('bayS3k').textContent = '95% CredI'; $('bayS3v').textContent = `[${qLo.toFixed(3)}, ${qHi.toFixed(3)}]`;
+    $('bayVerdict').className = 'verdict';
+    $('bayVerdict').textContent = `Notice how the posterior mean $${(pa/(pa+pb)).toFixed(3)}$ blends the prior mean $${(a/(a+b)).toFixed(3)}$ with the MLE $${(k/n).toFixed(3)}$.`;
+    const pri = [], post = [], shade = []; let mx = 1;
+    for (let i = 1; i < 120; i++) {
+      const x = i / 120, y0 = betaPDF(x, a, b), y1 = betaPDF(x, pa, pb);
+      mx = Math.max(mx, y0, y1); pri.push([x, y0]); post.push([x, y1]); if (x >= qLo && x <= qHi) shade.push([x, y1]);
+    }
+    const yTop = Math.ceil(mx * 1.15);
+    plot($('bayFig'), { x: [0, 1], y: [0, yTop], yt: [0, +(yTop/2).toFixed(1), yTop], xt: [0, 0.25, 0.5, 0.75, 1], xl: 'θ ∈ [0, 1]', series: [{pts: shade, c: 'var(--ind)', area: true, line: false}, {pts: pri, c: 'var(--org)', dash: true, w: 2}, {pts: post, c: 'var(--ind)', w: 2.6}] });
+    $('bayKey').innerHTML = `<span style="color:var(--ind)">Solid + shaded: Posterior $\\text{Beta}(${pa.toFixed(1)}, ${pb.toFixed(1)})$ &amp; $95\\%$ CredI</span><span style="color:var(--org)">Dashed orange: Prior</span>`;
+  } else {
+    $('covNv').textContent = $('covN').value; $('covSigv').textContent = (+$('covSig').value).toFixed(1);
+    if (!covData) simCov();
+    $('bayS1k').textContent = 'Nominal coverage'; $('bayS1v').textContent = '95.0%';
+    $('bayS2k').textContent = 'Normal $t$-ConfI cov.'; $('bayS2v').textContent = (100 * covData.norm.cov).toFixed(1) + '%';
+    $('bayS3k').textContent = 'Log-Normal $t$-ConfI'; $('bayS3v').textContent = (100 * covData.ln.cov).toFixed(1) + '%';
+    const lowCov = covData.ln.cov < 0.88;
+    $('bayVerdict').className = 'verdict ' + (lowCov ? 'bad' : 'good');
+    $('bayVerdict').textContent = lowCov
+      ? `Because Log-Normal is heavily right-skewed, the symmetric $t$-interval misses the true mean more often (${(100*covData.ln.cov).toFixed(1)}% vs $\\approx 95\\%$ for Normal).`
+      : `At small $\\sigma = ${$('covSig').value}$, Log-Normal skewness is still mild so both Normal (${(100*covData.norm.cov).toFixed(1)}%) and Log-Normal (${(100*covData.ln.cov).toFixed(1)}%) stay near $95\\%$ coverage.`;
+    const all = covData.norm.ivs.map(([i, l, h, ok]) => [i + 26, l, h, ok ? 'var(--ind)' : 'var(--org)'])
+      .concat(covData.ln.ivs.map(([i, l, h, ok]) => [i, l, h, ok ? 'var(--ind)' : 'var(--org)']));
+    const span = Math.max(1.5, ...all.map(a => Math.max(Math.abs(a[1]), Math.abs(a[2])))) * 1.05;
+    plot($('bayFig'), { x: [-span, span], y: [-1, 52], yt: [12, 38], fy: y => y < 25 ? 'Log-N' : 'Normal', xt: [-span, 0, span].map(v => +v.toFixed(1)), xl: 'Centered interval (C − true mean)', series: [{pts: [], vline: 0, c: 'var(--soft)'}, {pts: all, err: true}] });
+    $('bayKey').innerHTML = `<span style="color:var(--ind)">Indigo: covers true mean</span><span style="color:var(--org)">Orange: misses true mean (note Log-Normal skew below $0$)</span>`;
+  }
+  typeset($('bayVerdict')); typeset($('bayKey')); typeset(document.querySelector('.stats'));
+}
+document.querySelectorAll('[data-baymode]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-baymode]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); bayMode = b.dataset.baymode;
+  $('bayControls').style.display = bayMode === 'bayes' ? 'block' : 'none';
+  $('covControls').style.display = bayMode === 'cov' ? 'block' : 'none';
+  drawBay();
+}));
+['bayA', 'bayB', 'bayN', 'bayK', 'bayCI'].forEach(id => $(id).addEventListener('input', drawBay));
+['covN', 'covSig'].forEach(id => $(id).addEventListener('input', () => { simCov(); drawBay(); }));
+$('covRun').addEventListener('click', () => { simCov(); drawBay(); });
+drawBay();
+}
+</script>
+</body>
+</html>

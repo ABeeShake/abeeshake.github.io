@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Transformations &amp; Box-Cox — Stats 101A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 5: Transformations &amp; Box-Cox</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. Response &amp; Predictor Transformations (Box-Cox &amp; IRP)</h1>
+      <p class="lede">When residual diagnostics show curved trends or fanning variance, transforming $y$ (via Box-Cox or Inverse Response Plots) or transforming predictors often restores linearity and homoskedasticity in one step.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From Week 4 notes, we choose $\lambda$ to minimize residual sum of squares after scaling $y^{(\lambda)}$, noting that $\lambda \to 0$ corresponds continuously to $\log(y)$, and compare Box-Cox against Inverse Response Plots.</p>
+          <div class="eq">$$y_i^{(\lambda)} = \begin{cases} \dfrac{y_i^{\lambda} - 1}{\lambda}, &amp; \lambda \ne 0, \\[6pt] \ln(y_i), &amp; \lambda = 0 \end{cases}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Check if $y$ alone needs transforming:</b> Inspect the Inverse Response Plot ($y$ vs. $\hat{y}$) or run <code>MASS::boxcox(mod)</code>.</li>
+<li><b>Pick a clean interpretable $\lambda$:</b> Round $\hat{\lambda}$ inside the 95% profile CI to standard values like $0$ ($\log$), $0.5$ ($\sqrt{y}$), or $-1$ ($1/y$).</li>
+<li><b>Re-check diagnostics:</b> Confirm both linearity and equal variance improved.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Positivity:</b> Power/log transformations require $y_i &gt; 0$ (shift by a constant first only if necessary and justified).</li>
+          </ul>
+          <div class="callout"><b>When to transform $X$ vs. $Y$:</b> Fanning residual variance (heteroskedasticity) usually calls for transforming $Y$ (like $\log Y$); pure curvature with constant vertical spread can often be fixed by transforming $X$ (e.g., $\log X$ or $X^2$).</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Because $\lim_{\lambda \to 0} (y^\lambda - 1)/\lambda = \ln y$, the Box-Cox family smoothly interpolates between reciprocal, log, square-root, linear, and quadratic scales.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Interactive Box-Cox Power Transformation λ</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide $\lambda$ from $1.0$ down to $0.0$:</b> Watch the exponential curve flatten into a straight line and the funneling residuals settle into an even band.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="boxcox-transform"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Box-Cox &amp; Log-Response Diagnostics in R</span><span class="tag">Transformations</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>library(MASS)
+mod_raw &lt;- lm(Volume ~ Girth, data = trees)
+bc &lt;- boxcox(mod_raw, lambda = seq(-1, 2, by = 0.1))
+lambda_opt &lt;- bc$x[which.max(bc$y)]
+lambda_opt
+
+# Compare raw vs log transform
+mod_log &lt;- lm(log(Volume) ~ log(Girth), data = trees)
+summary(mod_log)$r.squared</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Select Box-Cox powers and interpret log-transformed coefficients.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 3.1: Choosing $\lambda$ &amp; Interpreting $\log(y)$</h4>
+          <p class="goal"><b>Goal:</b> Connect Box-Cox profile likelihoods to interpretable models.</p>
+          <ol class="parts"><li>A Box-Cox plot peaks at $\hat{\lambda} = 0.12$ with a 95% confidence interval of $[-0.08, 0.34]$. Which clean transformation should you pick?</li>
+<li>In $\widehat{\log(y)} = 1.2 + 0.08 x$, what happens to predicted $y$ when $x$ increases by $1$?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $\lambda = 0$ lies well inside $[-0.08, 0.34]$, so choose $\log(y)$ for clean multiplicative interpretability.</p>
+<p><b>(b)</b> Predicted $y$ multiplies by $e^{0.08} \approx 1.0833$ (about an $8.3\%$ increase per unit of $x$).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-diagnostics.html">← Module 2: Diagnostics, Leverage &amp; Cook's D</a>
+    <a href="04-mlr-ancova-vif.html">Module 4: Multiple Regression, ANCOVA &amp; VIF →</a>
+  </nav>
+</body>
+</html>

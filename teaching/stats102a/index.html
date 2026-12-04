@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 102A Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 102A</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Introduction to Computational Statistics with R — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 102A Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 102A discussions and homeworks (Winter 2026). Covers R data types, coercion &amp; scoping, tidyverse/web-scraping &amp; regex, IEEE floating-point arithmetic, root-finding algorithms, numerical optimization, and randomization/bootstrap inference.</p>
+      <div class="mod-grid">
+        
+        <a class="mod-card" href="modules/01-types-scoping.html">
+          <div>
+            <div class="mnum">Module 01 · Week 1–3 · HW 1 &amp; 2</div>
+            <h3>R Types, Coercion, Vectorization &amp; Scoping</h3>
+            <p>Implicit coercion hierarchy, list [] vs [[]], pre-allocation vs dynamic growth, and lexical scoping / environments.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/02-tidy-regex.html">
+          <div>
+            <div class="mnum">Module 02 · Week 4–5 · HW 3 &amp; 4</div>
+            <h3>Tidy Data, dplyr, Scraping &amp; Regex</h3>
+            <p>Pivoting with pivot_longer/wider, dplyr verbs, polite/rvest web scraping, and regular expression metacharacters.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/03-floating-point.html">
+          <div>
+            <div class="mnum">Module 03 · Week 6–7 · HW 5 Part 1</div>
+            <h3>Floating-Point Arithmetic &amp; Precision</h3>
+            <p>Sign, biased exponent, mantissa, denormalized numbers, Inf/NaN, and why floating-point gaps grow with magnitude.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/04-root-finding.html">
+          <div>
+            <div class="mnum">Module 04 · Week 7–8 · HW 5 Parts 2–4</div>
+            <h3>Root-Finding Algorithms</h3>
+            <p>Fixed-point iteration g(x)=x, Bisection, Newton–Raphson, and the Secant method with convergence and failure analysis.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/05-optimization-resampling.html">
+          <div>
+            <div class="mnum">Module 05 · Week 8–9 · HW 6</div>
+            <h3>Optimization, Randomization &amp; Bootstrap</h3>
+            <p>Golden section search, coordinate descent, randomization tests (exact/MC exchangeability), and parametric vs. non-parametric bootstrap.</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>R Coercion &amp; Scoping</b></td><td><code>logical &lt; integer &lt; double &lt; character &lt; list</code></td><td>Vectorized C-level ops &amp; pre-allocation run orders of magnitude faster</td><td>Growing vectors inside loops (<code>x[i] &lt;- ...</code>) or misusing <code>&lt;&lt;-</code></td></tr>
+<tr><td><b>Tidy Data &amp; <code>dplyr</code></b></td><td>1 column = 1 variable, 1 row = 1 obs</td><td>Readable pipelines via <code>pivot_longer</code>, <code>pivot_wider</code>, <code>mutate</code></td><td><code>dplyr::filter</code> masking <code>stats::filter</code></td></tr>
+<tr><td><b>Regular Expressions</b></td><td>Escaped backslashes <code>\\d</code> inside R strings</td><td>Extracts structured fields from messy text/HTML</td><td>Greedy <code>.*</code> swallowing past the intended delimiter</td></tr>
+<tr><td><b>Floating-Point Bits</b></td><td>Sign (1) + biased exponent + mantissa</td><td>Represents huge &amp; tiny scales in fixed bits</td><td>Catastrophic cancellation or expecting exact <code>0.1 + 0.2 == 0.3</code></td></tr>
+<tr><td><b>Root Finding</b></td><td>Continuous $f$ (and $f'$ for Newton)</td><td>Newton converges quadratically near simple roots</td><td>Division by $f'(x_n)=0$ or poor starting $x_0$</td></tr>
+<tr><td><b>Randomization vs. Bootstrap</b></td><td>Exchangeable labels vs. representative sample</td><td>Distribution-free $p$-values and intervals</td><td>Resampling without replacement for bootstrap</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

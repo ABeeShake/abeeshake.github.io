@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: Data Frames &amp; mosaic Notation — Stats 13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 13 Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 4: Data Frames &amp; mosaic Notation</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. Data Frames, Subsetting &amp; mosaic Model Notation</h1>
+      <p class="lede">Life-science studies constantly compare outcomes across clinical groups. R's <code>mosaic</code> formula syntax <code>goal(y ~ x, data = df)</code> turns conditional questions directly into one-line summaries and plots.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Stats 13 Labs 1–2 (analyzing <code>births.csv</code>), we learn row/column subsetting and use <code>mosaic</code> model notation to compute conditional means, variances, and grouped histograms.</p>
+          <div class="eq">$$\text{goal}(\text{response} \sim \text{explanatory},\; \text{data} = \text{df})$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Numeric &amp; character subsetting:</b> <code>births[c(3, 6), c("Visits", "Gained")]</code> selects rows first, columns second.</li>
+<li><b>Unconditional summary:</b> Leave the left side blank: <code>mean(~ Fage, data = births)</code>.</li>
+<li><b>Conditional summary:</b> Put the grouping variable on the right: <code>mean(weight ~ Gender, data = births)</code> or <code>histogram(~ Mage | Premie, data = births)</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Row vs. column index:</b> Inside <code>df[rows, cols]</code>, leaving one side empty selects all rows or all columns.</li>
+<li><b>Grouping variable type:</b> Categorical/factor variables split summaries cleanly per group.</li>
+          </ul>
+          <div class="callout"><b>Lab 2 tip:</b> Keep <code>~</code> in mind as 'modeled by' or 'broken down by'—everything to the left is the outcome, and everything to the right conditions it.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Conditioning splits one big population cloud into separate sub-distributions—letting you check whether groups differ in center, spread, or shape.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Conditional Group Summaries (y ~ group)</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Adjust group difference $\mu_B - \mu_A$:</b> Watch the two conditional histograms separate and compare <code>mean(y ~ A)</code> vs <code>mean(y ~ B)</code>.</li>
+<li><b>Adjust within-group spread $\sigma$:</b> Observe how higher within-group noise makes the same mean difference harder to distinguish visually.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="group-mosaic"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Subsetting &amp; mosaic Model Notation on births.csv</span><span class="tag">Lab 1 &amp; 2</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>library(mosaic)
+births &lt;- read.csv(&quot;births.csv&quot;)
+
+# Subsetting rows &amp; columns (Lab 2)
+births[c(3, 6), c(&quot;Visits&quot;, &quot;Gained&quot;)]
+births[7:10, c(&quot;Racemom&quot;, &quot;Racedad&quot;)]
+
+# Conditional summaries with mosaic
+mean(Fage ~ Marital, data = births, na.rm = TRUE)
+mean(weight ~ Gender, data = births, na.rm = TRUE)
+var(weight ~ Premie, data = births, na.rm = TRUE)
+histogram(~ Mage, data = births)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice R data-frame indexing and mosaic formula translation.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 1.1: Translating Questions into mosaic Formulas</h4>
+          <p class="goal"><b>Goal:</b> Write concise mosaic expressions for conditional summaries.</p>
+          <ol class="parts"><li>Write the <code>mosaic</code> command to compute the variance of <code>weight</code> conditional on <code>Premie</code> in <code>births</code>.</li>
+<li>How do you print rows 2, 4, 7 and columns <code>"Premie"</code> and <code>"weight"</code>?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> <code>var(weight ~ Premie, data = births, na.rm = TRUE)</code>.</p>
+<p><b>(b)</b> <code>births[c(2, 4, 7), c("Premie", "weight")]</code>.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-center-spread.html">Module 2: Center, Spread &amp; Skewness →</a>
+  </nav>
+</body>
+</html>

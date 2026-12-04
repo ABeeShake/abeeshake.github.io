@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 101A Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 101A</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Introduction to Data Analysis and Regression — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 101A Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 101A discussions (Winter 2025). Covers simple &amp; multiple linear regression, diagnostics (leverage, Cook's D, Q-Q), Box-Cox transformations, ANCOVA &amp; collinearity, and logistic regression.</p>
+      <div class="mod-grid">
+        
+        <a class="mod-card" href="modules/01-slr-inference.html">
+          <div>
+            <div class="mnum">Module 01 · Week 1–2 · Ch. 2</div>
+            <h3>Simple Linear Regression &amp; Inference</h3>
+            <p>Least-squares slope/intercept, t-test for β₁ = 0, and why Prediction Intervals are always wider than Confidence Intervals.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/02-diagnostics.html">
+          <div>
+            <div class="mnum">Module 02 · Week 4 · Ch. 3</div>
+            <h3>Diagnostics, Leverage &amp; Cook's D</h3>
+            <p>Checking Residuals vs. Fitted, Q-Q plots, leverage (4/n), standardized residuals, and Cook's Distance.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/03-transformations.html">
+          <div>
+            <div class="mnum">Module 03 · Week 4 · Box-Cox &amp; IRP</div>
+            <h3>Transformations &amp; Box-Cox</h3>
+            <p>Fixing curvature and non-constant variance using Inverse Response Plots and Box-Cox power transforms y^λ (with λ = 0 ↔ log).</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/04-mlr-ancova-vif.html">
+          <div>
+            <div class="mnum">Module 04 · Week 6–7 · MLR, ANCOVA, VIF</div>
+            <h3>Multiple Regression, ANCOVA &amp; VIF</h3>
+            <p>Matrix MLR inference, ANCOVA slope/intercept interactions, added-variable plots, VIF multicollinearity, and variable selection.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/05-logistic-glm.html">
+          <div>
+            <div class="mnum">Module 05 · Week 9 · glm(binomial)</div>
+            <h3>Logistic Regression &amp; Deviance</h3>
+            <p>Modeling log-odds with glm(..., family = binomial), Wald tests, deviance G² chi-square comparisons, and marginal model plots.</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>CI vs. Prediction Interval</b></td><td>OLS assumptions hold</td><td>Both centered at $\hat{y}(x^*)$</td><td>Using narrower CI when predicting a single future outcome</td></tr>
+<tr><td><b>Leverage $h_{ii}$ &amp; Cook's $D$</b></td><td>Threshold $2(p+1)/n$ and $4/(n-p-1)$</td><td>Separates $x$-outliers from influential points</td><td>Deleting high-leverage points that lie right on the line</td></tr>
+<tr><td><b>Box-Cox &amp; Inverse Response</b></td><td>$y &gt; 0$ for power $\lambda$</td><td>Fixes skewness, curvature, and fanning variance simultaneously</td><td>Forgetting $\lambda = 0$ corresponds to $\log(y)$</td></tr>
+<tr><td><b>VIF &amp; Added-Variable Plots</b></td><td>Multiple predictors $p \ge 2$</td><td>Detects unstable slopes from predictor correlation</td><td>Trusting individual $t$-test signs under high VIF</td></tr>
+<tr><td><b>Logistic Regression</b></td><td>Binary or Binomial counts</td><td>Bounds predicted probabilities inside $(0, 1)$</td><td>Using $y$-scale linear residuals instead of deviance/MMPs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

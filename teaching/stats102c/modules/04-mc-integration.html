@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 4: Monte Carlo Integration — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 4 of 8: Monte Carlo Integration</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>4. Monte Carlo Integration: Standard MC vs. Hit-or-Miss</h1>
+  <p class="lede">Many integrals $\theta = \int g(x)f(x)\,dx = E_f[g(X)]$ have no closed form—especially in higher dimensions. Monte Carlo integration estimates $\theta$ by drawing i.i.d. points $x_1, \dots, x_n \sim f$ and averaging $\hat{\theta}_n = \frac{1}{n}\sum_{i=1}^n g(x_i)$. Here we compare two fundamental ways to write an integral as an expectation, and verify when $O(n^{-1/2})$ convergence and $95\%$ confidence intervals hold.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; Why Standard MC vs. Hit-or-Miss Differ</h3>
+      <p><b>Problem we are solving:</b> Evaluate an integral or probability expectation $\theta = \int g(x)f(x)\,dx = E_f[g(X)]$ when antiderivatives do not exist or dimension $d$ is too large for grid quadrature (where deterministic grids cost $M^d$ points).</p>
+      <p class="note"><b>Why Standard MC &amp; Hit-or-Miss differ:</b> Standard MC draws from a domain density (e.g. $U \sim \text{Unif}(a,b)$) and averages the <i>continuous height</i> $h(U_i)$, preserving all curve detail. Hit-or-Miss throws 2D points in a box (or draws $T_i \sim f$) and keeps only a <i>binary $0/1$ indicator</i> $\mathbf{1}\{U_{2,i} \le h(U_{1,i})\}$—discarding vertical detail. Standard MC effectively integrates out that noisy coin flip analytically (Rao-Blackwellization) using half as many random draws.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Two Monte Carlo Integration Recipes</h3>
+      <ol class="steps">
+        <li><b>Standard (Sample-Mean) MC:</b> Rewrite $\theta = \int_a^b h(x)\,dx = (b - a)E[h(U)]$ with $U \sim \text{Unif}(a, b)$, draw $u_1, \dots, u_n$, and set $\hat{\theta}_{\text{MC}} = \frac{b-a}{n}\sum_{i=1}^n h(u_i)$.</li>
+        <li><b>Hit-or-Miss MC:</b> Either drop 2D uniform box draws $(u_{1,i}, u_{2,i})$ to return $\frac{(b-a)M}{n}\sum \mathbf{1}\{u_{2,i} \le h(u_{1,i})\}$, or for a CDF draw $T_i \sim f$ directly and set $\hat{F}_{\text{HOM}}(x) = \frac{1}{n}\sum \mathbf{1}\{T_i \le x\}$.</li>
+        <li><b>Confidence interval:</b> Compute sample SD $s_g$ and report $\hat{\theta} \pm 1.96\, s_g / \sqrt{n}$.</li>
+      </ol>
+      <div class="eq">$\text{Var}(\hat{\theta}_{\text{MC}}) = \frac{\text{Var}(g(X))}{n} \;\implies\; \text{SE}(\hat{\theta}_{\text{MC}}) = \frac{s_g}{\sqrt{n}} = O(n^{-1/2})$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Moment Conditions &amp; Efficiency Trade-offs</h3>
+      <ul class="steps">
+        <li><b>Consistency (LLN):</b> Unbiased convergence $\hat{\theta}_n \to \theta$ requires finite absolute expectation $E[|g(X)|] &lt; \infty$.</li>
+        <li><b>Valid CLT confidence intervals:</b> Normal CIs $\hat{\theta}_n \pm 1.96\, s_g/\sqrt{n}$ require finite second moment $\text{Var}(g(X)) &lt; \infty$.</li>
+      </ul>
+      <div class="callout"><b>Nice to have (Variance comparison):</b> On $[0,1]$ with $0 \le h(x) \le 1$, $h(x)^2 \le h(x)$ guarantees $\text{Var}(\hat{I}_{\text{MC}}) \le \text{Var}(\hat{I}_{\text{HOM}})$ always. For CDFs $F(x) = \int_a^x f(t)\,dt$, Uniform MC on $[a,x]$ dominates in left tails ($F(x)$ tiny), while $T_i \sim f$ wins when $f$ varies steeply inside $[a,x]$.<br><i>Brief HW note:</i> For infinite-mean Cauchy draws, proportional $p$-trimming recovers consistency for $0$.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Why Keeping Exact Heights Beats Yes/No Indicators</h3>
+      <p>To estimate $\int_0^1 h(x)\,dx$ ($0 \le h \le 1$), <b>Hit-or-Miss</b> generates an extra vertical uniform draw $U_2$ and reduces every sample to $1$ ("below the curve") or $0$ ("above the curve")—throwing away how high $h(U_1)$ actually was. <b>Standard MC</b> skips $U_2$ and averages the continuous height $h(U_1)$ directly.</p>
+      <p class="note">Mathematically, $h(U_1) = E[\mathbf{1}\{U_2 \le h(U_1)\} \mid U_1]$ replaces a noisy binary coin flip at each $U_1$ with its exact expected hit probability (Rao-Blackwellization), strictly lowering variance ($\text{Var}(h(U_1)) \le I(1-I)$) using half as many random draws. Across all MC estimators, standard error scales as $\sigma / \sqrt{n} = O(n^{-1/2})$, so halving error costs $4\times$ the samples.</p>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+  <h2>Interactive Lab: Sample-Mean MC vs. Hit-or-Miss &amp; CI Scaling</h2>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide</div>
+    <h3>Controls for MC Convergence &amp; Method Comparison</h3>
+    <ul class="steps">
+      <li><b>Scenario tabs (<i>$\pi/4$</i>, <i>$\text{Beta}(3,2)$ CDF</i>, <i>$E[\sqrt{X}]$ CI</i>):</b> Switches between comparing Sample-Mean vs. Hit-or-Miss on the unit quarter-circle, comparing Uniform MC vs. Hit-or-Miss on a CDF cutoff, and tracking $95\%$ CI shrinking on $\text{Exp}(\lambda)$.</li>
+      <li><b>Cutoff $x$ / Rate $\lambda$ slider (Tabs 2 &amp; 3):</b> Shifts the CDF cutoff $x \in [0.10, 0.95]$ (watch left-tail Uniform MC dominate at small $x$) or changes $\lambda$ for $\text{Exp}(\lambda)$.</li>
+      <li><b>Sample size slider $n$ &amp; <i>New simulation</i> button:</b> Controls how far the running trajectory runs and draws fresh i.i.d. random sequences to illustrate $O(n^{-1/2})$ decay.</li>
+    </ul>
+  </div>
+  <div class="bench">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-mcmode="pi4">$\pi/4$: Sample-Mean vs Hit-or-Miss</button>
+        <button type="button" data-mcmode="beta">$\text{Beta}(3,2)$ CDF Comparison</button>
+        <button type="button" data-mcmode="sqrt">$\text{Exp}(\lambda)$: $E[\sqrt{X}]$ &amp; $95\%$ CI</button>
+      </div>
+      <div class="eq" id="mcFormula"></div>
+      <label for="mcParam" id="mcParamLab"><span>Target cutoff $x$ for $F(x)$</span><output id="mcParamv">0.50</output></label>
+      <input type="range" id="mcParam" min="0.10" max="0.95" step="0.05" value="0.50">
+      <label for="mcN"><span>Sample size $n$</span><output id="mcNv">500</output></label>
+      <input type="range" id="mcN" min="50" max="2000" step="50" value="500">
+      <div class="btns"><button type="button" id="mcRun">New simulation</button></div>
+      <div class="verdict" id="mcVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k" id="mcS1k">Exact value</div><div class="v" id="mcS1v"></div></div>
+        <div class="stat"><div class="k" id="mcS2k">Sample-Mean MC</div><div class="v" id="mcS2v" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k" id="mcS3k">Hit-or-Miss</div><div class="v" id="mcS3v" style="color:var(--org)"></div></div>
+      </div>
+      <div class="fig" id="mcFig"><svg></svg></div>
+      <div class="key" id="mcKey"></div>
+    </div>
+  </div>
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Sample-Mean MC vs. Hit-or-Miss &amp; Beta CDF</span><span class="tag">Week 4 · HW4 · HW5 Q2</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># 1) Quarter-Circle pi/4: 1D Sample-Mean MC vs 2D Hit-or-Miss (Equal n)
+set.seed(111); n &lt;- 1000
+pi4_mc  &lt;- replicate(400, mean(sqrt(1 - runif(n)^2)))
+pi4_hom &lt;- replicate(400, mean(runif(n) &lt;= sqrt(1 - runif(n)^2)))
+c(exact = pi / 4, sd_mc = sd(pi4_mc), sd_hom = sd(pi4_hom), var_ratio = var(pi4_hom) / var(pi4_mc))
+
+# 2) Beta(3, 2) CDF: Uniform MC on [0, x] vs Hit-or-Miss from rbeta(3, 2)
+x &lt;- 0.25
+F_mc  &lt;- x * mean(dbeta(runif(n, 0, x), 3, 2))
+F_hom &lt;- mean(rbeta(n, 3, 2) &lt;= x)
+c(uniform_mc = F_mc, hit_or_miss = F_hom, exact = pbeta(x, 3, 2))</code></pre></div>
+  </details>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Practice Problems (Similar to HW #4 &amp; HW #5 Q2)</h2>
+  <p class="lede">Work step-by-step through moment conditions, why Sample-Mean MC beats 2D Hit-or-Miss, and when CDF sampling methods trade off.</p>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 4.1: When Does the $95\%$ Monte Carlo CI Break?</h4>
+      <p class="goal"><b>Overarching goal:</b> Determine the moment conditions required for $\hat{\theta}_n \pm 1.96\, s/\sqrt{n}$ to work, and observe what happens when the mean exists but variance is infinite.</p>
+      <ol class="parts">
+        <li>State the moment requirement on $g(X)$ for LLN consistency versus CLT validity of the $95\%$ normal confidence interval.</li>
+        <li>Consider $X \sim \text{Pareto}(\alpha, \beta = 1)$ with $f(x) = \alpha x^{-\alpha - 1}$ ($x \ge 1$). For which values of $\alpha$ does $E[X] = \frac{\alpha}{\alpha - 1}$ exist, and for which values is $\text{Var}(X) &lt; \infty$?</li>
+        <li>Predict how the empirical $95\%$ CI coverage behaves at $n = 500$ for $\alpha = 1.5$ vs. $\alpha = 2.5$ vs. $\alpha = 5$.</li>
+        <li>Verify your prediction across $500$ replications in R using <code>(1 - runif(n))^(-1/alpha)</code>.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Consistency $\hat{\theta}_n \xrightarrow{\text{a.s.}} \theta$ via the Strong Law of Large Numbers only requires $E[|g(X)|] &lt; \infty$. Valid normal confidence intervals $\hat{\theta}_n \pm 1.96\,s_g/\sqrt{n}$ invoke the Central Limit Theorem, which additionally requires finite variance $\text{Var}(g(X)) &lt; \infty$ (i.e., $E[g(X)^2] &lt; \infty$).</p>
+        <p><b>(b)</b> For $\text{Pareto}(\alpha, 1)$, $E[X^k] = \int_1^\infty \alpha x^{k - \alpha - 1}\,dx &lt; \infty$ if and only if the exponent is strictly less than $-1$, meaning $\alpha &gt; k$. Therefore, $E[X]$ exists iff $\alpha &gt; 1$, while $\text{Var}(X) &lt; \infty$ requires $\alpha &gt; 2$.</p>
+        <p><b>(c)</b> At $\alpha = 1.5$, the true mean $\mu = \frac{1.5}{0.5} = 3$ exists, but $\text{Var}(X) = \infty$: heavy upper-tail outliers spike $\bar{X}$ above $\mu$ while asymmetric misses keep intervals too narrow—causing severe under-coverage well below $95\%$. At $\alpha = 2.5$ (borderline heavy tail) and $\alpha = 5$ (well-behaved variance), finite variance lets the CLT take hold and coverage climbs toward $95\%$.</p>
+        <p><b>(d)</b> Running $500$ replications at $n = 500$ in R demonstrates $\alpha = 1.5$ lagging far below $95\%$ while $\alpha = 5$ hits $\approx 95\%$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+rpareto &lt;- function(n, a) (1 - runif(n))^(-1 / a)
+cov_par &lt;- function(a, n = 500, reps = 500) {
+  mu &lt;- a / (a - 1)
+  mean(replicate(reps, { x &lt;- rpareto(n, a); abs(mean(x) - mu) &lt;= 1.96 * sd(x) / sqrt(n) }))
+}
+sapply(c(alpha_1.5 = 1.5, alpha_2.5 = 2.5, alpha_5 = 5), cov_par)</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 4.2: Why Sample-Mean MC Beats Hit-or-Miss for $\pi/4$</h4>
+      <p class="goal"><b>Overarching goal:</b> Compare 2D Hit-or-Miss against 1D Sample-Mean Monte Carlo for estimating $I = \int_0^1 \sqrt{1 - x^2}\,dx = \frac{\pi}{4}$ at equal sample size $n$.</p>
+      <ol class="parts">
+        <li>Write the 2D Hit-or-Miss estimator $\hat{I}_{\text{HOM}}$ using $(U_{1,i}, U_{2,i}) \stackrel{\text{iid}}{\sim} \text{Unif}(0,1)^2$ and compute its exact variance $\frac{I(1 - I)}{n}$.</li>
+        <li>Write the 1D sample-mean estimator $\hat{I}_{\text{MC}} = \frac{1}{n}\sum_{i=1}^n g(U_{1,i})$ with $g(x) = \sqrt{1 - x^2}$, and show $g(U_1) = E[\mathbf{1}\{U_2 \le g(U_1)\} \mid U_1]$.</li>
+        <li>Prove $\text{Var}(g(U_1)) \le I(1 - I)$ by writing $I(1 - I) = E[g(U_1)] - E[g(U_1)]^2$ and comparing $E[g(U_1)^2]$ to $E[g(U_1)]$ when $0 \le g(x) \le 1$.</li>
+        <li>Verify both estimates and their variance ratio in R at $n = 1{,}000$ across $500$ replications.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Each pair $(U_{1,i}, U_{2,i})$ produces an i.i.d. Bernoulli indicator $Y_i = \mathbf{1}\{U_{2,i} \le \sqrt{1 - U_{1,i}^2}\}$ with success probability $I = \pi/4$. Thus $\hat{I}_{\text{HOM}} = \frac{1}{n}\sum Y_i$ has variance $\frac{I(1 - I)}{n} \approx \frac{0.1686}{n}$.</p>
+        <p><b>(b)</b> Sample-Mean MC computes $\hat{I}_{\text{MC}} = \frac{1}{n}\sum g(U_{1,i})$ with $g(x) = \sqrt{1 - x^2}$. Fixing $U_{1,i}$, $P(U_{2,i} \le g(U_{1,i}) \mid U_{1,i}) = g(U_{1,i})$, so $E[Y_i \mid U_{1,i}] = g(U_{1,i})$—meaning Sample-Mean MC is the Rao-Blackwellized version of Hit-or-Miss.</p>
+        <p><b>(c)</b> Because $0 \le g(x) \le 1$, squaring cannot increase a number in $[0, 1]$, so $g(x)^2 \le g(x)$ everywhere. Thus $\text{Var}(g(U_1)) = E[g(U_1)^2] - I^2 \le E[g(U_1)] - I^2 = I - I^2 = I(1 - I)$. Specifically, $E[1 - U_1^2] = 2/3$, giving $\text{Var}(\hat{I}_{\text{MC}}) = (2/3 - \pi^2/16)/n \approx 0.0498/n$—over $3\times$ smaller variance using half as many uniform draws.</p>
+        <p><b>(d)</b> Across $500$ R replications at $n = 1{,}000$, the empirical variance ratio `v_hom / v_mc` matches $0.1686 / 0.0498 \approx 3.39$ closely.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+v_hom &lt;- var(replicate(500, mean(runif(n) &lt;= sqrt(1 - runif(n)^2))))
+v_mc  &lt;- var(replicate(500, mean(sqrt(1 - runif(n)^2))))
+c(sd_hom = sqrt(v_hom), sd_mc = sqrt(v_mc), variance_ratio = v_hom / v_mc)</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 4.3: Uniform MC vs. Hit-or-Miss for CDFs ($F(x)$ on Left Tails)</h4>
+      <p class="goal"><b>Overarching goal:</b> Compare Uniform MC $\hat{F}_{\text{MC}}(x) = x \cdot \frac{1}{n}\sum f(t_i)$ ($t_i \sim \text{Unif}(0, x)$) against Hit-or-Miss $\hat{F}_{\text{HOM}}(x) = \frac{1}{n}\sum \mathbf{1}\{T_i \le x\}$ ($T_i \sim f$) for $\text{Beta}(3, 2)$ on $(0, 1)$.</p>
+      <ol class="parts">
+        <li>For small cutoff $x = 0.15$ (deep in the left tail where $F(0.15) \approx 0.012$), explain why $\hat{F}_{\text{HOM}}$ yields mostly zeros and has high relative standard error $\frac{\text{SE}}{F(x)}$.</li>
+        <li>Write out the variance of Uniform MC on $[0, x]$: $\text{Var}(x f(U))$ where $U \sim \text{Unif}(0, x)$, and compute how it scales when $f(t) = 12t^2(1-t)$ on $[0, x]$.</li>
+        <li>Compare both estimators at $x = 0.15$ vs. $x = 0.85$ in R (`n = 1000`, `400` replications). Which method wins in the left tail, and what changes near $x = 1$?</li>
+        <li><i>Optional HW check:</i> Compute the relative RMSE of a $p = 0.20$ proportional trimmed mean vs. sample median on $100$ Cauchy draws.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> For $x = 0.15$, $F(0.15) \approx 0.012$: only $1.2\%$ of $T_i \sim \text{Beta}(3, 2)$ fall below $0.15$, so $98.8\%$ of Hit-or-Miss draws yield $0$. With Bernoulli variance $p(1-p)/n \approx 0.012/1000$, $\text{SD} \approx 0.0034$—about $28\%$ relative error.</p>
+        <p><b>(b)</b> Under Uniform MC, $t_i \sim \text{Unif}(0, x)$ places $100\%$ of points inside $[0, x]$. For $f(t) = 12t^2(1-t)$, on $[0, 0.15]$ the integrand $x f(t) = 0.15 \cdot 12t^2(1-t)$ is tiny and bounded between $0$ and $0.034$, so $\text{Var}(x f(U))$ is dramatically smaller than Bernoulli variance.</p>
+        <p><b>(c)</b> At $x = 0.15$, Uniform MC wins decisively (variance ratio $\approx 10\times$ smaller). At $x = 0.85$, however, $[0, 0.85]$ covers the tall peak of $\text{Beta}(3, 2)$ ($f_{\max} \approx 1.78$), so $x f(U)$ fluctuates between $0$ and $1.51$, whereas $\mathbf{1}\{T_i \le 0.85\}$ is always bounded in $[0, 1]$ with tiny tail $1 - F(0.85) \approx 0.109$—so Hit-or-Miss has smaller variance there.</p>
+        <p><b>(d)</b> As a brief heavy-tail check, on Cauchy$(0,1)$ with $n=100$, the $p=0.20$ proportional trimmed mean gives stable center estimates (finite RMSE), whereas an untrimmed sample mean blows up.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+cmp_cdf &lt;- function(x) {
+  vmc  &lt;- var(replicate(400, x * mean(dbeta(runif(n, 0, x), 3, 2))))
+  vhom &lt;- var(replicate(400, mean(rbeta(n, 3, 2) &lt;= x)))
+  c(sd_unif_mc = sqrt(vmc), sd_hit_or_miss = sqrt(vhom), var_ratio_hom_over_mc = vhom / vmc)
+}
+rbind(x_0.15 = cmp_cdf(0.15), x_0.85 = cmp_cdf(0.85))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="03-rejection.html">← Previous: 3. Rejection Sampling</a>
+  <a href="../index.html">All Modules</a>
+  <a href="05-variance-reduction.html">Next: 5. MC Variance Reduction →</a>
+</nav>
+
+<script>
+{
+let mcMode = 'pi4';
+function setupMcMode() {
+  const lab = $('mcParamLab'), inp = $('mcParam');
+  if (mcMode === 'pi4') {
+    lab.style.display = 'none'; inp.style.display = 'none';
+    $('mcFormula').innerHTML = `$I = \\int_0^1 \\sqrt{1 - x^2}\\,dx = \\frac{\\pi}{4}: \\quad \\frac{1}{n}\\sum \\sqrt{1 - U_{1,i}^2}$ &nbsp;vs&nbsp; $\\frac{1}{n}\\sum \\mathbf{1}\\{U_{2,i} \\le \\sqrt{1 - U_{1,i}^2}\\}$`;
+  } else if (mcMode === 'beta') {
+    lab.style.display = 'flex'; inp.style.display = 'block';
+    lab.firstElementChild.textContent = 'Target cutoff $x$ for $F(x)$'; inp.min = 0.1; inp.max = 0.95; inp.step = 0.05; inp.value = 0.25;
+    $('mcFormula').innerHTML = `$F(x) = x \\cdot \\frac{1}{n}\\sum f(t_i)$ &nbsp; [$t_i \\sim \\text{Unif}(0,x)$] &nbsp; vs &nbsp; $\\frac{1}{n}\\sum \\mathbf{1}\\{T_i \\le x\\}$ &nbsp; [$T_i \\sim f$]`;
+  } else {
+    lab.style.display = 'flex'; inp.style.display = 'block';
+    lab.firstElementChild.textContent = 'Rate $\\lambda$ for $\\text{Exp}(\\lambda)$'; inp.min = 0.2; inp.max = 2.0; inp.step = 0.1; inp.value = 0.33;
+    $('mcFormula').innerHTML = `$X \\sim \\text{Exp}(\\lambda), \\quad E[\\sqrt{X}] = \\frac{\\sqrt{\\pi}}{2\\sqrt{\\lambda}} \\approx \\frac{1}{n}\\sum \\sqrt{x_i}$`;
+  }
+  typeset(lab); typeset($('mcFormula'));
+}
+function runMc() {
+  const par = +$('mcParam').value, n = +$('mcN').value;
+  $('mcParamv').textContent = par.toFixed(2); $('mcNv').textContent = n;
+  if (mcMode === 'pi4') {
+    const exact = Math.PI / 4;
+    let sMC = 0, sMC2 = 0, sHOM = 0, sHOM2 = 0; const pMC = [], pHOM = [];
+    for (let i = 1; i <= n; i++) {
+      const u1 = Math.random(), u2 = Math.random(), gx = Math.sqrt(1 - u1 * u1), h = u2 <= gx ? 1 : 0;
+      sMC += gx; sMC2 += gx * gx; sHOM += h; sHOM2 += h;
+      if (i >= 10 && (i % Math.max(1, Math.floor(n / 60)) === 0 || i === n)) { pMC.push([i, sMC / i]); pHOM.push([i, sHOM / i]); }
+    }
+    const sdMC = Math.sqrt(Math.max(0, (sMC2 / n - (sMC / n)**2)) / n), sdHOM = Math.sqrt(Math.max(0, (sHOM2 / n - (sHOM / n)**2)) / n);
+    $('mcS1k').textContent = 'Exact $\\pi/4$'; $('mcS1v').textContent = exact.toFixed(4);
+    $('mcS2k').textContent = 'Sample-Mean (SE)'; $('mcS2v').textContent = `${(sMC / n).toFixed(4)} (${sdMC.toFixed(3)})`;
+    $('mcS3k').textContent = 'Hit-or-Miss (SE)'; $('mcS3v').textContent = `${(sHOM / n).toFixed(4)} (${sdHOM.toFixed(3)})`;
+    $('mcVerdict').className = 'verdict good';
+    $('mcVerdict').textContent = `Conditioning out $U_2$ gives Sample-Mean MC $\\approx ${( (sdHOM**2) / Math.max(1e-9, sdMC**2) ).toFixed(1)}\\times$ smaller variance using half as many uniforms.`;
+    const allY = pMC.concat(pHOM).map(p => p[1]).concat([exact]);
+    const y0 = Math.max(0.55, Math.min(...allY) - 0.03), y1 = Math.min(1.0, Math.max(...allY) + 0.03);
+    plot($('mcFig'), { x: [0, n], y: [y0, y1], yt: [y0, (y0+y1)/2, y1].map(v => +v.toFixed(2)), xt: [0, Math.round(n/2), n], xl: 'Sample size n', series: [{pts: [], hline: exact, c: 'var(--soft)'}, {pts: pHOM, c: 'var(--org)', w: 2.0}, {pts: pMC, c: 'var(--ind)', w: 2.6}] });
+    $('mcKey').innerHTML = `<span style="color:var(--ind)">Indigo: 1D Sample-Mean MC (tighter)</span><span style="color:var(--org)">Orange: 2D Hit-or-Miss</span><span>Dashed: Exact $\\pi/4$</span>`;
+  } else if (mcMode === 'beta') {
+    const exact = 4 * par**3 - 3 * par**4, fBeta = t => 12 * t * t * (1 - t);
+    let sMC = 0, sMC2 = 0, sHOM = 0, sHOM2 = 0; const pMC = [], pHOM = [];
+    for (let i = 1; i <= n; i++) {
+      const mcv = par * fBeta(par * Math.random()), hv = (rbeta(3, 2) <= par) ? 1 : 0;
+      sMC += mcv; sMC2 += mcv * mcv; sHOM += hv; sHOM2 += hv;
+      if (i >= 10 && (i % Math.max(1, Math.floor(n / 60)) === 0 || i === n)) { pMC.push([i, sMC / i]); pHOM.push([i, sHOM / i]); }
+    }
+    const vMC = Math.max(0, sMC2 / n - (sMC / n)**2), vHOM = Math.max(0, sHOM2 / n - (sHOM / n)**2);
+    $('mcS1k').textContent = 'Exact $\\text{Beta}(3,2)$ CDF'; $('mcS1v').textContent = exact.toFixed(4);
+    $('mcS2k').textContent = 'Uniform MC (SD)'; $('mcS2v').textContent = `${(sMC / n).toFixed(4)} (${Math.sqrt(vMC/n).toFixed(3)})`;
+    $('mcS3k').textContent = 'Hit-or-Miss (SD)'; $('mcS3v').textContent = `${(sHOM / n).toFixed(4)} (${Math.sqrt(vHOM/n).toFixed(3)})`;
+    $('mcVerdict').className = 'verdict ' + (vMC < vHOM ? 'good' : '');
+    $('mcVerdict').textContent = par <= 0.45
+      ? `In the left tail ($x = ${par.toFixed(2)}$), Uniform MC keeps $100\\%$ of draws inside $[0, x]$ while Hit-or-Miss wastes most draws above $x$.`
+      : `Near $x = ${par.toFixed(2)}$, $\\text{Beta}(3,2)$ varies strongly inside $[0, x]$, so Hit-or-Miss avoids large density values $x f(t)$.`;
+    const allY = pMC.concat(pHOM).map(p => p[1]).concat([exact]);
+    const y0 = Math.max(0, Math.min(...allY) - 0.04), y1 = Math.min(1, Math.max(...allY) + 0.04);
+    plot($('mcFig'), { x: [0, n], y: [y0, y1], yt: [y0, (y0+y1)/2, y1].map(v => +v.toFixed(2)), xt: [0, Math.round(n/2), n], xl: 'Sample size n', series: [{pts: [], hline: exact, c: 'var(--soft)'}, {pts: pHOM, c: 'var(--org)', w: 2.0}, {pts: pMC, c: 'var(--ind)', w: 2.5}] });
+    $('mcKey').innerHTML = `<span style="color:var(--ind)">Indigo: Uniform MC on $[0, x]$</span><span style="color:var(--org)">Orange: Hit-or-Miss from $f$</span><span>Dashed: Exact CDF</span>`;
+  } else {
+    const exact = Math.sqrt(Math.PI) / (2 * Math.sqrt(par));
+    let sum = 0, sum2 = 0; const pEst = [], pHi = [], pLo = [];
+    for (let i = 1; i <= n; i++) {
+      const y = Math.sqrt(rexp(par)); sum += y; sum2 += y * y;
+      if (i >= 10 && (i % Math.max(1, Math.floor(n / 60)) === 0 || i === n)) {
+        const m = sum / i, s2 = Math.max(0, (sum2 - i * m * m) / (i - 1)), se = Math.sqrt(s2 / i);
+        pEst.push([i, m]); pHi.push([i, m + 1.96 * se]); pLo.push([i, m - 1.96 * se]);
+      }
+    }
+    const finalM = sum / n, finalSE = Math.sqrt(Math.max(0, (sum2 - n * finalM * finalM) / (n - 1)) / n);
+    $('mcS1k').textContent = 'Exact $E[\\sqrt{X}]$'; $('mcS1v').textContent = exact.toFixed(4);
+    $('mcS2k').textContent = 'MC estimate $\\hat{\\theta}$'; $('mcS2v').textContent = finalM.toFixed(4);
+    $('mcS3k').textContent = '$1.96 \\times \\text{SE}$'; $('mcS3v').textContent = '±' + (1.96 * finalSE).toFixed(4);
+    $('mcVerdict').className = 'verdict';
+    $('mcVerdict').textContent = `$95\\%$ CI: $[${(finalM - 1.96*finalSE).toFixed(4)},\\, ${(finalM + 1.96*finalSE).toFixed(4)}]$ vs exact $${exact.toFixed(4)}$ (rate $O(n^{-1/2})$).`;
+    plot($('mcFig'), { x: [0, n], y: [exact * 0.65, exact * 1.35], yt: [exact*0.7, exact, exact*1.3].map(v => +v.toFixed(2)), xt: [0, Math.round(n/2), n], xl: 'Sample size n (with 95% CI bands)', series: [{pts: [], hline: exact, c: 'var(--soft)'}, {pts: pHi, c: 'var(--org)', dash: true, w: 1.6}, {pts: pLo, c: 'var(--org)', dash: true, w: 1.6}, {pts: pEst, c: 'var(--ind)', w: 2.5}] });
+    $('mcKey').innerHTML = `<span style="color:var(--ind)">Indigo: Running $\\hat{\\theta}$</span><span style="color:var(--org)">Dashed orange: $\\pm 1.96\\cdot\\text{SE}$</span><span>Dashed gray: Exact $E[\\sqrt{X}]$</span>`;
+  }
+  typeset($('mcVerdict')); typeset($('mcKey')); typeset(document.querySelector('.stats'));
+}
+document.querySelectorAll('[data-mcmode]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-mcmode]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); mcMode = b.dataset.mcmode; setupMcMode(); runMc();
+}));
+$('mcParam').addEventListener('input', runMc); $('mcN').addEventListener('input', runMc); $('mcRun').addEventListener('click', runMc);
+setupMcMode(); runMc();
+}
+</script>
+</body>
+</html>

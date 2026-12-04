@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 102C Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/common.js"></script>
+</head>
+
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links"><a href="../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <span style="color:var(--ind)">Stats 102C</span> <span style="color:var(--soft)">·</span>
+      <span>Introduction to Monte Carlo Methods — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 102C Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to our Discussion sections and homework assignments. Each module has its own
+        dedicated page with step-by-step algorithm notes, a live interactive lab, verified R
+        code (base &amp; <code>stats</code> only), and guided multi-part practice problems.</p>
+      <div class="mod-grid">
+        <a class="mod-card" href="modules/01-cdf-dkw.html">
+          <div>
+            <div class="mnum">Module 01 · Week 0–1 · HW 1 &amp; 2</div>
+            <h3>CDFs, PDF/PMFs &amp; Quantile Functions</h3>
+            <p>Connecting PDF/PMF shapes to CDF slopes, jumps, and flat plateaus, and visualizing why $F_X(x)$ and $Q(q)
+              = F_X^{-1}(q)$ are reflections across $y = x$.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; 3 Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/02-inverse-cdf.html">
+          <div>
+            <div class="mnum">Module 02 · Week 1, 3, 4 · HW 2–5</div>
+            <h3>Inverse CDF &amp; Variable Transformations</h3>
+            <p>Block A: Probability Integral Transform $F_X^{-1}(U)$ (continuous &amp; discrete). Block B: 1-to-1 &amp;
+              2-to-1 Jacobian transforms, Box-Muller, convolutions, and Cholesky MVN.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; 8 Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/03-rejection.html">
+          <div>
+            <div class="mnum">Module 03 · Week 2 · HW 3 &amp; 4</div>
+            <h3>Rejection Sampling, Optimal $M$ &amp; Bias</h3>
+            <p>Step-by-step likelihood ratio accept/reject mechanics, how $M &lt; M^*$ clips the target into biased
+              samples, optimal $M^*$, and tail-bound breakdowns.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; 3 Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/04-mc-integration.html">
+          <div>
+            <div class="mnum">Module 04 · Week 4 &amp; 6 · HW 4 &amp; 5</div>
+            <h3>Monte Carlo Integration</h3>
+            <p>Why Sample-Mean MC and Hit-or-Miss differ (Rao-Blackwellization &amp; CDF tail trade-offs), $O(n^{-1/2})$
+              convergence, and finite-moment confidence interval conditions.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; 3 Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/05-variance-reduction.html">
+          <div>
+            <div class="mnum">Module 05 · Week 5 · HW 5 Q3</div>
+            <h3>MC Variance Reduction </h3>
+            <p>Block A: Antithetic reflection pairing ($\rho &lt; 0$). Block B: Control variates ($h$ choice, learned
+              $\hat{\beta}$, $1-\rho^2$). Block C: Stratified sampling &amp; allocation rules.</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; 9 Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/06-importance.html">
+          <div>
+            <div class="mnum">Module 06 · Week 7 · HW 6 &amp; 7</div>
+            <h3>Importance Sampling &amp; SNIS</h3>
+            <p>Canceling singularities and sampling rare events via $f(x)/p(x)$, self-normalized IS (SNIS) for
+              unnormalized targets, and finite-variance tail rules.</p>
+          </div>
+          <div class="mfoot">Open Module 6 &amp; 3 Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/07-bayesian-coverage.html">
+          <div>
+            <div class="mnum">Module 07 · Week 6 &amp; 7 · HW 6</div>
+            <h3>Bayesian Statistics</h3>
+            <p>Bayesian vs. frequentist MLE inference, conjugate updating, posterior point summaries, HPD vs.
+              equal-tailed credible intervals ($\text{CredI}$), and $t$-$\text{ConfI}$ coverage.</p>
+          </div>
+          <div class="mfoot">Open Module 7 &amp; 3 Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/08-mcmc.html">
+          <div>
+            <div class="mnum">Module 08 · Week 8 &amp; Ch 6-2 · HW 7 &amp; 8</div>
+            <h3>Markov Chains &amp; Metropolis-Hastings</h3>
+            <p>Block A: Markov property, kernels/matrices $P^t$, irreducibility, periodicity, recurrence, and stationary
+              vs. limiting laws. Block B: Metropolis-Hastings, detailed balance, and ESS/ACF.</p>
+          </div>
+          <div class="mfoot">Open Module 8 &amp; 6 Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Choosing the Right Sampling Method</h2>
+      <p class="lede">Use this cheat sheet to review the necessary conditions, strengths, and failure modes of each core
+        method before diving into a module.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Required Inputs / Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Failure Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Inverse CDF</b></td>
+              <td>Closed-form or searchable $F_X^{-1}(u)$</td>
+              <td>Zero rejections; exact $1$-to-$1$ transform</td>
+              <td>No closed form (e.g. Normal) or slow discrete search</td>
+            </tr>
+            <tr>
+              <td><b>Rejection Sampling</b></td>
+              <td>$M g(x) \ge f(x)$ everywhere (needs heavier tails)</td>
+              <td>Exact i.i.d. draws; works without $Z_f$</td>
+              <td>$M$ blows up in high $d$ or when $g$ has lighter tails</td>
+            </tr>
+            <tr>
+              <td><b>Antithetic Variates</b></td>
+              <td>Symmetric/inverse pairing with $\text{Corr}(f(X),f(\tilde{X})) &lt; 0$</td>
+              <td>Zero extra setup; great for monotone functions</td>
+              <td>Symmetric $f$ gives $\rho = +1$ (doubles variance)</td>
+            </tr>
+            <tr>
+              <td><b>Control Variates</b></td>
+              <td>Correlated $h(X)$ with <i>exact</i> known mean $H = E[h(X)]$</td>
+              <td>Scales to high $d$; cuts variance by $1 - \rho^2$</td>
+              <td>Wrong $H$ creates bias; in-sample $\hat{\beta}$ adds bias</td>
+            </tr>
+            <tr>
+              <td><b>Stratified Sampling</b></td>
+              <td>Partition of domain with known strata weights $w_h$</td>
+              <td>Proportional allocation never hurts; huge gains on smooth $f$</td>
+              <td>Unweighted pooling bias; $M^d$ curse in high $d$</td>
+            </tr>
+            <tr>
+              <td><b>Importance Sampling</b></td>
+              <td>$p(x) &gt; 0$ whenever $g(x)f(x) \ne 0$; finite $\int \frac{g^2 f^2}{p}dx$</td>
+              <td>Handles unbounded $g$ &amp; rare events</td>
+              <td>Light-tailed $p$ causes infinite variance &amp; weight spikes</td>
+            </tr>
+            <tr>
+              <td><b>Metropolis-Hastings</b></td>
+              <td>Irreducible, aperiodic proposal satisfying detailed balance</td>
+              <td>Works for unnormalized high-$d$ posteriors</td>
+              <td>Bad spread $C$, bimodal traps, missing $g(x|y)/g(y|x)$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+
+</html>

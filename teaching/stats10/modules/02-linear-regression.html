@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Linear Regression &amp; Residuals — Stats 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 5: Linear Regression &amp; Residuals</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Simple Linear Regression &amp; Residual Diagnostics</h1>
+      <p class="lede">Modeling a linear relationship $\hat{y} = b_0 + b_1 x$ allows prediction and slope interpretation, provided residual plots confirm linearity, symmetry, and equal variance.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 3, we regress soil lead concentration on zinc concentration (<code>flint.csv</code> / soil dataset) using <code>lm(y ~ x)</code>, plot the line with <code>abline()</code>, and check whether residuals support the linear model.</p>
+          <div class="eq">$$\hat{y}_i = b_0 + b_1 x_i, \qquad e_i = y_i - \hat{y}_i, \qquad R^2 = 1 - \frac{\sum e_i^2}{\sum (y_i - \bar{y})^2}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Fit OLS:</b> Minimize sum of squared vertical errors $\sum (y_i - \hat{y}_i)^2$ to obtain $b_1 = r \frac{s_y}{s_x}$ and $b_0 = \bar{y} - b_1 \bar{x}$.</li>
+<li><b>Interpret slope:</b> A 1-unit increase in $x$ is associated with a $b_1$-unit change in predicted $y$.</li>
+<li><b>Check $R^2$:</b> Fraction of total variation in $y$ explained by the linear relationship with $x$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Linearity:</b> No curved pattern in the scatterplot or residual plot.</li>
+<li><b>Symmetry &amp; Equal Variance:</b> Residuals scatter evenly above and below $0$ with roughly constant vertical spread across $x$ (no funnel shape).</li>
+          </ul>
+          <div class="callout"><b>From Lab 3:</b> Even when $R^2$ is high ($0.912$), a funnel-shaped residual plot (tight on the left, wide on the right) signals non-constant variance.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Least squares finds the unique line passing through $(\bar{x}, \bar{y})$ whose vertical errors cancel out ($\sum e_i = 0$) and have the smallest possible squared area.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Least-Squares Fit, Residuals &amp; Prediction Intervals</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Residual noise slider:</b> Increase $\sigma$ to watch $R^2$ drop and residuals fan wider around $0$.</li>
+<li><b>Toggle 95% CI vs PI bands:</b> Compare uncertainty in the mean line (indigo) vs. predicting a single future observation (orange).</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ols-residuals"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Fitting lm() and Checking Residual Plots</span><span class="tag">Lab 3</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Fit simple linear regression and overlay line
+mod &lt;- lm(lead ~ zinc, data = soil)
+summary(mod)
+
+plot(soil$zinc, soil$lead, xlab = &quot;Zinc&quot;, ylab = &quot;Lead&quot;)
+abline(mod, col = &quot;steelblue&quot;, lwd = 2)
+
+# Residual plot for linearity &amp; equal variance
+plot(fitted(mod), resid(mod), xlab = &quot;Fitted&quot;, ylab = &quot;Residuals&quot;)
+abline(h = 0, lty = 2)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice interpreting regression slopes, predictions, and residual diagnostics.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 2.1: Interpreting Slope &amp; Difference Predictions</h4>
+          <p class="goal"><b>Goal:</b> Use a fitted regression equation to predict differences without needing the intercept.</p>
+          <ol class="parts"><li>Suppose $\widehat{\text{lead}} = 16.58 + 0.2913 \times \text{zinc}$ with $R^2 = 0.912$. Predict lead concentration when zinc is 1000 ppm.</li>
+<li>Site A has 100 ppm higher zinc than Site B. How much higher do we predict Site A's lead concentration to be?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $\widehat{\text{lead}} = 16.58 + 0.2913(1000) = 307.88$ ppm.</p>
+<p><b>(b)</b> The intercept cancels out: $\Delta \widehat{\text{lead}} = 0.2913 \times 100 = 29.13$ ppm higher.</p></div></details>
+        </div>
+
+        <div class="prob">
+          <h4>Problem 2.2: Diagnosing Heteroskedasticity</h4>
+          <p class="goal"><b>Goal:</b> Distinguish high $R^2$ from equal variance.</p>
+          <ol class="parts"><li>In a residual plot, points on the left cluster tightly within $\pm 5$ while points on the right spread across $\pm 40$, even though $R^2 = 0.91$. Which assumption is violated and why does $R^2$ not catch it?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>Equal variance (homoskedasticity)</b> is violated because residual spread grows with $x$. $R^2$ measures overall variance explained on average and does not check whether error spread is uniform across $x$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-eda-r.html">← Module 1: R Foundations, Vectors &amp; EDA</a>
+    <a href="03-probability-bayes.html">Module 3: Probability, Bayes' Rule &amp; Simulation →</a>
+  </nav>
+</body>
+</html>

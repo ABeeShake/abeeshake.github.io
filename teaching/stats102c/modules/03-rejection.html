@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 3: Rejection Sampling &amp; Optimal M — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 3 of 8: Rejection Sampling &amp; Optimal $M$</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>3. Rejection Sampling &amp; Optimal Bounding Constant $M$</h1>
+  <p class="lede">When we cannot invert $F_X$ directly, we draw candidates $x_i \sim g$ from an easier proposal distribution and accept each candidate with probability $p(x_i) = \frac{f(x_i)}{Mg(x_i)}$. We need our scaled proposal $M g(x)$ to upper-bound the target density $f(x)$ everywhere.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; Why Previous Methods Fall Short</h3>
+      <p><b>Problem we are solving:</b> Draw exact i.i.d. samples from a target density $f(x)$ when Inverse-CDF ($F_X^{-1}$) has no closed form and no clean 1-to-1 algebraic transform gives $f(x)$ directly.</p>
+      <p class="note"><b>What we already know:</b> We can evaluate the target density $f(x)$ (even only up to an unknown normalizing constant $\tilde{f}(x)$), and we have an easier proposal distribution $g(x)$ we already know how to sample from (via Modules 1–2).</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Accept–Reject &amp; Optimal $M^*$</h3>
+      <ol class="steps">
+        <li><b>Build upper envelope:</b> Choose $M \ge 1$ such that $f(x) \le M g(x)$ for all $x$ in the support of $f$ (the tightest constant is $M^* = \sup_x f(x)/g(x)$).</li>
+        <li><b>Propose &amp; flip:</b> Draw a candidate $x_i \sim g$ and an independent uniform height $u_i \sim \text{Unif}(0, 1)$.</li>
+        <li><b>Accept or reject:</b> If $u_i \le \frac{f(x_i)}{M g(x_i)}$, accept $x_i$; otherwise discard $x_i$ and draw again.</li>
+      </ol>
+      <div class="eq">$M^* = \sup_x \frac{f(x)}{g(x)} \implies \text{Overall acceptance probability} = \frac{1}{M^*}$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Envelope Requirements &amp; Efficiency Notes</h3>
+      <ul class="steps">
+        <li><b>Necessary condition 1 (Support):</b> $\text{Supp}(f) \subseteq \text{Supp}(g)$ so $g(x) &gt; 0$ everywhere $f(x) &gt; 0$.</li>
+        <li><b>Necessary condition 2 (Tail dominance):</b> $g(x)$ must have tails at least as heavy as $f(x)$ so that $M = \sup_x f(x)/g(x) &lt; \infty$ exists.</li>
+        <li><b>Universal bound:</b> Setting $M$ too small ($M &lt; M^*$) violates $f(x) \le Mg(x)$, capping acceptance ratios at $1$ and permanently biasing the sample.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Choosing $g$ close in shape to $f$ minimizes $M^* \to 1$, boosting acceptance rate $1/M^*$ and cutting wasted draws. Exploiting symmetry (e.g., Half-Normal $+ \pm 1$ coin flip for $N(0,1)$) simplifies $g$ cleanly; note acceptance still shrinks geometrically in high dimensions ($d \gg 1$).</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Sampling Evenly Under $f(x)$ Inside a Larger Bounding Curve</h3>
+      <p>Any valid target PDF $f(x)$ encloses total area $1$ beneath its curve, while $M g(x) \ge f(x)$ creates a taller ceiling enclosing total area $M$. Drawing $x_i \sim g$ and random height $y_i = u_i \cdot M g(x_i)$ places pairs $(x_i, y_i)$ evenly throughout that larger area-$M$ region.</p>
+      <p class="note">Keeping only points falling beneath the target curve ($y_i \le f(x_i)$, i.e., $u_i \le \frac{f(x_i)}{M g(x_i)}$) leaves points spread evenly across the unit area under $f(x)$, so their horizontal $x$-coordinates follow $f(x)$—accepting the area fraction $1/M$ of proposals. If $M$ is set too small so $f(x)$ rises above $M g(x)$, draws in that overflow peak get cut off at height $M g(x)$, distorting the accepted density into $\propto \min(f(x), M g(x))$.</p>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+  <h2>Lab 1: Step-by-Step Accept/Reject &amp; Why Small $M$ Biases Samples</h2>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab 1</div>
+    <h3>Controls for Individual Draws &amp; Envelope Bias</h3>
+    <ul class="steps">
+      <li><b>Bounding constant slider $M$ &amp; presets (<i>Safe $1.45$</i>, <i>Optimal $M^* \approx 1.315$</i>, <i>Too small $0.85$</i>):</b> Scales the dashed orange envelope $Mg(x)$ and updates past draws. Dropping $M &lt; M^*$ reveals the shaded overflow hump where $f_{\text{pos}}(x) &gt; Mg(x)$ and plots the dashed magenta <b>biased density</b> $\propto \min(f_{\text{pos}}, Mg)$.</li>
+      <li><b><i>Step 1 draw</i> / <i>Run 25 draws</i> / <i>Draw near peak ($x_i \approx 1$)</i>:</b> Proposes one point, 25 points, or a forced candidate right inside the peak overflow zone around $x = 1$, drawing its vertical acceptance bar and highlighting the latest accepted (indigo dot) or rejected (orange `×`) point.</li>
+      <li><b><i>Clear points</i>:</b> Resets the scatter history to inspect fresh single draws cleanly.</li>
+    </ul>
+  </div>
+  <p class="lede">Every iteration draws a proposal $x_i \sim g$ and an independent uniform height $y_i = u_i \cdot M g(x_i)$ with $u_i \sim \text{Unif}(0, 1)$. Accepting whenever $u_i \le \frac{f(x_i)}{M g(x_i)}$ is geometrically identical to keeping $(x_i, y_i)$ if and only if it falls <i>beneath</i> $f(x_i)$.</p>
+  <div class="bench">
+    <div class="card">
+      <div class="eq">$p_{\text{accept}}(x_i) = \min\!\left(1,\; \frac{f_{\text{pos}}(x_i)}{M g(x_i)}\right) \quad \text{via } u_i \sim \text{Unif}(0, 1)$</div>
+      <label for="stepM"><span>Bounding constant $M$</span><output id="stepMv">1.45</output></label>
+      <input type="range" id="stepM" min="0.70" max="2.20" step="0.01" value="1.45">
+      <div class="btns">
+        <button type="button" data-stepm="1.45">Safe ($M = 1.45$)</button>
+        <button type="button" data-stepm="1.3155">Optimal ($M^* \approx 1.315$)</button>
+        <button type="button" data-stepm="0.85">Too small ($M = 0.85$)</button>
+      </div>
+      <div class="btns" style="margin-top:10px">
+        <button type="button" id="stepOne">Step 1 draw ($x_i, u_i$)</button>
+        <button type="button" id="stepMany">Run 25 draws</button>
+        <button type="button" id="stepPeak">Draw near peak ($x_i \approx 1$)</button>
+        <button type="button" id="stepClear">Clear points</button>
+      </div>
+      <div class="verdict" id="stepVerdict"></div>
+      <p class="note" style="margin-top:10px"><b>Why $M &lt; M^*$ creates bias:</b> Wherever $M g(x) &lt; f_{\text{pos}}(x)$, the acceptance ratio $\frac{f_{\text{pos}}(x)}{M g(x)} &gt; 1$ clamps at $1$. Accepted points only fill $\min(f_{\text{pos}}(x), M g(x))$ (shaded overflow is truncated), so after renormalizing, the peak around $x = 1$ is under-represented and the tails become too heavy.</p>
+    </div>
+    <div class="card">
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat"><div class="k">Current $x_i$</div><div class="v" id="stepX">—</div></div>
+        <div class="stat"><div class="k">Ratio $f(x_i)/(Mg(x_i))$</div><div class="v" id="stepRatio">—</div></div>
+        <div class="stat"><div class="k">Uniform $u_i$</div><div class="v" id="stepU">—</div></div>
+        <div class="stat"><div class="k">Decision &amp; tally</div><div class="v" id="stepDec">—</div></div>
+      </div>
+      <div class="fig" id="stepFig"><svg id="stepSvg" viewBox="0 0 620 300"></svg></div>
+      <div class="key">
+        <span style="color:var(--ind)">Solid indigo: Target $f_{\text{pos}}(x)$ · ● Accepted</span>
+        <span style="color:var(--org)">Dashed orange: Envelope $M g(x)$ · × Rejected</span>
+        <span style="color:var(--bad)">Magenta dashed (if $M &lt; M^*$): Actual biased density $\propto \min(f_{\text{pos}}, Mg)$</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Lab 2: Full Envelope $M g(x)$, Acceptance Rate &amp; Coin-Flip Symmetry</h2>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab 2</div>
+    <h3>Controls for Large-Sample Histograms &amp; Efficiency</h3>
+    <ul class="steps">
+      <li><b>Mode tabs (<i>Part 1: Half-Normal</i> vs. <i>Part 2: Full $N(0,1)$ w/ coin flip</i>):</b> Toggles between sampling $x \ge 0$ directly vs. multiplying each accepted draw by a random $\pm 1$ coin flip to populate both sides of $N(0,1)$.</li>
+      <li><b>Bounding constant slider $M$ &amp; presets ($1.50$, $M^* \approx 1.315$, $0.95$):</b> Changes the theoretical acceptance rate $1/M$, empirical total proposals needed, and visibly shows histogram clipping near $x = \pm 1$ when $M = 0.95 &lt; M^*$.</li>
+      <li><b>Accepted target $n$ slider &amp; <i>Resample</i> button:</b> Adjusts the number of accepted points plotted in the histogram and regenerates a fresh sampler run.</li>
+    </ul>
+  </div>
+  <div class="bench">
+    <div class="card">
+      <div class="eq">$f_{\text{pos}}(x) = \frac{2}{\sqrt{2\pi}} e^{-x^2/2}, \quad g(x) = e^{-x} \implies M^* = \sqrt{\frac{2e}{\pi}} \approx 1.315$</div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-rejmode="half">Part 1: Half-Normal ($x \ge 0$)</button>
+        <button type="button" data-rejmode="full">Part 2: Full $N(0,1)$ w/ coin flip</button>
+      </div>
+      <label for="rejM"><span>Bounding constant $M$</span><output id="rejMv">1.50</output></label>
+      <input type="range" id="rejM" min="0.80" max="2.50" step="0.01" value="1.50">
+      <div class="btns">
+        <button type="button" data-rejm="1.50">Visual pick ($M = 1.50$)</button>
+        <button type="button" data-rejm="1.3155">Optimal $M^* \approx 1.315$</button>
+        <button type="button" data-rejm="0.95">Too small ($M = 0.95$)</button>
+      </div>
+      <label for="rejN"><span>Accepted sample target $n$</span><output id="rejNv">800</output></label>
+      <input type="range" id="rejN" min="200" max="2000" step="100" value="800">
+      <div class="btns"><button type="button" id="rejRun">Resample</button></div>
+      <div class="verdict" id="rejVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Theoretical acc. $1/M$</div><div class="v" id="rejAccTh"></div></div>
+        <div class="stat"><div class="k">Empirical acceptance</div><div class="v" id="rejAccEmp" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Total proposals</div><div class="v" id="rejProp"></div></div>
+      </div>
+      <div class="fig" id="rejFig"><svg></svg></div>
+      <div class="key">
+        <span style="color:var(--ind)">Solid indigo: Target density</span>
+        <span style="color:var(--org)">Dashed orange: Envelope $M \cdot g(x)$</span>
+        <span>Bars: Accepted sample histogram</span>
+      </div>
+    </div>
+  </div>
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Rejection Sampling $N(0,1)$ with Optimal $M^*$</span><span class="tag">Rejection Sampling</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(101)
+f_pos &lt;- function(x) (2 / sqrt(2 * pi)) * exp(-x^2 / 2)
+g     &lt;- function(x) exp(-x)
+M     &lt;- sqrt(2 * exp(1) / pi) # Optimal M* ~ 1.315
+
+n &lt;- 1000; accepted &lt;- numeric(n); n_acc &lt;- 0; n_prop &lt;- 0
+while (n_acc &lt; n) {
+  n_prop &lt;- n_prop + 1
+  x_i &lt;- rexp(1, rate = 1)
+  if (runif(1) &lt;= f_pos(x_i) / (M * g(x_i))) {
+    n_acc &lt;- n_acc + 1
+    accepted[n_acc] &lt;- x_i * (-1)^rbinom(1, size = 1, prob = 0.5)
+  }
+}
+c(acceptance_rate = n / n_prop, mean = mean(accepted), sd = sd(accepted))</code></pre></div>
+  </details>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Practice Problems (Similar to HW #3 Q3 &amp; HW #4 Q3)</h2>
+  <p class="lede">Practice checking support/tail bounds, finding optimal $M^*$, and comparing proposal efficiency across three different targets.</p>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 3.1: Rejection Drill 1 — Bounded Polynomial Target $\text{Beta}(2, 2)$</h4>
+      <p class="goal"><b>Overarching goal:</b> Sample from $f(x) = 6x(1 - x)$ on $[0, 1]$ using a $\text{Unif}(0, 1)$ proposal $g(x) = 1$, and determine the algorithm's efficiency.</p>
+      <ol class="parts">
+        <li>Verify the support condition $\text{Supp}(f) \subseteq \text{Supp}(g)$.</li>
+        <li>Write out the ratio $\frac{f(x)}{g(x)}$ and use calculus to find the point $x^*$ maximizing it on $[0, 1]$.</li>
+        <li>Compute the optimal bounding constant $M^*$ and the theoretical acceptance probability $1/M^*$.</li>
+        <li>Implement this sampler in R for $n = 5{,}000$ accepted draws, report the empirical acceptance rate, and compare the sample mean and variance to $\text{Beta}(2, 2)$ ($1/2$ and $1/20$).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Both $f(x) = 6x(1 - x)$ and $g(x) = 1$ have support $[0, 1]$, so $\text{Supp}(f) = \text{Supp}(g)$ holds automatically with $g(x) &gt; 0$ everywhere $f(x) &gt; 0$.</p>
+        <p><b>(b)</b> The ratio is $r(x) = \frac{f(x)}{g(x)} = 6x - 6x^2$. Taking the derivative gives $r'(x) = 6 - 12x = 0 \implies x^* = 1/2$, and $r''(x) = -12 &lt; 0$ confirms $x^* = 1/2$ is the unique global maximum on $[0, 1]$ (with endpoints $r(0) = r(1) = 0$).</p>
+        <p><b>(c)</b> Plugging $x^* = 1/2$ back in gives the optimal bounding constant $M^* = 6(1/2)(1/2) = 1.5$. Therefore every proposal $x_i \sim \text{Unif}(0,1)$ is accepted with overall probability $1/M^* = 2/3 \approx 66.7\%$ (since total target area is $1$ inside an envelope rectangle of area $1.5$).</p>
+        <p><b>(d)</b> Simulating $5{,}000$ accepted draws in R yields an empirical acceptance rate near $66.7\%$ ($\approx 7{,}500$ proposals) and sample moments matching $\mu = \frac{2}{2+2} = 0.5$ and $\sigma^2 = \frac{4}{16 \cdot 5} = 0.05$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+f &lt;- function(x) 6 * x * (1 - x)
+M &lt;- 1.5; n &lt;- 5000; acc &lt;- numeric(n); k &lt;- 0; prop &lt;- 0
+while (k &lt; n) {
+  prop &lt;- prop + 1; x &lt;- runif(1)
+  if (runif(1) &lt;= f(x) / M) { k &lt;- k + 1; acc[k] &lt;- x }
+}
+c(emp_acc = n / prop, theo_acc = 1 / M, mean = mean(acc), var = var(acc))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 3.2: Rejection Drill 2 — Tail-Bound Failure (Cauchy vs. Normal)</h4>
+      <p class="goal"><b>Overarching goal:</b> Determine why full support $\text{Supp}(g) = \mathbb{R}$ is <i>not</i> enough for rejection sampling by swapping Cauchy and Normal roles.</p>
+      <ol class="parts">
+        <li>Attempt to sample from standard <b>Cauchy</b> $f(x) = \frac{1}{\pi(1+x^2)}$ using a standard <b>Normal</b> proposal $g(x) = \phi(x)$. Compute $\lim_{|x|\to\infty} \frac{f(x)}{g(x)}$ to show why no finite $M$ exists.</li>
+        <li>State the necessary tail condition relating $g(x)$ and $f(x)$.</li>
+        <li>Now flip the roles: sample from standard <b>Normal</b> $f(x)$ using a standard <b>Cauchy</b> proposal $g(x)$. Differentiate $\frac{f(x)}{g(x)}$ to find $M^*$ and $1/M^*$.</li>
+        <li>Implement part (c) in R (`n = 5000`) and compare its acceptance efficiency against the $\text{Exp}(1)$ + coin-flip sampler ($M^* \approx 1.315$).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Even though $\text{Supp}(f) = \text{Supp}(g) = \mathbb{R}$, the density ratio $\frac{f(x)}{g(x)} = \frac{\sqrt{2\pi}}{\pi(1+x^2)} e^{+x^2/2}$ explodes to $+\infty$ as $|x| \to \infty$ because $e^{+x^2/2}$ grows far faster than $1 + x^2$. Thus no finite $M$ can upper-bound $f(x)/g(x)$ everywhere.</p>
+        <p><b>(b)</b> Necessary condition: In addition to $\text{Supp}(f) \subseteq \text{Supp}(g)$, the proposal $g(x)$ must have tails <i>at least as heavy</i> as the target $f(x)$ so that $\sup_x f(x)/g(x) &lt; \infty$ remains bounded in the tails.</p>
+        <p><b>(c)</b> Swapping roles makes $g$ (Cauchy) heavier-tailed than $f$ (Normal): $r(x) = \sqrt{\frac{\pi}{2}}(1 + x^2)e^{-x^2/2}$. Setting $r'(x) = \sqrt{\frac{\pi}{2}}x(1 - x^2)e^{-x^2/2} = 0$ gives stationary points $x = 0$ (local min, $r(0) \approx 1.253$) and global maxima at $x = \pm 1$: $M^* = \sqrt{\frac{\pi}{2}}(2)e^{-1/2} = \sqrt{\frac{2\pi}{e}} \approx 1.520$, so $1/M^* \approx 65.8\%$.</p>
+        <p><b>(d)</b> Implementing Normal-from-Cauchy in R confirms $\approx 65.8\%$ empirical acceptance (less efficient than the $\text{Exp}(1)$ + coin-flip sampler's $76.0\%$, though it needs no separate sign flip) and produces mean $\approx 0$, SD $\approx 1$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+M_nc &lt;- sqrt(2 * pi / exp(1)); n &lt;- 5000; acc &lt;- numeric(n); k &lt;- 0; prop &lt;- 0
+while (k &lt; n) {
+  prop &lt;- prop + 1; x &lt;- rcauchy(1)
+  if (runif(1) &lt;= dnorm(x) / (M_nc * dcauchy(x))) { k &lt;- k + 1; acc[k] &lt;- x }
+}
+c(emp_acc = n / prop, theo_acc = 1 / M_nc, mean = mean(acc), sd = sd(acc))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 3.3: Rejection Drill 3 — Unnormalized Targets &amp; Discrete Envelopes</h4>
+      <p class="goal"><b>Overarching goal:</b> Extend rejection sampling to targets with unknown normalizing constants and see how proposal shape impacts discrete efficiency.</p>
+      <ol class="parts">
+        <li>Suppose $f(x) = \tilde{f}(x)/Z_f$ and $g(x) = \tilde{g}(x)/Z_g$ have unknown normalizing constants $Z_f, Z_g$. If we choose $\tilde{M} \ge \sup_x \tilde{f}(x)/\tilde{g}(x)$ and accept $X \sim g$ with probability $\frac{\tilde{f}(X)}{\tilde{M}\tilde{g}(X)}$, find the implied $M$ in $f(x) \le M g(x)$.</li>
+        <li>Express the overall acceptance probability $1/M$ in terms of $Z_f, Z_g, \tilde{M}$.</li>
+        <li>For discrete PMF $p = (0.05, 0.10, 0.35, 0.30, 0.15, 0.05)$ on $\{1,\dots,6\}$, compute $M_1$ for uniform $g_1(k) = 1/6$ vs. $M_2$ for a two-tier proposal $g_2 = (0.06, 0.12, 0.32, 0.32, 0.12, 0.06)$.</li>
+        <li>Verify both discrete acceptance rates in R over $10{,}000$ proposals.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Rewriting the unnormalized acceptance ratio in terms of normalized densities $f = \tilde{f}/Z_f$ and $g = \tilde{g}/Z_g$ gives $\frac{\tilde{f}(x)}{\tilde{M}\tilde{g}(x)} = \frac{Z_f f(x)}{\tilde{M} Z_g g(x)} = \frac{f(x)}{M g(x)}$, where $M = \tilde{M}\frac{Z_g}{Z_f}$. Because $\tilde{M} \ge \sup_x \tilde{f}/\tilde{g}$, we automatically satisfy $f(x) \le M g(x)$ without ever computing $Z_f$ or $Z_g$.</p>
+        <p><b>(b)</b> Since $M = \tilde{M}\frac{Z_g}{Z_f}$, the overall acceptance rate per proposal is simply $1/M = \frac{Z_f}{\tilde{M} Z_g}$ (intuitively, the area under $\tilde{f}/Z_f$ divided by envelope area under $\tilde{M}\tilde{g}/Z_g$).</p>
+        <p><b>(c)</b> For $g_1(k) = 1/6$, $M_1 = \max_k \frac{p(k)}{1/6} = 6(0.35) = 2.10$ ($1/2.10 \approx 47.6\%$ acceptance). With $g_2 = (0.06, 0.12, 0.32, 0.32, 0.12, 0.06)$, we must check <i>every</i> bin ratio: $p(3)/g_2(3) = 0.35/0.32 \approx 1.094$, whereas $p(5)/g_2(5) = 0.15/0.12 = 1.25$. Thus $M_2 = 1.25$ and acceptance jumps to $1/1.25 = 80.0\%$.</p>
+        <p><b>(d)</b> Running $10{,}000$ proposals in R confirms $47.6\%$ empirical acceptance under uniform $g_1$ vs. $80.0\%$ under two-tier $g_2$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102)
+p &lt;- c(0.05, 0.10, 0.35, 0.30, 0.15, 0.05)
+sim_disc_ar &lt;- function(g, n_prop = 10000) {
+  M &lt;- max(p / g)
+  x &lt;- sample(1:6, n_prop, replace = TRUE, prob = g)
+  keep &lt;- runif(n_prop) &lt;= p[x] / (M * g[x])
+  c(theo_acc = 1 / M, emp_acc = mean(keep))
+}
+rbind(uniform = sim_disc_ar(rep(1/6, 6)),
+      two_tier = sim_disc_ar(c(0.06, 0.12, 0.32, 0.32, 0.12, 0.06)))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="02-inverse-cdf.html">← Previous: 2. Inverse CDF &amp; Transforms</a>
+  <a href="../index.html">All Modules</a>
+  <a href="04-mc-integration.html">Next: 4. Monte Carlo Integration →</a>
+</nav>
+
+<script>
+{
+let rejMode = 'half', rejSamples = [], rejTotalProp = 0;
+const fPos = x => x < 0 ? 0 : (2 / Math.sqrt(2 * Math.PI)) * Math.exp(-0.5 * x * x);
+const gExp = x => x < 0 ? 0 : Math.exp(-x);
+const Mopt = Math.sqrt(2 * Math.E / Math.PI);
+
+/* LAB 1: STEP-BY-STEP & BIAS INSPECTOR */
+let stepPts = []; // { x, u, y, ratio, acc }
+function doStep(forcedX = null) {
+  const M = +$('stepM').value;
+  const x = forcedX !== null ? forcedX : Math.min(3.55, rexp(1));
+  const u = Math.random();
+  const mg = M * gExp(x), fx = fPos(x);
+  const ratio = fx / mg;
+  const acc = u <= Math.min(1, ratio);
+  stepPts.push({ x, u, y: u * mg, ratio, acc });
+  if (stepPts.length > 220) stepPts.shift();
+}
+function drawStep() {
+  const M = +$('stepM').value;
+  $('stepMv').textContent = M.toFixed(2);
+  const valid = M >= Mopt - 1e-4;
+  const last = stepPts[stepPts.length - 1];
+  const nAcc = stepPts.filter(p => p.acc).length;
+
+  // Compute normalizing constant Z_M = \int_0^4 min(fPos(x), M*gExp(x)) dx when biased
+  let zm = 0; const dxG = 0.02;
+  for (let x = 0; x <= 6; x += dxG) zm += Math.min(fPos(x), M * gExp(x)) * dxG;
+
+  if (last) {
+    $('stepX').textContent = last.x.toFixed(2);
+    $('stepRatio').textContent = last.ratio.toFixed(2) + (last.ratio > 1 ? ' (>1)' : '');
+    $('stepRatio').style.color = last.ratio > 1 ? 'var(--bad)' : 'var(--ind)';
+    $('stepU').textContent = last.u.toFixed(2);
+    $('stepDec').textContent = (last.acc ? 'ACCEPT' : 'REJECT') + ` (${nAcc}/${stepPts.length})`;
+    $('stepDec').style.color = last.acc ? 'var(--ok)' : 'var(--bad)';
+  }
+  $('stepVerdict').className = 'verdict ' + (valid ? 'good' : 'bad');
+  if (valid) {
+    $('stepVerdict').textContent = last
+      ? `Valid envelope ($M = ${M.toFixed(2)} \\ge M^*$). At $x_i = ${last.x.toFixed(2)}$, acceptance probability is $\\frac{f(x_i)}{Mg(x_i)} = ${last.ratio.toFixed(3)}$, and $u_i = ${last.u.toFixed(2)}$ $\\implies$ ${last.acc ? 'point falls below $f_{\\text{pos}}(x_i)$ (Accepted)' : 'point lands in the orange gap above $f_{\\text{pos}}(x_i)$ (Rejected)'}.`
+      : `Valid envelope ($M = ${M.toFixed(2)} \\ge M^*$). Click a step button to propose $(x_i, u_i)$.`;
+  } else {
+    $('stepVerdict').textContent = `Biased sampler. Since $M = ${M.toFixed(2)} < ${Mopt.toFixed(3)}$, $M g(x) < f_{\\text{pos}}(x)$ around $x = 1$. Any $x_i$ there has ratio $> 1$, clamping acceptance at $1$ (losing ${(100 * (1 - zm)).toFixed(1)}\\%$ of the target peak mass) and distorting the accepted density (magenta).`;
+  }
+  typeset($('stepVerdict'));
+
+  // Build crisp responsive SVG
+  const svg = $('stepSvg');
+  const W = 620, H = 300, L = 46, R = 16, T = 14, B = 34;
+  const xMin = 0, xMax = 3.6, yMin = 0, yMax = 1.75;
+  const sx = x => L + ((x - xMin) / (xMax - xMin)) * (W - L - R);
+  const sy = y => H - B - ((y - yMin) / (yMax - yMin)) * (H - T - B);
+  const f1 = v => v.toFixed(1);
+
+  let out = '';
+  // Grid lines
+  [0, 0.5, 1.0, 1.5].forEach(yv => {
+    out += `<line x1="${L}" y1="${f1(sy(yv))}" x2="${W - R}" y2="${f1(sy(yv))}" stroke="var(--line)" stroke-width="1"/>`;
+    out += `<text x="${L - 7}" y="${f1(sy(yv) + 4)}" text-anchor="end" font-size="11" fill="var(--soft)">${yv.toFixed(1)}</text>`;
+  });
+  [0, 1, 2, 3].forEach(xv => {
+    out += `<line x1="${f1(sx(xv))}" y1="${T}" x2="${f1(sx(xv))}" y2="${H - B}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>`;
+    out += `<text x="${f1(sx(xv))}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="var(--soft)">${xv}</text>`;
+  });
+  out += `<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--muted)" stroke-width="1.2"/>`;
+  out += `<line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--muted)" stroke-width="1.2"/>`;
+  out += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="var(--muted)">Candidate x</text>`;
+
+  // Clipped overflow region if M < M* (between fPos and M*g where fPos > M*g)
+  if (!valid) {
+    const topPts = [], botPts = [];
+    for (let k = 0; k <= 140; k++) {
+      const x = xMin + (xMax - xMin) * k / 140;
+      const fv = fPos(x), ev = M * gExp(x);
+      if (fv > ev) { topPts.push(`${f1(sx(x))},${f1(sy(fv))}`); botPts.unshift(`${f1(sx(x))},${f1(sy(ev))}`); }
+    }
+    if (topPts.length > 1) {
+      out += `<polygon points="${topPts.concat(botPts).join(' ')}" fill="var(--bad)" opacity="0.22"/>`;
+    }
+  }
+
+  // Curves: Target f_pos(x), Envelope M*g(x), and Actual Biased Density if invalid
+  let dF = '', dE = '', dB = '';
+  for (let k = 0; k <= 140; k++) {
+    const x = xMin + (xMax - xMin) * k / 140;
+    const fv = fPos(x), ev = Math.min(yMax, M * gExp(x));
+    dF += (k ? ' L' : 'M') + `${f1(sx(x))},${f1(sy(fv))}`;
+    dE += (k ? ' L' : 'M') + `${f1(sx(x))},${f1(sy(ev))}`;
+    if (!valid) {
+      const bv = Math.min(fPos(x), M * gExp(x)) / zm;
+      dB += (k ? ' L' : 'M') + `${f1(sx(x))},${f1(sy(Math.min(yMax, bv)))}`;
+    }
+  }
+  out += `<path d="${dF}" fill="none" stroke="var(--ind)" stroke-width="2.6"/>`;
+  out += `<path d="${dE}" fill="none" stroke="var(--org)" stroke-width="2.3" stroke-dasharray="6 4"/>`;
+  if (!valid) out += `<path d="${dB}" fill="none" stroke="var(--bad)" stroke-width="2.3" stroke-dasharray="3 3"/>`;
+
+  // History points
+  stepPts.slice(0, -1).forEach(p => {
+    const px = sx(p.x), py = sy(Math.min(yMax, p.y));
+    if (p.acc) {
+      out += `<circle cx="${f1(px)}" cy="${f1(py)}" r="2.7" fill="var(--ind)" opacity="0.55"/>`;
+    } else {
+      out += `<path d="M${f1(px - 2.5)},${f1(py - 2.5)} L${f1(px + 2.5)},${f1(py + 2.5)} M${f1(px + 2.5)},${f1(py - 2.5)} L${f1(px - 2.5)},${f1(py + 2.5)}" stroke="var(--org)" stroke-width="1.3" opacity="0.65"/>`;
+    }
+  });
+
+  // Latest candidate point & vertical likelihood-ratio bar
+  if (last) {
+    const px = sx(last.x), y0 = sy(0), yMg = sy(Math.min(yMax, M * gExp(last.x))), yF = sy(fPos(last.x)), py = sy(Math.min(yMax, last.y));
+    out += `<line x1="${f1(px)}" y1="${f1(y0)}" x2="${f1(px)}" y2="${f1(yMg)}" stroke="var(--fg)" stroke-width="1.4" opacity="0.45"/>`;
+    // Green segment [0, min(f, Mg)] showing acceptance zone, red/orange segment above showing rejection zone
+    const yAccTop = sy(Math.min(fPos(last.x), M * gExp(last.x)));
+    out += `<line x1="${f1(px)}" y1="${f1(y0)}" x2="${f1(px)}" y2="${f1(yAccTop)}" stroke="var(--ind)" stroke-width="4" opacity="0.45"/>`;
+    if (M * gExp(last.x) > fPos(last.x)) {
+      out += `<line x1="${f1(px)}" y1="${f1(yAccTop)}" x2="${f1(px)}" y2="${f1(yMg)}" stroke="var(--org)" stroke-width="4" opacity="0.45"/>`;
+    }
+    // Tick at f_pos(x_i)
+    out += `<line x1="${f1(px - 6)}" y1="${f1(yF)}" x2="${f1(px + 6)}" y2="${f1(yF)}" stroke="var(--ind)" stroke-width="2.2"/>`;
+    // Current sampled point (x_i, u_i * M * g(x_i))
+    if (last.acc) {
+      out += `<circle cx="${f1(px)}" cy="${f1(py)}" r="6" fill="var(--ind)" stroke="#fff" stroke-width="1.6"/>`;
+    } else {
+      out += `<circle cx="${f1(px)}" cy="${f1(py)}" r="6" fill="var(--org)" stroke="#fff" stroke-width="1.6"/>`;
+      out += `<path d="M${f1(px - 3.5)},${f1(py - 3.5)} L${f1(px + 3.5)},${f1(py + 3.5)} M${f1(px + 3.5)},${f1(py - 3.5)} L${f1(px - 3.5)},${f1(py + 3.5)}" stroke="#fff" stroke-width="1.6"/>`;
+    }
+  }
+  svg.innerHTML = out;
+}
+$('stepM').addEventListener('input', () => {
+  const M = +$('stepM').value;
+  stepPts.forEach(p => { p.y = p.u * M * gExp(p.x); p.ratio = fPos(p.x) / (M * gExp(p.x)); p.acc = p.u <= Math.min(1, p.ratio); });
+  drawStep();
+});
+document.querySelectorAll('[data-stepm]').forEach(b => b.addEventListener('click', () => {
+  $('stepM').value = b.dataset.stepm;
+  const M = +$('stepM').value;
+  stepPts.forEach(p => { p.y = p.u * M * gExp(p.x); p.ratio = fPos(p.x) / (M * gExp(p.x)); p.acc = p.u <= Math.min(1, p.ratio); });
+  drawStep();
+}));
+$('stepOne').addEventListener('click', () => { doStep(); drawStep(); });
+$('stepMany').addEventListener('click', () => { for (let i = 0; i < 25; i++) doStep(); drawStep(); });
+$('stepPeak').addEventListener('click', () => { doStep(0.92 + 0.16 * Math.random()); drawStep(); });
+$('stepClear').addEventListener('click', () => { stepPts = []; doStep(0.95); drawStep(); });
+for (let i = 0; i < 12; i++) doStep();
+drawStep();
+
+/* LAB 2: OVERALL HISTOGRAM & SYMMETRY */
+function runRej() {
+  const M = +$('rejM').value, n = +$('rejN').value;
+  rejSamples = []; rejTotalProp = 0; let guard = 0;
+  while (rejSamples.length < n && guard < 40000) {
+    guard++; rejTotalProp++;
+    const x = rexp(1), ratio = fPos(x) / (M * gExp(x));
+    if (Math.random() <= Math.min(1, ratio)) rejSamples.push(rejMode === 'full' ? (Math.random() < 0.5 ? x : -x) : x);
+  }
+  drawRej();
+}
+function drawRej() {
+  const M = +$('rejM').value, n = +$('rejN').value, Mopt = Math.sqrt(2 * Math.E / Math.PI);
+  $('rejMv').textContent = M.toFixed(2); $('rejNv').textContent = n;
+  const valid = M >= Mopt - 1e-4;
+  $('rejAccTh').textContent = valid ? (100 / M).toFixed(1) + '%' : 'Invalid.';
+  $('rejAccEmp').textContent = (100 * rejSamples.length / rejTotalProp).toFixed(1) + '%';
+  $('rejProp').textContent = rejTotalProp.toLocaleString();
+  $('rejVerdict').className = 'verdict ' + (valid ? 'good' : 'bad');
+  $('rejVerdict').textContent = valid
+    ? (Math.abs(M - Mopt) < 0.02 ? `Optimal $M^* \\approx 1.315$ maximizes acceptance at ${(100/M).toFixed(1)}%.` : `Valid upper bound: $M\\cdot g(x) \\ge f_{\\text{pos}}(x)$ for all $x \\ge 0$.`)
+    : `Invalid $M = ${M.toFixed(2)} < ${Mopt.toFixed(3)}$. Near $x = 1$, $f_{\\text{pos}}(x)$ exceeds $M\\cdot g(x)$, so the acceptance ratio $> 1$ and the sample is biased.`;
+  typeset($('rejVerdict'));
+
+  const xr = rejMode === 'full' ? [-3.8, 3.8] : [0, 3.8], xt = rejMode === 'full' ? [-3,-2,-1,0,1,2,3] : [0,1,2,3];
+  const nb = 24, w = (xr[1] - xr[0]) / nb, cnt = Array(nb).fill(0);
+  rejSamples.forEach(v => { const b = Math.floor((v - xr[0]) / w); if (b >= 0 && b < nb) cnt[b]++; });
+  const bars = cnt.map((c, i) => [xr[0] + (i + 0.5) * w, c / (rejSamples.length * w)]);
+  const tgt = [], env = [];
+  for (let k = 0; k <= 120; k++) {
+    const x = xr[0] + (xr[1] - xr[0]) * k / 120;
+    tgt.push([x, rejMode === 'full' ? normPDF(x) : fPos(x)]);
+    if (x >= 0) env.push([x, (rejMode === 'full' ? 0.5 : 1) * M * gExp(x)]);
+  }
+  plot($('rejFig'), { x: xr, y: [0, 1.8], yt: [0, 0.5, 1.0, 1.5], xt, xl: 'x', series: [{pts: bars, c: 'var(--ind)', bars: true, op: 0.35}, {pts: tgt, c: 'var(--ind)', w: 2.6}, {pts: env, c: 'var(--org)', dash: true, w: 2.4}] });
+}
+document.querySelectorAll('[data-rejmode]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-rejmode]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); rejMode = b.dataset.rejmode; runRej();
+}));
+document.querySelectorAll('[data-rejm]').forEach(b => b.addEventListener('click', () => { $('rejM').value = b.dataset.rejm; runRej(); }));
+$('rejM').addEventListener('input', runRej); $('rejN').addEventListener('input', runRej); $('rejRun').addEventListener('click', runRej);
+runRej();
+}
+</script>
+</body>
+</html>

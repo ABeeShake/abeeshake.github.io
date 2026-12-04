@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Multiple Regression, ANCOVA &amp; VIF — Stats 101A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 5: Multiple Regression, ANCOVA &amp; VIF</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Multiple Linear Regression, ANCOVA &amp; Collinearity</h1>
+      <p class="lede">Adding multiple continuous and categorical predictors lets models capture interactions and group shifts—but correlated predictors inflate variance (VIF) and destabilize slope interpretations.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Combining Week 6–7 slides, we examine $y = X\beta + e$, overall vs. partial $F$-tests, the four ANCOVA interaction cases (same/different intercepts and slopes), leverage $2(p+1)/n$, VIF, added-variable plots, and variable selection ($2^p - 1$ subsets vs. stepwise).</p>
+          <div class="eq">$$\text{VIF}_j = \frac{1}{1 - R_j^2}, \qquad F = \frac{\text{SSReg}/p}{\text{RSS}/(n - p - 1)} \sim F_{p,\, n-p-1}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>ANCOVA with dummy $D$ and interaction $x \cdot D$:</b> If only $D$ is nonzero $\implies$ parallel lines (different intercepts); if only $x \cdot D$ is nonzero $\implies$ same intercept, different slopes; if both $\implies$ distinct lines.</li>
+<li><b>Detecting collinearity:</b> Compute $\text{VIF}_j = 1/(1 - R_j^2)$ where $R_j^2$ regresses $x_j$ on all other predictors; values above $5$–$10$ flag instability.</li>
+<li><b>Added-variable plots:</b> Plot residuals of $y$ (given other predictors) vs. residuals of $x_j$ (given other predictors) to see $x_j$'s unique marginal contribution.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Ceteris paribus fails under collinearity:</b> Interpreting $\beta_j$ as 'holding all other predictors fixed' becomes unrealistic when $x_1$ and $x_2$ always move together.</li>
+          </ul>
+          <div class="callout"><b>Classic symptom of multicollinearity:</b> The overall $F$-test is tiny ($p &lt; 0.001$) while individual predictor $t$-tests are insignificant or carry counter-intuitive signs.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>When two predictors carry almost identical information, infinitely many pairs $(\beta_1, \beta_2)$ give nearly the same $\hat{y}$—so random noise causes $\hat{\beta}_1$ and $\hat{\beta}_2$ to swing oppositely along the ridge.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Collinearity, VIF &amp; Coefficient Instability</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide $\text{Corr}(x_1, x_2)$ from $0$ to $0.96$:</b> Watch VIF jump past $12$ and repeated OLS estimates scatter across quadrants, including wrong negative signs!</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="vif-collinearity"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — ANCOVA Interactions, VIF &amp; Added-Variable Plots</span><span class="tag">Week 6 &amp; 7</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># ANCOVA model with interaction
+mod_int &lt;- lm(mpg ~ wt * factor(am), data = mtcars)
+mod_add &lt;- lm(mpg ~ wt + factor(am), data = mtcars)
+anova(mod_add, mod_int)   # Partial F-test for interaction
+
+# Check VIF (or manual 1 / (1 - R_j^2))
+mod_full &lt;- lm(mpg ~ wt + disp + hp, data = mtcars)
+1 / (1 - summary(lm(disp ~ wt + hp, data = mtcars))$r.squared)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice interpreting ANCOVA coefficients and diagnosing VIF.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 4.1: Interpreting ANCOVA Interactions</h4>
+          <p class="goal"><b>Goal:</b> Read intercept and slope shifts from a dummy-interaction equation.</p>
+          <ol class="parts"><li>In $\hat{y} = 30 - 3 x + 8 D - 2 (x \cdot D)$ where $D \in \{0, 1\}$, write the separate prediction lines for $D = 0$ and $D = 1$.</li>
+<li>If $R_j^2 = 0.90$ when regressing $x_1$ on $(x_2, x_3)$, what is $\text{VIF}_1$ and by what factor does $\text{SE}(\hat{\beta}_1)$ inflate?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> For $D = 0$: $\hat{y} = 30 - 3x$. For $D = 1$: $\hat{y} = (30 + 8) + (-3 - 2)x = 38 - 5x$.</p>
+<p><b>(b)</b> $\text{VIF}_1 = 1/(1 - 0.90) = 10$, so $\text{SE}(\hat{\beta}_1)$ inflates by $\sqrt{10} \approx 3.16\times$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-transformations.html">← Module 3: Transformations &amp; Box-Cox</a>
+    <a href="05-logistic-glm.html">Module 5: Logistic Regression &amp; Deviance →</a>
+  </nav>
+</body>
+</html>

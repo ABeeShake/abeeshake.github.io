@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Bootstrap &amp; Permutation Tests — Stats 13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 13 Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 4: Bootstrap &amp; Permutation Tests</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Non-Parametric Bootstrap &amp; Permutation Hypothesis Tests</h1>
+      <p class="lede">When Normal theory assumptions fail or sample sizes are small, we can build the null or sampling distribution directly in R by resampling with <code>sample()</code> inside a <code>for</code> loop.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 3 (<code>chocopie.csv</code>) and Lab 4 (<code>midterm.csv</code> comparing UCLA vs. USC), we pool data into $F_{\text{emp}}$, shuffle labels without replacement (permutation) or resample with replacement (bootstrap), and extract empirical $p$-values.</p>
+          <div class="eq">$$p\text{-value} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}\!\left(|T^{(b)}| \ge |T_{\text{obs}}|\right)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Two-sample permutation test (Lab 4):</b> Pool both groups into <code>F_emp</code>; shuffle labels without replacement into groups of size $n_1, n_2$; record $\bar{x}_1^{(b)} - \bar{x}_2^{(b)}$.</li>
+<li><b>One-sample shifted bootstrap (Lab 3):</b> Shift sample so its mean matches $\mu_0$ (under $H_0$), then resample $n$ observations <i>with replacement</i> $B$ times.</li>
+<li><b>Bootstrap CI:</b> Resample original data with replacement $B$ times and take the $2.5\%$ and $97.5\%$ quantiles.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>With vs. without replacement:</b> Bootstrap resamples <code>replace = TRUE</code>; permutation shuffles group membership with <code>replace = FALSE</code>.</li>
+<li><b>Representative sample:</b> Simulation inference only generalizes if the sample reflects the target population.</li>
+          </ul>
+          <div class="callout"><b>Lab 4 check:</b> Remember to compute $T_{\text{obs}}$ <i>before</i> the loop and set <code>set.seed()</code> outside the <code>for</code> loop!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>If $H_0: \mu_{\text{UCLA}} = \mu_{\text{USC}}$ holds and the scores are exchangeable, the school labels are arbitrary tags. Shuffling those tags thousands of times shows exactly how much difference pure chance creates.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Live Permutation Test &amp; Bootstrap Resampler</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Two-sample Permutation tab:</b> Increase group separation and click <b>Run B resamples</b> to watch the observed difference move into the null tail.</li>
+<li><b>One-sample Bootstrap tab:</b> Resample with replacement to build a 95% percentile confidence interval.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="perm-boot"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Two-Sample Permutation Test Template (Lab 4)</span><span class="tag">Lab 3 &amp; 4</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Two-sample permutation test (Lab 4 pattern)
+midterm &lt;- read.csv(&quot;midterm.csv&quot;)
+ucla &lt;- midterm$Score[midterm$School == &quot;UCLA&quot;]
+usc  &lt;- midterm$Score[midterm$School == &quot;USC&quot;]
+n_ucla &lt;- length(ucla); n_usc &lt;- length(usc)
+
+obs_diff &lt;- mean(ucla) - mean(usc)
+F_emp &lt;- c(ucla, usc)
+
+set.seed(13)
+B &lt;- 2000; null_diffs &lt;- numeric(B)
+for (b in seq_len(B)) {
+  shuf &lt;- sample(F_emp, size = length(F_emp), replace = FALSE)
+  null_diffs[b] &lt;- mean(shuf[1:n_ucla]) - mean(shuf[(n_ucla + 1):length(F_emp)])
+}
+mean(abs(null_diffs) &gt;= abs(obs_diff))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice designing bootstrap and permutation loops in R.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 4.1: Bootstrap vs. Permutation Mechanics</h4>
+          <p class="goal"><b>Goal:</b> Select the right resampling scheme for one-sample vs. two-sample settings.</p>
+          <ol class="parts"><li>Why does a two-sample permutation test sample <i>without</i> replacement from <code>F_emp</code>, whereas a bootstrap confidence interval samples <i>with</i> replacement?</li>
+<li>In a one-sample test of $H_0: \mu = 35$ g on <code>chocopie$weight</code>, why must we shift the data before bootstrapping to get a $p$-value?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> A permutation test preserves the exact pooled values and asks how random label assignments behave (<code>replace = FALSE</code>). A bootstrap approximates drawing new samples from the population $\hat{P}$ (<code>replace = TRUE</code>).</p>
+<p><b>(b)</b> Because $p$-values must be computed under $H_0$; shifting by $35 - \bar{x}_{\text{obs}}$ centers the resampled null distribution at $35$ instead of $\bar{x}_{\text{obs}}$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-binomial-testing.html">← Module 3: Binomial &amp; Hypothesis Testing</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

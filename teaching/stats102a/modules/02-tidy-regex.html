@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Tidy Data, dplyr, Scraping &amp; Regex — Stats 102A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 5: Tidy Data, dplyr, Scraping &amp; Regex</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Tidy Data Manipulation, Web Scraping &amp; Regular Expressions</h1>
+      <p class="lede">Real data rarely arrive clean. Tidyverse verbs reshape messy tables, <code>polite</code> + <code>rvest</code> extract structured HTML responsibly, and regular expressions parse arbitrary text patterns.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From Week 4–5 discussions (HW 3–4), we apply the three tidy-data rules, chain <code>dplyr</code> verbs with pipes (<code>|&gt;</code> / <code>%&gt;%</code>), scrape pages politely, and craft regular expressions with quantifiers and capturing groups.</p>
+          <div class="eq">$$\text{Tidy Data: } (1)\text{ column = variable,}\quad (2)\text{ row = observation,}\quad (3)\text{ cell = single value}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Pivoting:</b> Use <code>pivot_longer()</code> when column headers are values (like years <code>`1999`, `2000`</code>); use <code>pivot_wider()</code> when one observation spans multiple rows (like <code>cases</code> &amp; <code>population</code> in <code>table2</code>).</li>
+<li><b>Polite scraping:</b> <code>bow(url) |&gt; nod(path) |&gt; scrape() |&gt; html_nodes(tag) |&gt; html_text()</code>.</li>
+<li><b>Regex quantifiers:</b> <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 or 1), <code>{m,n}</code> (bounded count), <code>^</code>/<code>$</code> anchors, and <code>(...)</code> capture groups.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Double backslashes in R strings:</b> Write <code>"\\d+"</code> or raw strings <code>r"(\d+)"</code> because R interprets one backslash before passing the pattern to the regex engine.</li>
+          </ul>
+          <div class="callout"><b>Negated character classes:</b> <code>[^abc]</code> matches any single character <i>except</i> a, b, or c (inside brackets <code>^</code> negates; at start of pattern <code>^</code> anchors the beginning).</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Think of regex as a tiny state machine scanning left to right: anchors pin positions, character classes define allowed symbols, and quantifiers control repetition.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Interactive Regular Expression Pattern Tester</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Click presets or type your own regex:</b> Test anchors (<code>^S\w+</code>), character classes, and capture groups against sample lines and inspect highlighted matches live.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="regex-lab"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Pivoting Non-Tidy Data &amp; Regex Matching in R</span><span class="tag">Week 4 Discussion</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>library(tidyverse)
+
+# Pivot table2 wider &amp; table4a longer
+table2 %&gt;% pivot_wider(names_from = type, values_from = count)
+table4a %&gt;% pivot_longer(c(`1999`, `2000`), names_to = &quot;year&quot;, values_to = &quot;cases&quot;)
+
+# Regex extraction with stringr
+x &lt;- c(&quot;Stats-102A: Winter 2026&quot;, &quot;Stats-100C: Spring 2025&quot;)
+str_extract_all(x, &quot;\\d+&quot;)
+str_match(x, &quot;([A-Za-z]+)-(\\d+[A-Z]?)&quot;)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice reshaping messy tables and writing regex patterns.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 2.1: Choosing pivot_longer vs. pivot_wider</h4>
+          <p class="goal"><b>Goal:</b> Diagnose tidy-data violations and pick the right tidyr verb.</p>
+          <ol class="parts"><li>A table has columns <code>country, Jan, Feb, Mar</code> holding monthly temperatures. Is it tidy? How do you fix it?</li>
+<li>Write an R regex string matching a 3-letter month followed by a space and a 4-digit year (e.g., <code>"Feb 2026"</code>).</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Not tidy—<code>Jan, Feb, Mar</code> are values of a <code>month</code> variable. Use <code>pivot_longer(c(Jan, Feb, Mar), names_to = "month", values_to = "temp")</code>.</p>
+<p><b>(b)</b> <code>"[A-Za-z]{3}\\s\\d{4}"</code> (or <code>"[A-Z][a-z]{2} [0-9]{4}"</code>).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-types-scoping.html">← Module 1: R Types, Coercion, Vectorization &amp; Scoping</a>
+    <a href="03-floating-point.html">Module 3: Floating-Point Arithmetic &amp; Precision →</a>
+  </nav>
+</body>
+</html>

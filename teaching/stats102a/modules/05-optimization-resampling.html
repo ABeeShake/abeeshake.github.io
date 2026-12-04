@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5: Optimization, Randomization &amp; Bootstrap — Stats 102A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 5 of 5: Optimization, Randomization &amp; Bootstrap</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>5. Numerical Optimization &amp; Resampling Inference</h1>
+      <p class="lede">Derivative-free 1D/multivariate optimization (Golden Section &amp; Coordinate Descent) and simulation-based hypothesis tests (Randomization vs. Bootstrap) when classical assumptions break.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Combining Week 8 optimization slides and our Week 9 (HW 6) Discussion guide, we examine Golden Section Search, Coordinate Descent, Randomization Tests for exchangeable groups, and Parametric vs. Non-Parametric Bootstrapping.</p>
+          <div class="eq">$$\text{Golden ratio } \varphi = \frac{\sqrt{5} - 1}{2} \approx 0.618, \qquad \hat{p}_{\text{rand}} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}\!\left(|\hat{d}^{(b)}_{\text{rand}}| \ge |\hat{d}_{\text{obs}}|\right)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Golden Section Search (1D unimodal):</b> Maintain $[a, b]$ and two interior points spaced by $\varphi$; each iteration shrinks the bracket by $\varphi \approx 0.618$ with only <i>one</i> new function evaluation.</li>
+<li><b>Coordinate Descent ($d$-D):</b> Cycle through coordinates $j = 1, \dots, d$, minimizing along one axis at a time while holding others fixed.</li>
+<li><b>Randomization vs. Bootstrap (HW 6):</b> Randomization shuffles group labels without replacement to test $H_0$ under exchangeability; Bootstrap resamples from $\hat{P}$ (non-parametric) or simulated $P$ (parametric) to approximate sampling distributions.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Parametric vs. Non-parametric bootstrap:</b> Parametric bootstrap has higher power when $P$ is correctly specified and small $n$; non-parametric bootstrap avoids model misspecification.</li>
+          </ul>
+          <div class="callout"><b>Generalizability check (HW 6):</b> A randomization test's causal conclusion applies strictly to the specific units randomized unless the units themselves are a representative sample of a wider population.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Golden Section recycles an interior evaluation point at every step by placing probes at the self-similar golden ratio—cutting wasted function calls in half compared with naive trisection.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Coordinate Descent vs. Gradient &amp; Newton Paths</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Select 'Coordinate Descent' vs 'Gradient Descent':</b> Watch axis-aligned steps on an elliptical bowl and test how high conditioning $\kappa$ slows convergence.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="optim-contour"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Golden Section Search &amp; Randomization Test in R</span><span class="tag">Week 8 &amp; 9</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Randomization test for difference in means (HW 6)
+rand_test &lt;- function(x, y, B = 5000) {
+  d_obs &lt;- mean(x) - mean(y)
+  pool &lt;- c(x, y); nx &lt;- length(x)
+  diffs &lt;- replicate(B, {
+    s &lt;- sample(pool, length(pool), replace = FALSE)
+    mean(s[1:nx]) - mean(s[(nx + 1):length(pool)])
+  })
+  mean(abs(diffs) &gt;= abs(d_obs))
+}</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Compare resampling methods and coordinate optimization.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 5.1: Choosing Randomization vs. Parametric Bootstrap</h4>
+          <p class="goal"><b>Goal:</b> Distinguish exchangeability tests from distributional resampling.</p>
+          <ol class="parts"><li>When comparing two tiny non-normal treatment groups ($n_1=7, n_2=8$) from a randomized experiment, why is a randomization test preferred over a two-sample $t$-test?</li>
+<li>How does parametric bootstrap differ from non-parametric bootstrap in Step 2 (generating resamples)?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> With $n_1=7, n_2=8$ and non-normal data, CLT normality may fail, whereas random assignment guarantees exchangeability under $H_0$—making the permutation null distribution exact.</p>
+<p><b>(b)</b> Non-parametric bootstrap samples $x_1^*,\dots,x_n^*$ with replacement from the observed sample $\hat{P}$; parametric bootstrap draws fresh samples directly from an estimated parametric distribution $P_{\hat{\theta}}$ (e.g., <code>rnorm(n, mean(x), sd(x))</code>).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="04-root-finding.html">← Module 4: Root-Finding Algorithms</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Expectation–Maximization (EM) — Stats 102B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 4: Expectation–Maximization (EM)</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. The Expectation–Maximization (EM) Algorithm</h1>
+      <p class="lede">When observed data are incomplete (mixture cluster labels, censored survival times, missing entries), maximizing $\log p(Y \mid \theta)$ directly is intractable—so EM alternates computing expected latent assignments and solving easy complete-data updates.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We derive the $Q(\theta \mid \theta^{(t)}) = E_{Z \mid Y, \theta^{(t)}}[\log p(Y, Z \mid \theta)]$ surrogate via Jensen's inequality, prove monotonic ascent $\ell(\theta^{(t+1)}) \ge \ell(\theta^{(t)})$, and walk through 1D Gaussian Mixture Models.</p>
+          <div class="eq">$$\text{E-step: } Q(\theta \mid \theta^{(t)}) = E_{Z \mid Y,\, \theta^{(t)}}[\log p(Y, Z \mid \theta)], \qquad \text{M-step: } \theta^{(t+1)} = \arg\max_\theta Q(\theta \mid \theta^{(t)})$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>E-step (Responsibilities):</b> Compute $\gamma_{ik} = P(Z_i = k \mid y_i, \theta^{(t)}) = \frac{\pi_k \phi(y_i; \mu_k, \sigma_k^2)}{\sum_j \pi_j \phi(y_i; \mu_j, \sigma_j^2)}$.</li>
+<li><b>M-step (Weighted MLEs):</b> Update $\pi_k, \mu_k, \sigma_k^2$ as responsibility-weighted sample averages.</li>
+<li><b>Repeat until $\ell(\theta)$ stabilizes:</b> Run from multiple random starts to avoid poor local optima.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Local optima &amp; variance collapse:</b> EM climbs monotonically but can converge to a saddle/local peak—or a degenerate spike ($\sigma_k \to 0$) on a single point in unconstrained GMMs.</li>
+          </ul>
+          <div class="callout"><b>Why $\ell(\theta^{(t+1)}) \ge \ell(\theta^{(t)})$:</b> $Q(\theta \mid \theta^{(t)})$ forms a tangent lower bound that touches $\ell(\theta)$ at $\theta^{(t)}$, so raising the lower bound guarantees the true log-likelihood rises at least as much!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>If we already knew which cluster generated each point, fitting $(\mu_k, \sigma_k)$ would be trivial sample averages. EM replaces hard unknown labels with soft fractional probabilities $\gamma_{ik}$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Live 1D Gaussian Mixture EM Stepper</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Drag the EM iteration slider from 0 to 15:</b> Watch the two dashed Gaussian components separate onto the data clusters while the total mixture curve and log-likelihood climb monotonically.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="em-gmm"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — 1D Gaussian Mixture EM Algorithm in Base R</span><span class="tag">EM Algorithm</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>em_gmm_1d &lt;- function(x, iter = 20) {
+  pi1 &lt;- 0.5; mu1 &lt;- min(x) + 1; mu2 &lt;- max(x) - 1; s1 &lt;- sd(x); s2 &lt;- sd(x)
+  for (t in seq_len(iter)) {
+    w1 &lt;- pi1 * dnorm(x, mu1, s1)
+    w2 &lt;- (1 - pi1) * dnorm(x, mu2, s2)
+    gam &lt;- w1 / (w1 + w2)
+    n1 &lt;- sum(gam); n2 &lt;- length(x) - n1
+    pi1 &lt;- n1 / length(x)
+    mu1 &lt;- sum(gam * x) / n1; mu2 &lt;- sum((1 - gam) * x) / n2
+    s1 &lt;- sqrt(sum(gam * (x - mu1)^2) / n1)
+    s2 &lt;- sqrt(sum((1 - gam) * (x - mu2)^2) / n2)
+  }
+  list(pi1 = pi1, mu1 = mu1, mu2 = mu2, s1 = s1, s2 = s2)
+}</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Work through E-step responsibilities and monotonicity.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 3.1: Computing One E-Step Responsibility</h4>
+          <p class="goal"><b>Goal:</b> Apply Bayes' rule to compute soft cluster weights.</p>
+          <ol class="parts"><li>At iteration $t$, $\pi_1 = \pi_2 = 0.5$, $\mu_1 = -2, \mu_2 = 2$, $\sigma_1 = \sigma_2 = 1$. For an observation $y = 0$, what is $\gamma_{i1}$?</li>
+<li>What if $y = 2$?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> By symmetry, $\phi(0; -2, 1) = \phi(0; 2, 1)$ and $\pi_1 = \pi_2$, so $\gamma_{i1} = 0.5$.</p>
+<p><b>(b)</b> $\phi(2; -2, 1) = e^{-8}/\sqrt{2\pi}$ vs $\phi(2; 2, 1) = 1/\sqrt{2\pi}$, giving $\gamma_{i1} = e^{-8}/(1 + e^{-8}) \approx 0.000335$ (almost completely assigned to component 2).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-newton-irls.html">← Module 2: Newton's Method &amp; Fisher Scoring</a>
+    <a href="04-cv-regularization.html">Module 4: Cross-Validation, Ridge &amp; LASSO →</a>
+  </nav>
+</body>
+</html>

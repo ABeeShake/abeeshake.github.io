@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: Simple Linear Regression &amp; Inference — Stats 101A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 5: Simple Linear Regression &amp; Inference</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. Simple Linear Regression &amp; CI vs. Prediction Intervals</h1>
+      <p class="lede">Estimating $\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x$ minimizes squared vertical errors; inference distinguishes uncertainty in the <i>mean response</i> (CI) from uncertainty in a <i>new individual observation</i> (PI).</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From Week 1–2 slides, we review why squared errors beat raw sums, compute $\hat{\beta}_1 = r s_y/s_x$, test $H_0: \beta_1 = 0$ with $t_{n-2}$, and compare the SE formulas for Confidence vs. Prediction Intervals.</p>
+          <div class="eq">$$\text{SE}_{\text{CI}} = s\sqrt{\frac{1}{n} + \frac{(x^* - \bar{x})^2}{S_{XX}}}, \qquad \text{SE}_{\text{PI}} = s\sqrt{1 + \frac{1}{n} + \frac{(x^* - \bar{x})^2}{S_{XX}}}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Slope test:</b> $t = \hat{\beta}_1 / (s / \sqrt{S_{XX}}) \sim t_{n-2}$ under $H_0: \beta_1 = 0$.</li>
+<li><b>Confidence Interval:</b> Targets $E[Y \mid x^*]$; shrinks to $0$ width as $n \to \infty$.</li>
+<li><b>Prediction Interval:</b> Targets $Y^* = \beta_0 + \beta_1 x^* + e^*$; retains the extra '$1 +$' from $e^*$ forever.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>All randomness enters via $e_i$:</b> Conditioning on $X$, $\hat{\beta}_0, \hat{\beta}_1$ inherit variance from $e_i \sim \mathcal{N}(0, \sigma^2)$.</li>
+          </ul>
+          <div class="callout"><b>From Week 2 slides:</b> Minimizing $\sum (y_i - \hat{y}_i)^2$ guarantees $\sum \hat{e}_i = 0$ and a unique global minimum because the objective is a convex quadratic.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Even if you knew the true regression line with infinite data, any new data point still bounces around that line by random noise $e^* \sim \mathcal{N}(0, \sigma^2)$—which is why the PI includes the extra '$1$'.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Confidence Intervals vs. Prediction Intervals</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Enable 95% CI vs PI bands:</b> Compare the narrow indigo CI around the regression line with the wide orange PI capturing individual dots.</li>
+<li><b>Increase $n$ vs. noise $\sigma$:</b> Notice how larger $n$ shrinks the CI tightly, while the PI remains bounded below by $\pm t^* \sigma$.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ols-residuals"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Confidence vs. Prediction Intervals in R</span><span class="tag">Week 2</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>mod &lt;- lm(mpg ~ wt, data = mtcars)
+new_x &lt;- data.frame(wt = c(2.5, 3.5, 4.5))
+predict(mod, newdata = new_x, interval = &quot;confidence&quot;)
+predict(mod, newdata = new_x, interval = &quot;prediction&quot;)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice distinguishing CI and PI uncertainty.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 1.1: Comparing CI and PI Widths</h4>
+          <p class="goal"><b>Goal:</b> Explain the extra 1 inside the PI standard error.</p>
+          <ol class="parts"><li>At $x^* = \bar{x}$ with $n = 25$ and $s = 4$, compute $\text{SE}_{\text{CI}}$ and $\text{SE}_{\text{PI}}$.</li>
+<li>Why does a 95% PI never collapse to zero width even when $n = 10{,}000$?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> At $x^* = \bar{x}$, $(x^* - \bar{x})^2 = 0$, so $\text{SE}_{\text{CI}} = 4/\sqrt{25} = 0.8$ and $\text{SE}_{\text{PI}} = 4\sqrt{1 + 1/25} \approx 4.079$.</p>
+<p><b>(b)</b> Individual observations always carry irreducible noise $e^*$ with variance $\sigma^2$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-diagnostics.html">Module 2: Diagnostics, Leverage &amp; Cook's D →</a>
+  </nav>
+</body>
+</html>

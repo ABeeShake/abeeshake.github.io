@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Orthogonal Projections &amp; OLS — Stats 100C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 4: Orthogonal Projections &amp; OLS</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Orthogonal Projections &amp; Matrix Least Squares</h1>
+      <p class="lede">Least squares is pure geometry: $\hat{y} = Hy$ is the unique orthogonal projection of $y$ onto $\text{Col}(X)$, making $e = (I - H)y$ perpendicular to every predictor column.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Instead of taking partial derivatives coordinate by coordinate, projecting $y$ orthogonally onto $\text{Col}(X)$ derives the normal equations, the hat matrix $H$, and the ANOVA sum-of-squares identity $\|y\|^2 = \|\hat{y}\|^2 + \|e\|^2$ in two lines.</p>
+          <div class="eq">$$\hat{\beta} = (X^\top X)^{-1}X^\top y, \qquad H = X(X^\top X)^{-1}X^\top, \qquad H^\top = H,\; H^2 = H$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Normal equations:</b> Require $y - X\hat{\beta} \perp \text{Col}(X)$, i.e. $X^\top(y - X\hat{\beta}) = 0$.</li>
+<li><b>Projection matrices:</b> $H$ projects onto $\text{Col}(X)$ with $\text{tr}(H) = p + 1$; $I - H$ projects onto $\text{Col}(X)^\perp$ with $\text{tr}(I - H) = n - p - 1$.</li>
+<li><b>Pythagoras:</b> Because $H(I-H) = 0$, $\|y\|^2 = \|Hy\|^2 + \|(I-H)y\|^2$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Idempotence:</b> Projecting twice does nothing ($H^2 = H$). Note $H$ is singular unless $p + 1 = n$.</li>
+          </ul>
+          <div class="callout"><b>Trace trick:</b> $\text{tr}(H) = \text{tr}(X(X^\top X)^{-1}X^\top) = \text{tr}((X^\top X)^{-1}X^\top X) = \text{tr}(I_{p+1}) = p + 1$, which immediately gives $E[\text{RSS}] = (n - p - 1)\sigma^2$!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Drop a plumb line straight down from $y$ onto the plane $\text{Col}(X)$: the shadow on the plane is $\hat{y} = Hy$ and the vertical plumb line is the residual $e$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Interactive Orthogonal Projection y = Hy + (I − H)y</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Watch the dot product $\langle \hat{y}, e\rangle$:</b> It stays $0$ for every angle $\theta$ and vector $y$, guaranteeing $\|y\|^2 = \|\hat{y}\|^2 + \|e\|^2$.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="colspace-proj"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Computing Hat Matrix H &amp; Verifying Idempotence</span><span class="tag">Matrix OLS</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>X &lt;- model.matrix(~ wt + hp, data = mtcars)
+y &lt;- mtcars$mpg
+beta_hat &lt;- solve(t(X) %*% X) %*% t(X) %*% y
+H &lt;- X %*% solve(t(X) %*% X) %*% t(X)
+
+# Check symmetry, idempotence, and trace = p + 1
+max(abs(H - t(H)))
+max(abs(H %*% H - H))
+sum(diag(H))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Prove key matrix properties of H and I − H.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 2.1: Properties of $H$ and $I - H$</h4>
+          <p class="goal"><b>Goal:</b> Use matrix algebra to prove idempotence and orthogonality.</p>
+          <ol class="parts"><li>Show algebraically that $H(I - H) = 0$ and $(I - H)^2 = I - H$.</li>
+<li>Why does $\sum_{i=1}^n e_i = 0$ whenever $X$ contains an intercept column $\mathbf{1}$?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $H(I - H) = H - H^2 = H - H = 0$, and $(I-H)^2 = I - 2H + H^2 = I - H$.</p>
+<p><b>(b)</b> Because $\mathbf{1} \in \text{Col}(X)$ and $e \perp \text{Col}(X)$, $\mathbf{1}^\top e = \sum e_i = 0$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-linear-algebra.html">← Module 1: Vector Spaces, Im(A) &amp; Ker(A)</a>
+    <a href="03-gauss-markov.html">Module 3: Gauss–Markov &amp; Distribution Theory →</a>
+  </nav>
+</body>
+</html>

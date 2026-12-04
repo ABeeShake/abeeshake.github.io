@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 102B Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 102B</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Introduction to Computation and Optimization for Statistics — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 102B Interactive Study Guide</h1>
+      <p class="lede">Interactive companion covering the core UCLA Stats 102B computational optimization curriculum (Summer 2024): gradient descent &amp; line search, Newton's method &amp; IRLS, the Expectation–Maximization (EM) algorithm, and regularized regression (Ridge &amp; LASSO).</p>
+      <div class="mod-grid">
+        
+        <a class="mod-card" href="modules/01-gradient-descent.html">
+          <div>
+            <div class="mnum">Module 01 · Optimization I · Convexity &amp; Step Size</div>
+            <h3>Gradient Descent &amp; Line Search</h3>
+            <p>First-order optimality, steepest descent updates x − α∇f(x), conditioning κ, and backtracking line search.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/02-newton-irls.html">
+          <div>
+            <div class="mnum">Module 02 · Optimization II · Second-Order &amp; GLMs</div>
+            <h3>Newton's Method &amp; Fisher Scoring</h3>
+            <p>Quadratic convergence via Hessian inversion, damped Newton, and Iteratively Reweighted Least Squares (IRLS) for GLMs.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/03-em-algorithm.html">
+          <div>
+            <div class="mnum">Module 03 · Latent Variables · E-Step &amp; M-Step</div>
+            <h3>Expectation–Maximization (EM)</h3>
+            <p>Latent-variable likelihoods, Jensen's inequality / ELBO lower bound, monotonic log-likelihood ascent, and Gaussian mixtures.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/04-cv-regularization.html">
+          <div>
+            <div class="mnum">Module 04 · Model Selection · Ridge, LASSO &amp; CV</div>
+            <h3>Cross-Validation, Ridge &amp; LASSO</h3>
+            <p>Bias–variance tradeoff, K-fold CV, L₂ Ridge vs L₁ LASSO geometry, and coordinate descent soft-thresholding.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Gradient Descent</b></td><td>Smooth convex $f$, step size $\alpha \le 2/L$</td><td>Simple $O(d)$ cost per step; scales to huge $d$</td><td>Too large $\alpha$ diverges; zig-zags on ill-conditioned bowls</td></tr>
+<tr><td><b>Newton &amp; IRLS</b></td><td>Twice differentiable, invertible Hessian $H$</td><td>Quadratic local convergence; scale-invariant</td><td>$O(d^3)$ Hessian solve; can climb if $H \nsucc 0$</td></tr>
+<tr><td><b>EM Algorithm</b></td><td>Latent variables $Z$, tractable E &amp; M steps</td><td>Monotonic likelihood ascent; respects parameter constraints</td><td>Can get trapped in local maxima; slow near flat ridges</td></tr>
+<tr><td><b>Ridge vs. LASSO</b></td><td>Tuned penalty $\lambda$ via $K$-fold CV</td><td>Controls variance; LASSO produces sparse zeros</td><td>Forgetting to standardize predictors before penalizing</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 5: MC Variance Reduction — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 5 of 8: MC Variance Reduction</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>5. Monte Carlo Variance Reduction</h1>
+  <p class="lede">Standard Monte Carlo error decreases at rate $O(n^{-1/2})$: cutting the standard error by $10\times$ requires $100\times$ as many samples. Rather than brute-forcing larger $n$, this module covers three ways to shrink $\text{Var}(\hat{\theta})$ at the <i>same</i> evaluation budget $n$: pairing reflections (<b>Antithetic Variates</b>), subtracting correlated zero-mean noise (<b>Control Variates</b>), and partitioning the domain (<b>Stratified Sampling</b>).</p>
+  <nav class="nav" aria-label="Blocks">
+    <a href="#antithetic">Block A: Antithetic Variates</a>
+    <a href="#control-variates">Block B: Control Variates &amp; Choice of $h$</a>
+    <a href="#stratified">Block C: Stratified Sampling &amp; Allocation Rules</a>
+  </nav>
+</div>
+</header>
+
+<!-- ======================== BLOCK A: ANTITHETIC VARIATES ======================== -->
+<section class="band" id="antithetic">
+<div class="wrap">
+  <h2>Block A: Antithetic Variates</h2>
+  <p class="lede">Instead of drawing $n$ completely independent samples, draw $m = n/2$ uniforms $U_1, \dots, U_m$ and pair each $U_i$ with its reflection $1 - U_i$ (or $-Z_i$ for $N(0,1)$). When $f$ is monotonic, a high draw pairs with a low draw so random fluctuations cancel out.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; Why Previous Methods Are Not Enough</h3>
+      <p><b>Problem we are solving:</b> Standard Monte Carlo from Module 4 always shrinks error at rate $O(n^{-1/2})$—cutting standard error by $10\times$ costs $100\times$ more evaluations. We want lower variance at the <i>same</i> evaluation budget $n$.</p>
+      <p class="note"><b>What we already know:</b> We evaluate $f(U)$ using uniforms $U \sim \text{Unif}(0,1)$ (or an inverse-CDF monotone transform $F_X^{-1}(U)$ from Module 2). Instead of drawing $n$ independent inputs, we intentionally induce negative correlation between pairs so high and low random errors cancel out.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Reflection Pairing at Equal Budget $n = 2m$</h3>
+      <ol class="steps">
+        <li><b>Draw $m = n/2$ uniforms:</b> Sample $U_1, \dots, U_m \stackrel{\text{iid}}{\sim} \text{Unif}(0, 1)$ and form reflected twins $\tilde{U}_i = 1 - U_i$ (total evaluations stay equal to $n = 2m$).</li>
+        <li><b>Average each pair:</b> Compute $A_i = \frac{f(U_i) + f(1 - U_i)}{2}$ and set $\hat{I}_{\text{anti}} = \frac{1}{m}\sum_{i=1}^m A_i$.</li>
+        <li><b>Compute standard error:</b> Treat the $m$ pair averages $A_i$ as independent observations: $\text{SE} = s_A / \sqrt{m}$.</li>
+      </ol>
+      <div class="eq">$\text{Var}(\hat{I}_{\text{anti}}) = \frac{\text{Var}(A_i)}{m} = \frac{\sigma^2}{n}(1 + \rho), \qquad \rho = \text{Corr}\bigl(f(U), f(1 - U)\bigr)$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Necessary Cutoff ($\rho &lt; 0$) &amp; Efficiency Notes</h3>
+      <ul class="steps">
+        <li><b>Necessary condition 1 (Marginal preservation):</b> The reflected draw $\tilde{X}$ must have the exact same marginal distribution as $X$ ($1 - U \sim \text{Unif}(0,1)$, or $-Z \sim N(0,1)$).</li>
+        <li><b>Necessary &amp; sufficient for gain:</b> $\text{Var}(\hat{I}_{\text{anti}}) &lt; \text{Var}(\hat{I}_{\text{MC}})$ iff $\rho = \text{Corr}(f(X), f(\tilde{X})) &lt; 0$. Symmetric functions like $(x - 0.5)^2$ give $\rho = +1$ and double the variance.</li>
+        <li><b>SE pitfall:</b> Always compute SE from pair averages ($m = n/2$), never across all $n$ dependent draws.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Monotonicity of $f$ guarantees $\rho \le 0$; if $f$ is nearly linear or antisymmetric around $1/2$, $\rho \to -1$ and variance collapses almost to $0$. Works zero-setup alongside Inverse-CDF samplers.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Offsetting High Draws With Reflected Low Draws</h3>
+      <p>With completely independent draws, streaks of unusually high $f(U_i)$ values can happen by chance and pull the sample mean off target. Pairing every $U_i$ with $1 - U_i$ keeps both sides of $[0, 1]$ balanced inside each pair, with pair variance $\frac{1}{4}\bigl[2\sigma^2 + 2\text{Cov}(f(U), f(1 - U))\bigr]$.</p>
+      <p class="note">When $f$ rises or falls monotonically, high draws $f(U_i) &gt; E[f(U)]$ always pair with low draws $f(1 - U_i) &lt; E[f(U)]$, making covariance negative so errors cancel inside $\frac{f(U_i) + f(1 - U_i)}{2}$. If $f$ is a straight line, every pair averages to the exact mean (zero variance); if $f$ is symmetric around $1/2$, $f(1 - U) = f(U)$ merely repeats the same error at twice the evaluation cost.</p>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Block A</div>
+    <h3>Controls for Reflection Pairing</h3>
+    <ul class="steps">
+      <li><b>Integrand dropdown <code>antiF</code>:</b> Compares monotone $e^x$ (strong negative $\rho$), linear $x$ ($\text{Var} = 0$), symmetric U-shaped $(x - 0.5)^2$ (failure mode $\rho = +1$, $2\times$ worse variance), and antisymmetric $\sin(2\pi x)$ (exact cancellation).</li>
+      <li><b>Budget slider $n$ (even) &amp; <i>Run 300 replications</i> button:</b> Scales total function evaluations $n = 2m$ and compares empirical SDs of Plain MC vs. Antithetic across 300 runs, plotting $f(x)$ alongside its reflection $f(1 - x)$.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <div class="eq">$A_i = \frac{f(U_i) + f(1 - U_i)}{2}, \quad \text{Var}(\hat{I}_{\text{anti}}) = \frac{\sigma^2}{n}(1 + \rho)$</div>
+      <label for="antiF"><span>Integrand $f(x)$ on $[0, 1]$</span></label>
+      <select id="antiF">
+        <option value="exp">f(x) = eˣ (monotone ⇒ strong negative correlation)</option>
+        <option value="lin">f(x) = x (linear ⇒ exact cancellation, Var = 0)</option>
+        <option value="quad">f(x) = (x − 0.5)² (symmetric ⇒ ρ = +1, 2× worse)</option>
+        <option value="sin2">f(x) = sin(2πx) (antisymmetric ⇒ exact cancellation)</option>
+      </select>
+      <label for="antiN"><span>Function evaluation budget $n$ (even)</span><output id="antiNv">400</output></label>
+      <input type="range" id="antiN" min="40" max="2000" step="20" value="400">
+      <div class="btns"><button type="button" id="antiRun">Run 300 replications</button></div>
+      <div class="verdict" id="antiVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">$\text{Corr}(f(U), f(1-U))$</div><div class="v" id="antiRho"></div></div>
+        <div class="stat"><div class="k">Plain MC SD</div><div class="v" id="antiPlainSD" style="color:var(--org)"></div></div>
+        <div class="stat"><div class="k">Antithetic SD</div><div class="v" id="antiNewSD" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Variance ratio</div><div class="v" id="antiVR"></div></div>
+      </div>
+      <div class="fig" id="antiFig"><svg></svg></div>
+      <div class="key">
+        <span style="color:var(--ind)">Solid indigo: $f(x)$</span>
+        <span style="color:var(--org)">Dashed orange: reflected $f(1 - x)$</span>
+      </div>
+    </div>
+  </div>
+
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Antithetic Variates &amp; Equal-Budget Comparison</span><span class="tag">Week 5 Discussion · Week 5 Code</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>antithetic &lt;- function(f, n) {
+  stopifnot(n &gt;= 4, n %% 2 == 0)
+  u &lt;- runif(n / 2)
+  pair_means &lt;- (f(u) + f(1 - u)) / 2
+  c(estimate = mean(pair_means), se = sd(pair_means) / sqrt(n / 2))
+}
+
+n &lt;- 1000L
+plain_est &lt;- replicate(1500, mean(exp(runif(n))))
+anti_est  &lt;- replicate(1500, unname(antithetic(exp, n)["estimate"]))
+c(plain_sd = sd(plain_est), anti_sd = sd(anti_est), variance_ratio = var(plain_est) / var(anti_est))</code></pre></div>
+  </details>
+
+  <h3 style="margin-top:26px">Antithetic Variates Practice Problems (Similar to HW #5 Q3b)</h3>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 5.1: Necessary &amp; Sufficient Condition for Antithetic Gains</h4>
+      <p class="goal"><b>Overarching goal:</b> Determine the exact correlation cutoff for antithetic variates to beat Plain MC at equal evaluation cost, and classify three test functions before running R.</p>
+      <ol class="parts">
+        <li>Write $\text{Var}(\hat{I}_{\text{MC}})$ for $n = 2m$ independent draws and $\text{Var}(\hat{I}_{\text{anti}})$ for $m$ pairs $(U_i, 1 - U_i)$ in terms of $\sigma^2 = \text{Var}(f(U))$ and $\rho = \text{Corr}(f(U), f(1-U))$.</li>
+        <li>Solve $\text{Var}(\hat{I}_{\text{anti}}) &lt; \text{Var}(\hat{I}_{\text{MC}})$ to find the exact necessary and sufficient condition on $\rho$.</li>
+        <li>Predict whether $(U, 1 - U)$ helps, is neutral, or hurts on $[0, 1]$ for $f_1(x) = x^3$, $f_2(x) = \sin(\pi x)$, and $f_3(x) = \cos(2\pi x)$.</li>
+        <li>Verify all three variance ratios in R at equal budget $n = 1{,}000$.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> With $n = 2m$ independent draws, $\text{Var}(\hat{I}_{\text{MC}}) = \frac{\sigma^2}{2m}$. Using $m$ antithetic pairs $(U_i, 1 - U_i)$, $\text{Var}(A_i) = \frac{1}{4}[2\sigma^2 + 2\rho\sigma^2] = \frac{\sigma^2}{2}(1 + \rho)$, so $\text{Var}(\hat{I}_{\text{anti}}) = \frac{\text{Var}(A_i)}{m} = \frac{\sigma^2}{2m}(1 + \rho)$.</p>
+        <p><b>(b)</b> Comparing the two variances gives $\frac{\sigma^2}{2m}(1 + \rho) &lt; \frac{\sigma^2}{2m} \iff 1 + \rho &lt; 1 \iff \rho &lt; 0$. Negative correlation between $f(U)$ and $f(1 - U)$ is both necessary and sufficient.</p>
+        <p><b>(c)</b> Since $x^3$ is strictly increasing on $[0, 1]$, $U$ large makes $U^3$ large and $(1 - U)^3$ small, giving $\rho &lt; 0$ and strong variance reduction. In contrast, both $\sin(\pi(1-x)) = \sin(\pi x)$ and $\cos(2\pi(1-x)) = \cos(2\pi x)$ are symmetric around $x = 1/2$, forcing $f(1 - U) = f(U)$ identically ($\rho = +1$), which doubles variance (variance ratio $\approx 0.5$).</p>
+        <p><b>(d)</b> Benchmarking all three in R at equal budget $n = 1{,}000$ gives ratio $\gg 1$ for $x^3$ and ratios $\approx 0.5$ for both $\sin(\pi x)$ and $\cos(2\pi x)$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+vr &lt;- function(f) {
+  vp &lt;- var(replicate(400, mean(f(runif(n)))))
+  va &lt;- var(replicate(400, { u &lt;- runif(n / 2); mean((f(u) + f(1 - u)) / 2) }))
+  vp / va
+}
+c(x3 = vr(function(x) x^3), sin_pi = vr(function(x) sin(pi*x)), cos_2pi = vr(function(x) cos(2*pi*x)))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 5.2: Non-Uniform Antithetic Pairing via Inverse CDF</h4>
+      <p class="goal"><b>Overarching goal:</b> Apply antithetic variates to estimate $\theta = E[\log(1 + X)]$ when $X \sim \text{Exp}(1)$ rather than $\text{Unif}(0,1)$.</p>
+      <ol class="parts">
+        <li>Why does the Normal-style reflection $\tilde{X}_i = -X_i$ fail when $X_i \sim \text{Exp}(1)$?</li>
+        <li>Instead, set $X_i = -\log(1 - U_i)$ and $\tilde{X}_i = -\log(U_i)$. Verify both have the $\text{Exp}(1)$ marginal distribution.</li>
+        <li>Explain why $g(X_i) = \log(1 + X_i)$ and $g(\tilde{X}_i)$ are negatively correlated, and note one limitation of antithetic pairing vs. control variates.</li>
+        <li>Compare Plain MC vs. Inverse-CDF Antithetic in R at equal budget $n = 1{,}000$ and report the pair-mean SE.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> For $X \sim \text{Exp}(1)$, support is $[0, \infty)$; setting $\tilde{X} = -X$ generates values on $(-\infty, 0]$, changing the marginal distribution completely and making $\log(1 + \tilde{X})$ undefined for $\tilde{X} \le -1$.</p>
+        <p><b>(b)</b> Because $U_i$ and $1 - U_i$ are both distributed as $\text{Unif}(0,1)$, applying the Inverse-CDF transformation $F_{\text{Exp}}^{-1}(u) = -\log(1 - u)$ guarantees that $X_i = -\log(1 - U_i)$ and $\tilde{X}_i = -\log(U_i)$ each have the exact $\text{Exp}(1)$ marginal distribution.</p>
+        <p><b>(c)</b> Because $h(u) = \log(1 - \log(1 - u))$ is strictly increasing on $(0, 1)$, pairing $U_i$ with $1 - U_i$ ensures $h(U_i)$ and $h(1 - U_i)$ move in opposite directions ($\rho &lt; 0$), reducing variance. <i>Limitation:</i> Unlike control variates (which adjust any black-box output post hoc), antithetic pairing requires access to a monotonic/symmetric generating mechanism like Inverse CDF.</p>
+        <p><b>(d)</b> Comparing Plain MC vs. Inverse-CDF Antithetic in R at $n = 1{,}000$ shows a large variance reduction and returns the proper pair-mean standard error `sd(pm) / sqrt(n / 2)`.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+vp &lt;- var(replicate(500, mean(log(1 + rexp(n, 1)))))
+va &lt;- var(replicate(500, { u &lt;- runif(n / 2); mean(0.5 * (log(1 - log(1 - u)) + log(1 - log(u)))) }))
+u &lt;- runif(n / 2); pm &lt;- 0.5 * (log(1 - log(1 - u)) + log(1 - log(u)))
+c(est = mean(pm), pair_se = sd(pm) / sqrt(n / 2), variance_ratio = vp / va)</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 5.3: Mixed Monotone + Symmetric Integrands</h4>
+      <p class="goal"><b>Overarching goal:</b> Analyze how antithetic variates behave when an integrand combines a monotone trend with a symmetric oscillation: $f(x) = e^x + 0.8\cos(2\pi x)$ on $[0, 1]$.</p>
+      <ol class="parts">
+        <li>Compute the pair average $A(u) = \frac{f(u) + f(1 - u)}{2}$ algebraically. Which term cancels well and which term stays completely un-reduced?</li>
+        <li>Compare $\text{Var}(A(U))$ against $\frac{1}{2}\text{Var}(f(U))$: does antithetic sampling still help overall, or does the symmetric term ruin it?</li>
+        <li>Check the empirical correlation $\rho$ and variance ratio in R at $n = 1{,}000$.</li>
+        <li>Suggest a second variance-reduction technique that <i>can</i> cancel the $0.8\cos(2\pi x)$ oscillation.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Using $\cos(2\pi(1 - u)) = \cos(2\pi - 2\pi u) = \cos(2\pi u)$, the pair average is $A(u) = \frac{e^u + e^{1 - u}}{2} + 0.8\cos(2\pi u)$. The monotone $e^x$ term averages nicely toward a nearly flat U-shape, while the symmetric $0.8\cos(2\pi u)$ term does not cancel at all.</p>
+        <p><b>(b)</b> For pure $e^x$, antithetic cuts variance by $\sim 33\times$; here, $\text{Var}(0.8\cos(2\pi U)) = 0.64 \cdot 0.5 = 0.32$ dominates $\text{Var}(e^U) \approx 0.242$, and remains completely un-reduced in $A(U)$ (effectively doubling per evaluation vs. $m = n/2$). Thus total variance drops only slightly or can even worsen depending on the cosine weight.</p>
+        <p><b>(c)</b> Computing empirical $\rho$ and variance ratio in R at $n = 1{,}000$ reveals how strongly the symmetric oscillation limits antithetic gains.</p>
+        <p><b>(d)</b> Using a control variate $h(U) = \cos(2\pi U)$ (with exact known mean $H = \int_0^1 \cos(2\pi u)\,du = 0$) cancels the oscillatory variance completely without needing symmetry.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+f_mix &lt;- function(x) exp(x) + 0.8 * cos(2 * pi * x)
+vp &lt;- var(replicate(400, mean(f_mix(runif(n)))))
+va &lt;- var(replicate(400, { u &lt;- runif(n / 2); mean(0.5 * (f_mix(u) + f_mix(1 - u))) }))
+u &lt;- runif(5000)
+c(corr = cor(f_mix(u), f_mix(1 - u)), variance_ratio = vp / va)</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ======================== BLOCK B: CONTROL VARIATES ======================== -->
+<section class="band" id="control-variates">
+<div class="wrap">
+  <h2>Block B: Control Variates &amp; How Choice of $h(X)$ Controls Variance</h2>
+  <p class="lede">Suppose we find a helper function $h(X)$ whose expectation $H = E[h(X)]$ is known analytically. Essentially, we check how far $\overline{h(x)}$ deviates from $H$ on our random sample, and subtract $\beta(\overline{h(x)} - H)$ from $\hat{\theta}$ so our estimator strips away the fluctuation shared by $g$ and $h$.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; Why Not Antithetic Alone?</h3>
+      <p><b>Problem we are solving:</b> Antithetic pairing requires a monotonic/symmetric sampler and fails completely on symmetric components like $\cos(2\pi x)$ or $(x - 0.5)^2$. Control variates work with <i>any</i> sampler, even in high dimensions.</p>
+      <p class="note"><b>What we already know:</b> Alongside target $g(X)$, we know a helper variable $h(X)$ whose true mean $H = E[h(X)]$ is known analytically. Whenever our sample happens to make $\overline{h(x)}$ higher than $H$, correlated $g(x)$ probably skewed too—so subtracting $\beta(\overline{h(x)} - H)$ corrects the noise.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Pilot-Split Control Variates &amp; OLS $\beta^*$</h3>
+      <ol class="steps">
+        <li><b>Pilot estimate $\hat{\beta}$:</b> Draw $n_{\text{pilot}}$ independent pilot points to compute the OLS slope $\hat{\beta} = \frac{\widehat{\text{Cov}}(g, h)}{\widehat{\text{Var}}(h)}$ (or use theoretical $\beta^* = \text{Cov}(g,h)/\text{Var}(h)$ if known).</li>
+        <li><b>Fresh main sample:</b> Draw $m = n - n_{\text{pilot}}$ <i>fresh</i> independent draws $x_1, \dots, x_m$.</li>
+        <li><b>Subtract zero-mean control:</b> Compute $\hat{\theta}_C(\hat{\beta}) = \frac{1}{m}\sum_{i=1}^m \bigl[g(x_i) - \hat{\beta}(h(x_i) - H)\bigr]$.</li>
+      </ol>
+      <div class="eq">$\beta^* = \frac{\text{Cov}(g, h)}{\text{Var}(h)}, \qquad \frac{\text{Var}(\hat{\theta}_C(\beta^*))}{\text{Var}(\hat{\theta}_{\text{MC}})} = 1 - \rho^2, \quad \rho = \text{Corr}(g(X), h(X))$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Bias Safeguards &amp; Efficiency Notes</h3>
+      <ul class="steps">
+        <li><b>Necessary condition 1 (Exact $H$):</b> You <i>must</i> know the exact analytical expectation $H = E[h(X)]$. Plugging in a wrong mean $c \ne H$ creates permanent bias $\beta(c - H)$ that never disappears as $n \to \infty$.</li>
+        <li><b>Necessary condition 2 (No in-sample reuse):</b> Estimating $\hat{\beta}$ on the same points used in $\hat{\theta}_C$ introduces $O(1/n)$ correlation bias; an independent pilot sample guarantees strict unbiasedness.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Variance drops by $1 - \rho^2$, so finding a helper $h(X)$ closely matching the shape/curvature of $g(X)$ ($|\rho| \to 1$) or combining multiple controls $(h_1, h_2, \dots)$ via `lm()` delivers $20\times$–$1{,}000\times$ gains even when $g$ is non-monotonic.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Removing Shared Noise Using a Correlated Helper</h3>
+      <p>Suppose you already know the exact average $H = E[h(X)]$ of a helper variable $h(X)$ that tends to move up and down together with your unknown target $g(X)$. Checking whether your sample average $\overline{h(x)}$ landed above or below $H$ reveals whether random sampling luck skewed high or low.</p>
+      <p class="note">Subtracting $\beta(\overline{h(x)} - H)$ pulls the estimate back using that shared fluctuation—mathematically writing $g(X) = \theta + \beta^*(h(X) - H) + \varepsilon$ so only the leftover uncorrelated noise $\varepsilon$ remains, cutting variance by $(1 - \rho^2)$. Strong correlation $|\rho| \to 1$ absorbs nearly all fluctuation, while uncorrelated $h$ gives $\beta^* = 0$.</p>
+    </div>
+  </div>
+
+  <!-- VISUALIZATION 1: IMPACT OF H ON RHO, LEARNED BETA, VARIANCE & ESTIMATE -->
+  <h3 style="margin-top:26px">Visualization 1: Choosing $h(U)$ for Target $g(x) = \frac{1}{1+x^2}$ (Exact $\theta = \frac{\pi}{4} \approx 0.7854$)</h3>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab 1</div>
+    <h3>Controls for Helper Function $h(U)$ Selection</h3>
+    <ul class="steps">
+      <li><b>Helper dropdown <code>cvH</code>:</b> Swaps five helpers with exact known means $H$—ranging from high-correlation Taylor match $1 - u^2$ ($\rho \approx +0.99$) and linear $u$ ($\rho \approx -0.97$) down to moderate $\sin(2\pi u)$, weak $(u - 0.5)^2$, and near-zero $\cos(4\pi u)$.</li>
+      <li><b>Total budget slider <code>cvN1</code> &amp; <i>Re-run</i> button:</b> Sets $n$ (reserving $100$ draws for the pilot fit $\hat{\beta}_{\text{pilot}}$), redraws the top scatter/OLS regression line, and plots $150$ replicated estimates in the bottom panel showing how tightly $\hat{\theta}_C$ clusters around $\pi/4$ compared to Plain MC.</li>
+    </ul>
+  </div>
+  <div class="bench">
+    <div class="card">
+      <div class="eq">$g(U) = \frac{1}{1+U^2}, \quad \hat{\theta}_C = \frac{1}{n}\sum\bigl[g(U_i) - \hat{\beta}(h(U_i) - H)\bigr]$</div>
+      <label for="cvH"><span>Select helper function $h(U)$ (with known $H = E[h(U)]$)</span></label>
+      <select id="cvH">
+        <option value="quadmatch">h(u) = 1 − u² (H = 2/3 · Taylor match, ρ ≈ +0.99)</option>
+        <option value="linear">h(u) = u (H = 1/2 · Linear match, ρ ≈ −0.97)</option>
+        <option value="sin2">h(u) = sin(2πu) (H = 0 · Moderate correlation, ρ ≈ +0.45)</option>
+        <option value="quadsym">h(u) = (u − 0.5)² (H = 1/12 · Low correlation, |ρ| ≈ 0.14)</option>
+        <option value="cos4">h(u) = cos(4πu) (H = 0 · Near-zero correlation, ρ ≈ 0.02)</option>
+      </select>
+      <label for="cvN1"><span>Total evaluation budget $n$ (includes $100$-draw pilot)</span><output id="cvN1v">500</output></label>
+      <input type="range" id="cvN1" min="250" max="1500" step="50" value="500">
+      <div class="btns"><button type="button" id="cvHRun">Re-run pilot &amp; 150 replications</button></div>
+      <div class="verdict" id="cvHVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat"><div class="k">Corr $\rho(g, h)$</div><div class="v" id="cvHRho"></div></div>
+        <div class="stat"><div class="k">Learned $\hat{\beta}_{\text{pilot}}$</div><div class="v" id="cvHBeta" style="color:var(--org)"></div></div>
+        <div class="stat"><div class="k">Final $\hat{\theta}_C$ (truth $0.7854$)</div><div class="v" id="cvHEst" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Plain SD vs CV SD</div><div class="v" id="cvHSD"></div></div>
+      </div>
+      <div class="fig short" id="cvHScatter"><svg></svg></div>
+      <div class="fig short" id="cvHSpread" style="margin-top:10px"><svg></svg></div>
+      <div class="key" id="cvHKey"></div>
+    </div>
+  </div>
+
+  <!-- VISUALIZATION 2: SLOPE BETA TUNING & CENTERING BIAS -->
+  <h3 style="margin-top:26px">Visualization 2: Tuning Slope $\beta$, Wrong Sign &amp; Centering Bias ($c \ne H$)</h3>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Lab 2</div>
+    <h3>Controls for $\beta$ Sensitivity &amp; Centering Error</h3>
+    <ul class="steps">
+      <li><b>Target dropdown <code>cvF</code>:</b> Picks monotone $e^x$ ($\beta^* \approx 1.69$) vs. symmetric $(x - 0.5)^2$ (zero linear correlation, $\beta^* = 0$).</li>
+      <li><b>Slope slider <code>cvBeta</code> &amp; buttons (<i>Set optimal $\beta^*$</i>, <i>Pilot 100 draws</i>, <i>Wrong sign $-\beta^*$</i>):</b> Shifts the orange regression line slope; pushing $\beta$ away from $\beta^*$ or flipping its sign shows variance inflating beyond Plain MC.</li>
+      <li><b>Assumed center slider <code>cvC</code>:</b> Moves $c$ away from true $H = 0.50$, immediately introducing empirical bias $\beta(c - 0.5)$ while SD stays unchanged.</li>
+    </ul>
+  </div>
+  <div class="bench">
+    <div class="card">
+      <div class="eq">$\hat{\theta}_C(\beta) = \frac{1}{n}\sum_{i=1}^n [g(x_i) - \beta(h(x_i) - c)], \quad h(U) = U \;(H = 0.50)$</div>
+      <label for="cvF"><span>Target $g(U)$ with control $h(U) = U$ (true $H = 0.50$)</span></label>
+      <select id="cvF">
+        <option value="exp">g(x) = eˣ (highly correlated with x, β* = 6(3 − e) ≈ 1.690)</option>
+        <option value="sym">g(x) = (x − 0.5)² (uncorrelated with x, β* = 0)</option>
+      </select>
+      <label for="cvBeta"><span>Coefficient $\beta$</span><output id="cvBetav">1.69</output></label>
+      <input type="range" id="cvBeta" min="-2.50" max="4.50" step="0.05" value="1.69">
+      <div class="btns">
+        <button type="button" id="cvOpt">Set optimal $\beta^*$</button>
+        <button type="button" id="cvPilot">Estimate $\hat{\beta}$ via pilot ($100$ draws)</button>
+        <button type="button" id="cvWrong">Wrong sign ($-\beta^*$)</button>
+      </div>
+      <label for="cvC"><span>Assumed centering mean $c$ (true $H = 0.50$)</span><output id="cvCv">0.50</output></label>
+      <input type="range" id="cvC" min="0.40" max="0.60" step="0.01" value="0.50">
+      <div class="btns"><button type="button" id="cvRun">Run 300 replications</button></div>
+      <div class="verdict" id="cvVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Plain MC SD</div><div class="v" id="cvPlainSD"></div></div>
+        <div class="stat"><div class="k">Control Variate SD</div><div class="v" id="cvNewSD" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Empirical Bias</div><div class="v" id="cvBias"></div></div>
+        <div class="stat"><div class="k">Variance ratio</div><div class="v" id="cvVR"></div></div>
+      </div>
+      <div class="fig" id="cvFig"><svg></svg></div>
+      <div class="key">
+        <span style="color:var(--ind)">Points: $(U_i, g(U_i))$</span>
+        <span style="color:var(--org)">Orange line: slope $\beta$ centered at $(c, \bar{g})$</span>
+      </div>
+    </div>
+  </div>
+
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Comparing Helpers $h(U)$, OLS Slope &amp; Pilot Splitting</span><span class="tag">Week 5 Discussion · HW5 Q3c</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>pilot_control &lt;- function(g, h, H_true, n_total = 1000L, n_pilot = 100L) {
+  pu &lt;- runif(n_pilot)
+  beta_hat &lt;- cov(g(pu), h(pu)) / var(h(pu))
+  u  &lt;- runif(n_total - n_pilot)
+  adj &lt;- g(u) - beta_hat * (h(u) - H_true)
+  c(estimate = mean(adj), se = sd(adj) / sqrt(length(u)), beta_hat = beta_hat)
+}
+
+g &lt;- function(x) 1 / (1 + x^2)
+rbind(linear_h = pilot_control(g, function(u) u, 0.5),
+      quad_h   = pilot_control(g, function(u) 1 - u^2, 2/3),
+      low_corr = pilot_control(g, function(u) (u - 0.5)^2, 1/12))</code></pre></div>
+  </details>
+
+  <h3 style="margin-top:26px">Control Variates Practice Problems (Similar to HW #5 Q3c)</h3>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 5.4: Designing a Curvature-Matched Control for $\pi/4$</h4>
+      <p class="goal"><b>Overarching goal:</b> Compare linear vs. quadratic control variates against antithetic variates for estimating $\theta = \int_0^1 \frac{1}{1 + x^2}\,dx = \frac{\pi}{4}$ at equal evaluation budget $n = 1{,}000$.</p>
+      <ol class="parts">
+        <li>Write the first two terms of the Taylor series of $g(x) = (1 + x^2)^{-1}$ near $x = 0$ to see why $g$ has strong curvature.</li>
+        <li>Compute $E[h_2(U)]$ for $h_2(U) = 1 - U^2$ when $U \sim \text{Unif}(0,1)$.</li>
+        <li>Explain why $|\text{Corr}(g(U), 1 - U^2)|$ is much closer to $1$ than $|\text{Corr}(g(U), U)|$, and why $h_2$ beats antithetic variates here.</li>
+        <li>Benchmark Plain MC, Antithetic, Control $h_1(U) = U$, and Control $h_2(U) = 1 - U^2$ in R (including a $100$-draw pilot inside the $n = 1{,}000$ budget).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Using the geometric series $\frac{1}{1 + x^2} = 1 - x^2 + x^4 - \dots$ near $x = 0$, the first two terms give the parabola $1 - x^2$, showing $g(x)$ curves strongly downward across $[0, 1]$ rather than following a straight line.</p>
+        <p><b>(b)</b> Integrating $h_2(u) = 1 - u^2$ over $U \sim \text{Unif}(0,1)$ gives $E[h_2(U)] = 1 - \int_0^1 u^2\,du = 1 - \frac{1}{3} = \frac{2}{3}$.</p>
+        <p><b>(c)</b> A linear helper $h_1(U) = U$ only removes linear tilt, leaving the quadratic bulge untouched ($1 - \rho_1^2 \approx 0.05$). By matching the dominant $-x^2$ curvature, $h_2(U) = 1 - U^2$ reaches $|\rho_2| \approx 0.99$ ($1 - \rho_2^2 \approx 0.02$), slashing variance roughly $2.5\times$ beyond linear CV and beating Antithetic variates too.</p>
+        <p><b>(d)</b> Benchmarking all four methods in R at equal budget $n = 1{,}000$ (with $100$ pilot draws paid out of `CV_lin` and `CV_quad`'s budget) confirms `CV_quad` achieves the lowest SD and highest variance ratio.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000; g &lt;- function(x) 1 / (1 + x^2)
+cv_run &lt;- function(h, mu_h, n_p = 100) {
+  pu &lt;- runif(n_p); b &lt;- cov(g(pu), h(pu)) / var(h(pu))
+  u &lt;- runif(n - n_p); mean(g(u) - b * (h(u) - mu_h))
+}
+res &lt;- cbind(Plain = replicate(400, mean(g(runif(n)))),
+             Anti  = replicate(400, { u &lt;- runif(n/2); mean(0.5*(g(u)+g(1-u))) }),
+             CV_lin = replicate(400, cv_run(function(u) u, 0.5)),
+             CV_quad = replicate(400, cv_run(function(u) 1 - u^2, 2/3)))
+v &lt;- apply(res, 2, var); round(rbind(sd = sqrt(v), var_ratio = v[1] / v), 3)</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 5.5: Pilot Splitting vs. Wrong-Centering Bias</h4>
+      <p class="goal"><b>Overarching goal:</b> Distinguish finite-sample $O(1/n)$ estimation bias from permanent centering bias in control variates.</p>
+      <ol class="parts">
+        <li>Suppose $\hat{\beta}$ is estimated on the <i>same</i> $n$ draws $(U_1, \dots, U_n)$ used in $\hat{\theta}_C(\hat{\beta})$. Why does $E[\hat{\beta}(\bar{h} - H)]$ not equal $0$?</li>
+        <li>Show why conditioning on an independent pilot sample makes $E[\hat{\theta}_C(\hat{\beta}_{\text{pilot}})] = \theta$ exact.</li>
+        <li>Suppose instead someone mis-specifies $H$ as $c = 0.52$ (when $E[U] = 0.50$). Does increasing $n$ from $50$ to $5{,}000$ fix the RMSE?</li>
+        <li>Verify part (c) in R on $g(x) = e^x$.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> In-sample, both $\hat{\beta} = \frac{\sum (g_i - \bar{g})(h_i - \bar{h})}{\sum (h_i - \bar{h})^2}$ and $\bar{h} - H$ are nonlinear functions of the <i>same</i> $n$ draws $(U_1, \dots, U_n)$. Thus they depend on one another, making $E[\hat{\beta}(\bar{h} - H)] \ne E[\hat{\beta}]E[\bar{h} - H] = 0$ by an $O(1/n)$ bias term.</p>
+        <p><b>(b)</b> When $\hat{\beta}_{\text{pilot}}$ is computed on an independent pilot sample, conditioning on the pilot treats $\hat{\beta}_{\text{pilot}}$ as a deterministic constant for the fresh main sample: $E\bigl[\hat{\beta}_{\text{pilot}}(\bar{h}_{\text{main}} - H) \mid \text{pilot}\bigr] = \hat{\beta}_{\text{pilot}} \cdot E[\bar{h}_{\text{main}} - H] = 0$, restoring exact unbiasedness by the Law of Iterated Expectations.</p>
+        <p><b>(c)</b> No—increasing $n$ shrinks variance ($\text{Var} \propto 1/n$), but wrong centering adds a deterministic bias $-\beta(c - H) = -\beta(0.52 - 0.50)$ that stays constant forever. At $n = 5{,}000$, bias completely dominates $\text{RMSE} = \sqrt{\text{Bias}^2 + \text{Var}}$.</p>
+        <p><b>(d)</b> Simulating $n = 50$ vs. $n = 5{,}000$ in R shows the bias hovering near $-0.034$ regardless of sample size, keeping RMSE stuck near $0.034$ even at $n = 5{,}000$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); truth &lt;- exp(1) - 1; b &lt;- 6 * (3 - exp(1))
+rmse &lt;- function(n, c_val) {
+  est &lt;- replicate(400, { u &lt;- runif(n); mean(exp(u) - b * (u - c_val)) })
+  c(bias = mean(est) - truth, rmse = sqrt(mean((est - truth)^2)))
+}
+rbind(n50_ok = rmse(50, 0.5), n50_bad = rmse(50, 0.52), n5000_bad = rmse(5000, 0.52))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 5.6: Combining Multiple Control Variates via OLS</h4>
+      <p class="goal"><b>Overarching goal:</b> Generalize single-control variates to two controls $h_1(U) = U$ and $h_2(U) = U^2$ for estimating $\int_0^1 e^x\,dx$.</p>
+      <ol class="parts">
+        <li>Write the two-control estimator $\hat{\theta}_C(\beta_1, \beta_2)$ using $E[U] = 1/2$ and $E[U^2] = 1/3$.</li>
+        <li>How can you estimate $(\hat{\beta}_1, \hat{\beta}_2)$ on a $100$-draw pilot sample using R's <code>lm()</code> function?</li>
+        <li>What determines the variance reduction factor when using $p$ controls simultaneously?</li>
+        <li>Compare Plain MC, single control $U$, and two controls $(U, U^2)$ in R at total budget $n = 1{,}000$.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Subtracting both zero-mean controls yields $\hat{\theta}_C(\beta_1, \beta_2) = \frac{1}{n}\sum_{i=1}^n \bigl[e^{U_i} - \beta_1(U_i - 1/2) - \beta_2(U_i^2 - 1/3)\bigr]$, since $E[U] = 1/2$ and $E[U^2] = 1/3$.</p>
+        <p><b>(b)</b> Running OLS multiple regression on an independent $100$-draw pilot (`coef(lm(exp(pu) ~ pu + I(pu^2)))[2:3]`) directly solves for the joint variance-minimizing vector $(\hat{\beta}_1, \hat{\beta}_2)$.</p>
+        <p><b>(c)</b> By multiple linear regression theory, subtracting the best linear combination of $p$ controls leaves only the residual variance orthogonal to all $p$ controls: $\text{Var}(\hat{\theta}_C(\boldsymbol{\beta}^*)) = (1 - R^2)\,\text{Var}(\hat{\theta}_{\text{MC}})$, where $R^2$ is the coefficient of determination of $g(X)$ on $(h_1, \dots, h_p)$.</p>
+        <p><b>(d)</b> Because $e^x \approx 1 + x + \frac{x^2}{2}$ is nearly quadratic on $[0, 1]$, $(U, U^2)$ achieves $R^2 &gt; 0.998$, slashing variance by nearly $1{,}000\times$ in R.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+cv2 &lt;- function(n_p = 100) {
+  pu &lt;- runif(n_p); b &lt;- coef(lm(exp(pu) ~ pu + I(pu^2)))[2:3]
+  u  &lt;- runif(n - n_p)
+  mean(exp(u) - b[1] * (u - 0.5) - b[2] * (u^2 - 1/3))
+}
+vp &lt;- var(replicate(400, mean(exp(runif(n)))))
+v2 &lt;- var(replicate(400, cv2()))
+c(plain_sd = sqrt(vp), cv2_sd = sqrt(v2), variance_ratio = vp / v2)</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ======================== BLOCK C: STRATIFIED SAMPLING ======================== -->
+<section class="band" id="stratified">
+<div class="wrap">
+  <h2>Block C: Stratified Sampling &amp; Allocation Rules</h2>
+  <p class="lede">Simple random sampling can leave regions of the domain $D$ under-sampled or over-sampled purely by chance. By partitioning $[0, 1]$ into $H$ non-overlapping strata $[a_{h-1}, a_h]$ of widths $w_h = a_h - a_{h-1}$ and drawing $n_h$ independent samples inside each stratum, we eliminate between-stratum randomness completely and weight the stratum means back into an unbiased estimate $\hat{I}_{\text{strat}} = \sum_{h=1}^H w_h \bar{f}_h$.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; Why Stratified Sampling?</h3>
+      <p><b>Problem we are solving:</b> Even with control variates or antithetic pairing, simple random sampling can randomly clump points together and leave empty gaps on $[0, 1]$, adding needless between-region noise.</p>
+      <p class="note"><b>What we already know:</b> We know how to partition $[0, 1]$ into $H$ non-overlapping strata $[a_{h-1}, a_h]$ with known exact widths (probabilities) $w_h = a_h - a_{h-1}$. Unlike Antithetic or Control Variates, stratification guarantees coverage across every sub-region cleanly.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Partitioning, Sampling &amp; Width-Weighting</h3>
+      <ol class="steps">
+        <li><b>Partition domain:</b> Choose boundaries $0 = a_0 &lt; a_1 &lt; \dots &lt; a_H = 1$ with widths $w_h = a_h - a_{h-1}$.</li>
+        <li><b>Allocate &amp; draw per stratum:</b> Choose sample counts $n_1 + \dots + n_H = n$ (see Allocation Rules below), draw $u_{h,i} \sim \text{Unif}(a_{h-1}, a_h)$, and compute stratum mean $\bar{f}_h$ and variance $s_h^2$.</li>
+        <li><b>Weight by true widths $w_h$:</b> $\hat{I}_{\text{strat}} = \sum_{h=1}^H w_h \bar{f}_h$ with variance $\sum_{h=1}^H \frac{w_h^2 \sigma_h^2}{n_h}$.</li>
+      </ol>
+      <div class="eq">$\hat{I}_{\text{strat}} = \sum_{h=1}^H w_h \bar{f}_h, \qquad \text{Var}(\hat{I}_{\text{strat}}) = \sum_{h=1}^H \frac{w_h^2 \sigma_h^2}{n_h}$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Requirements, Allocation Rules &amp; Efficiency Notes</h3>
+      <ul class="steps">
+        <li><b>Necessary condition 1 (Known $w_h$ &amp; weighted mean):</b> Every stratum must have known measure $w_h = P(X \in S_h)$ and be combined as $\sum w_h \bar{f}_h$. Pooling unequal $n_h$ into an unweighted `mean(y)` creates <b>bias</b>.</li>
+        <li><b>Necessary condition 2 ($n_h \ge 2$):</b> Each stratum needs at least $2$ draws to compute $s_h^2$ for the SE formula.</li>
+        <li><b>Allocation Rules Explained (used in the Lab below):</b>
+          <br>1) <i>Proportional ($n_h = n w_h$, or $n/H$):</i> Guaranteed never to hurt by ANOVA ($\text{Var}_{\text{MC}} = \text{Var}_{\text{prop}} + \frac{1}{n}\sum w_h(\theta_h - I)^2$), requiring zero knowledge of $\sigma_h$.
+          <br>2) <i>Neyman Optimal ($n_h^* = n \frac{w_h \sigma_h}{\sum w_k \sigma_k}$ via pilot):</i> Minimizes $\sum w_h^2 \sigma_h^2 / n_h$ via Lagrange multipliers—puts heavy budget where $f$ swings wildly and skips flat bins.
+          <br>3) <i>Upper-Focused ($90\%$ in $[0.5, 1]$):</i> Manually shifts draws toward high-action regions (e.g. $x &gt; 0.99$ or $e^x$) without a pilot.
+          <br>4) <i>Poor Allocation ($90\%$ in $[0, 0.5]$):</i> Deliberately starves high-$\sigma_h$ strata to show how tiny $n_h$ blows up $\frac{w_h^2 \sigma_h^2}{n_h}$ worse than Plain MC.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Fine bins on smooth functions slash $\sigma_h \propto w_h$, shrinking variance as $O(H^{-2} n^{-1})$. Avoid periodic frequencies matching $1/w_h$ (e.g. $\sin(40\pi x)$ on $H=20$) and avoid high $d$ ($M^d$ curse).</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Eliminating Region-by-Region Sampling Luck</h3>
+      <p>Simple random sampling can accidentally cluster too many draws in one part of $[0, 1]$ and miss another part, adding unwanted noise from differences between region averages ($\sum_h w_h(\theta_h - I)^2$ in the Law of Total Variance).</p>
+      <p class="note"><b>Stratified sampling</b> removes that regional luck completely by locking in fixed sample counts $n_h$ inside every sub-interval and combining stratum averages using their true widths $w_h$. Once between-region variation is zero, <b>Neyman allocation</b> ($n_h^* \propto w_h\sigma_h$) stops wasting draws on nearly flat regions and concentrates extra budget on steep intervals where local spread $\sigma_h$ is highest.</p>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide · Block C</div>
+    <h3>Controls for Strata Partitioning &amp; Allocation Rules</h3>
+    <ul class="steps">
+      <li><b>Integrand dropdown <code>stF</code>:</b> Tests smooth monotone $e^x$ (strata crush variance), high-frequency $\sin(40\pi x)$ (trapped at $H=20$ when 1 full wave fits inside each bin), and rare indicator $\mathbf{1}\{x &gt; 0.99\}$ (shows why budget placement dominates).</li>
+      <li><b>Strata slider $H$ (<code>stH</code>):</b> Splits $[0, 1]$ into $2$ to $20$ equal orange vertical partitions out of a fixed total budget $n = 400$ draws (blue dots show how many draws land per stratum).</li>
+      <li><b>Allocation dropdown <code>stAlloc</code> &amp; <i>Run 300 replications</i> button:</b> Compares <i>Proportional</i> ($n/H$), <i>Neyman Optimal</i> (pilot-estimated $\sigma_h$), <i>Upper-focused</i>, and <i>Poor allocation</i>, updating Plain SD vs. Stratified SD live.</li>
+    </ul>
+  </div>
+
+  <div class="bench">
+    <div class="card">
+      <div class="eq">$\hat{I}_{\text{strat}} = \sum_{h=1}^{H} w_h \bar{f}_h, \qquad \text{Var}(\hat{I}_{\text{strat}}) = \sum_{h=1}^{H} \frac{w_h^2 \sigma_h^2}{n_h}$</div>
+      <label for="stF"><span>Integrand $f(x)$ on $[0, 1]$</span></label>
+      <select id="stF">
+        <option value="exp">f(x) = eˣ (smooth ⇒ huge reduction with more strata)</option>
+        <option value="wave">f(x) = sin(40πx) (1 full wave per stratum at H=20 ⇒ no gain)</option>
+        <option value="rare">f(x) = 1{x &gt; 0.99} (rare event ⇒ allocation matters)</option>
+      </select>
+      <label for="stH"><span>Number of strata $H$ (total budget $n = 400$)</span><output id="stHv">20</output></label>
+      <input type="range" id="stH" min="2" max="20" step="2" value="20">
+      <label for="stAlloc"><span>Allocation rule</span></label>
+      <select id="stAlloc">
+        <option value="prop">Proportional / Equal (n_h = n / H)</option>
+        <option value="neyman">Neyman Optimal (n_h ∝ w_h · σ_h via pilot)</option>
+        <option value="focus">Upper-focused (90% in [0.5, 1], 10% in [0, 0.5])</option>
+        <option value="poor">Poor allocation (90% in [0, 0.5], 10% in [0.5, 1])</option>
+      </select>
+      <div class="btns"><button type="button" id="stRun">Run 300 replications</button></div>
+      <div class="verdict" id="stVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Plain MC SD</div><div class="v" id="stPlainSD" style="color:var(--org)"></div></div>
+        <div class="stat"><div class="k">Stratified SD</div><div class="v" id="stNewSD" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Variance ratio</div><div class="v" id="stVR"></div></div>
+      </div>
+      <div class="fig" id="stFig"><svg></svg></div>
+      <div class="key">
+        <span style="color:var(--ind)">Curve: $f(x)$ · Blue dots show sample density across strata</span>
+        <span style="color:var(--org)">Orange lines: stratum boundaries</span>
+      </div>
+    </div>
+  </div>
+
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Stratified Sampling &amp; Neyman Optimal Allocation</span><span class="tag">Week 5 Discussion · Week 5 Code</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>stratified &lt;- function(f, breaks, allocation) {
+  H &lt;- length(breaks) - 1L; widths &lt;- diff(breaks)
+  means &lt;- variances &lt;- numeric(H)
+  for (h in seq_len(H)) {
+    u &lt;- runif(allocation[h], breaks[h], breaks[h + 1]); y &lt;- f(u)
+    means[h] &lt;- mean(y); variances[h] &lt;- var(y)
+  }
+  c(estimate = sum(widths * means), se = sqrt(sum(widths^2 * variances / allocation)))
+}
+# Example: Proportional vs Neyman on e^(5x) over [0, 0.5] and [0.5, 1]
+f5 &lt;- function(x) exp(5 * x); br &lt;- c(0, 0.5, 1)
+s_pilot &lt;- c(sd(f5(runif(500, 0, 0.5))), sd(f5(runif(500, 0.5, 1))))
+n_neyman &lt;- pmax(2L, round(1000 * s_pilot / sum(s_pilot))); n_neyman[2] &lt;- 1000L - n_neyman[1]
+rbind(prop = stratified(f5, br, c(500L, 500L)), neyman = stratified(f5, br, n_neyman))</code></pre></div>
+  </details>
+
+  <h3 style="margin-top:26px">Stratified Sampling Practice Problems (Week 5 Variance Reduction)</h3>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 5.7: Proportional vs. Neyman Allocation on $e^{5x}$</h4>
+      <p class="goal"><b>Overarching goal:</b> Compare equal-sample proportional stratification against Neyman optimal allocation for $I = \int_0^1 e^{5x}\,dx$ split into $[0, 0.5]$ and $[0.5, 1]$ ($n = 1{,}000$).</p>
+      <ol class="parts">
+        <li>From $\text{Var}(\hat{I}_{\text{MC}}) = \text{Var}(\hat{I}_{\text{prop}}) + \frac{1}{n}\sum_h w_h(\theta_h - I)^2$, state when proportional allocation gives a <i>strict</i> variance reduction.</li>
+        <li>Notice that $e^{5x}$ varies far more on $[0.5, 1]$ than on $[0, 0.5]$. Estimate $\sigma_1$ and $\sigma_2$ on a pilot and compute Neyman allocation $n_h^* = n \frac{w_h \sigma_h}{\sum_k w_k \sigma_k}$.</li>
+        <li>Predict whether Neyman beats $500/500$ proportional allocation here.</li>
+        <li>Verify Plain MC, Proportional, and Neyman variance ratios in R across $400$ replications.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> From the variance decomposition $\text{Var}(\hat{I}_{\text{MC}}) = \text{Var}(\hat{I}_{\text{prop}}) + \frac{1}{n}\sum_{h=1}^H w_h(\theta_h - I)^2$, the extra nonnegative term $\frac{1}{n}\sum w_h(\theta_h - I)^2$ is strictly positive if and only if at least two stratum means $\theta_h$ differ. Thus proportional allocation guarantees $\le$ Plain MC variance and strictly wins whenever $f$ has different regional averages.</p>
+        <p><b>(b)</b> For $f(x) = e^{5x}$, shifting by $0.5$ scales values by $e^{2.5} \approx 12.18$, so $\sigma_2 / \sigma_1 = e^{2.5} \approx 12.18$. Since $w_1 = w_2 = 0.5$, Neyman allocation sets $n_1^* = 1000 \cdot \frac{\sigma_1}{\sigma_1 + \sigma_2} = \frac{1000}{1 + 12.18} \approx 76$ and $n_2^* \approx 924$.</p>
+        <p><b>(c)</b> Equal $500/500$ proportional allocation spends half the budget on the quiet $[0, 0.5]$ half while leaving $[0.5, 1]$ noisier; re-focusing $92.4\%$ onto $[0.5, 1]$ reduces overall variance $(\sum w_h \sigma_h)^2 / n$ nearly in half again compared to $500/500$.</p>
+        <p><b>(d)</b> Benchmarking Plain MC, Proportional, and Neyman in R confirms Neyman dominates both—cutting variance cleanly below proportional stratification.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); f &lt;- function(x) exp(5 * x); n &lt;- 1000
+s1 &lt;- sd(f(runif(2000, 0, 0.5))); s2 &lt;- sd(f(runif(2000, 0.5, 1)))
+n1 &lt;- round(n * s1 / (s1 + s2)); n2 &lt;- n - n1
+strat2 &lt;- function(m1, m2) 0.5 * mean(f(runif(m1, 0, 0.5))) + 0.5 * mean(f(runif(m2, 0.5, 1)))
+res &lt;- cbind(Plain = replicate(400, mean(f(runif(n)))),
+             Prop  = replicate(400, strat2(500, 500)),
+             Neyman = replicate(400, strat2(n1, n2)))
+v &lt;- apply(res, 2, var); round(rbind(sd = sqrt(v), var_ratio = v[1] / v), 2)</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 5.8: Unweighted Pooling Bias &amp; High Dimensions</h4>
+      <p class="goal"><b>Overarching goal:</b> Identify two major pitfalls of stratified sampling: unequal-allocation pooling bias and the curse of dimensionality.</p>
+      <ol class="parts">
+        <li>Using $n_1 = 76$ draws from $[0, 0.5]$ and $n_2 = 924$ draws from $[0.5, 1]$ for $f(x) = e^{5x}$, compute the expectation of the unweighted mean <code>mean(c(y1, y2))</code>.</li>
+        <li>Why does weighting each stratum mean by $w_h = 0.5$ eliminate this bias?</li>
+        <li>Suppose you integrate over $[0, 1]^d$ with $d = 8$ using $M = 5$ equal bins per axis. How many strata are created, and why is stratification impractical here?</li>
+        <li>Demonstrate the pooling bias numerically in R against exact $\frac{e^5 - 1}{5}$.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Unweighted `mean(c(y1, y2))` computes $\frac{76}{1000}\bar{y}_1 + \frac{924}{1000}\bar{y}_2$, whose expectation is $0.076\,\theta_1 + 0.924\,\theta_2$ instead of $0.5\,\theta_1 + 0.5\,\theta_2$—heavily over-weighting the upper half $[0.5, 1]$ where $e^{5x}$ is huge.</p>
+        <p><b>(b)</b> Weighting by true stratum widths $w_h = 0.5$ ensures $E[0.5\bar{y}_1 + 0.5\bar{y}_2] = 0.5\theta_1 + 0.5\theta_2 = \int_0^1 f(x)\,dx$, restoring exact unbiasedness regardless of how unequal $(n_1, n_2)$ are chosen.</p>
+        <p><b>(c)</b> Splitting each of $d = 8$ axes into $M = 5$ intervals generates $M^d = 5^8 = 390{,}625$ hypercube strata—requiring at least $781{,}250$ function evaluations just to put $n_h \ge 2$ points in every cell for SE estimation. Control variates and importance sampling avoid this exponential explosion.</p>
+        <p><b>(d)</b> Comparing against exact $(e^5 - 1)/5 \approx 29.48$ in R confirms the width-weighted estimate hits $\approx 29.5$ while naive pooling overshoots above $50$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); f &lt;- function(x) exp(5 * x); exact &lt;- (exp(5) - 1) / 5
+y1 &lt;- f(runif(76, 0, 0.5)); y2 &lt;- f(runif(924, 0.5, 1))
+c(exact = exact, weighted_strat = 0.5 * mean(y1) + 0.5 * mean(y2), biased_pooled = mean(c(y1, y2)))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 5.9: Combining Stratification with Antithetic Variates</h4>
+      <p class="goal"><b>Overarching goal:</b> Show why combining narrow strata with antithetic pairing (as discussed in Week 5 Discussion) achieves dramatic variance reduction on smooth functions.</p>
+      <ol class="parts">
+        <li>Zoom in on a smooth function $f(x)$ over a single narrow stratum $[a_h, b_h]$ of width $w_h$. Using a linear Taylor approximation $f(x) \approx f(m_h) + f'(m_h)(x - m_h)$ around the midpoint $m_h = \frac{a_h + b_h}{2}$, what happens when you pair $x$ with its stratum reflection $a_h + b_h - x$?</li>
+        <li>Why does the linear term cancel completely, leaving only curvature $O(w_h^2)$?</li>
+        <li>Write out the combined stratified-antithetic estimator on $H = 10$ strata with $n = 1{,}000$ total evaluations ($50$ pairs per stratum).</li>
+        <li>Compare Plain MC, Stratified ($H=10$), and Stratified+Antithetic on $f(x) = e^x$ in R.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Writing $x = a_h + w_h U$ and its stratum reflection $\tilde{x} = a_h + b_h - x = a_h + w_h(1 - U)$, their midpoint is $\frac{x + \tilde{x}}{2} = \frac{a_h + b_h}{2} = m_h$. Thus $(x - m_h) + (\tilde{x} - m_h) = 0$ identically.</p>
+        <p><b>(b)</b> Evaluating the linear Taylor approximation gives $\frac{f(x) + f(\tilde{x})}{2} \approx f(m_h) + f'(m_h)\frac{(x - m_h) + (\tilde{x} - m_h)}{2} = f(m_h)$—zero first-order slope error. Only tiny second-derivative curvature $O(w_h^2)$ survives inside each bin.</p>
+        <p><b>(c)</b> Dividing $[0, 1]$ into $H = 10$ bins of width $w_h = 0.1$ and drawing $m = n/(2H) = 50$ reflected pairs $(x_{h,i}, \tilde{x}_{h,i})$ per bin yields $\hat{I}_{\text{S+A}} = \frac{1}{H}\sum_{h=1}^H \frac{1}{m}\sum_{i=1}^m \frac{f(x_{h,i}) + f(\tilde{x}_{h,i})}{2}$ using $1{,}000$ total evaluations.</p>
+        <p><b>(d)</b> In R on $f(x) = e^x$, adding within-bin antithetic pairing on top of $H = 10$ strata slashes variance roughly another $30\times$–$100\times$ beyond stratification alone.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000; H &lt;- 10; m &lt;- n / (2 * H) # 50 pairs per stratum
+strat_anti &lt;- function() {
+  br &lt;- seq(0, 1, length.out = H + 1)
+  mean(sapply(seq_len(H), function(h) {
+    u &lt;- runif(m)
+    x1 &lt;- br[h] + (br[h+1] - br[h]) * u; x2 &lt;- br[h] + (br[h+1] - br[h]) * (1 - u)
+    mean(0.5 * (exp(x1) + exp(x2)))
+  }))
+}
+v_strat &lt;- var(replicate(400, mean(sapply(1:10, function(h) mean(exp(runif(100, (h-1)/10, h/10)))))))
+v_comb  &lt;- var(replicate(400, strat_anti()))
+c(strat_sd = sqrt(v_strat), strat_anti_sd = sqrt(v_comb), extra_gain = v_strat / v_comb)</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="04-mc-integration.html">← Previous: 4. MC Integration</a>
+  <a href="../index.html">All Modules</a>
+  <a href="06-importance.html">Next: 6. Importance Sampling →</a>
+</nav>
+
+<script>
+{
+/* ============== BLOCK A: ANTITHETIC VARIATES ============== */
+const fns = {
+  exp: { fn: x => Math.exp(x), yr: [0.8, 2.9], yt: [1, 1.5, 2, 2.5], msg: 'Monotone integrand: reflection pairs high and low values, slashing variance.' },
+  lin: { fn: x => x, yr: [0, 1.1], yt: [0, 0.5, 1], msg: 'Linear $f(x) = x$ gives exact cancellation: $(U + (1-U))/2 = 0.5$ with zero variance.' },
+  quad: { fn: x => (x - 0.5)**2, yr: [0, 0.3], yt: [0, 0.1, 0.2, 0.3], msg: 'Failure mode. $f(1-U) = f(U)$, so $\\rho = +1$. Paying $n$ evaluations gives only $n/2$ distinct points $\\to$ $\\approx 2\\times$ worse variance.' },
+  sin2: { fn: x => Math.sin(2 * Math.PI * x), yr: [-1.1, 1.1], yt: [-1, 0, 1], msg: 'Antisymmetric around $1/2$: $f(1-U) = -f(U)$, so $\\rho = -1$ and every pair sums to $0$.' }
+};
+function runAnti() {
+  const key = $('antiF').value, {fn, yr, yt, msg} = fns[key], n = +$('antiN').value;
+  $('antiNv').textContent = n;
+  const plainEst = [], antiEst = [];
+  for (let r = 0; r < 300; r++) {
+    let sp = 0; for (let i = 0; i < n; i++) sp += fn(Math.random());
+    plainEst.push(sp / n);
+    let sa = 0; for (let i = 0; i < n / 2; i++) { const u = Math.random(); sa += 0.5 * (fn(u) + fn(1 - u)); }
+    antiEst.push(sa / (n / 2));
+  }
+  const uTest = Array.from({length: 500}, () => Math.random());
+  const fx = uTest.map(fn), f1x = uTest.map(u => fn(1 - u)), mx = mean(fx), m1 = mean(f1x);
+  const rho = fx.reduce((s, v, i) => s + (v - mx) * (f1x[i] - m1), 0) / Math.sqrt(fx.reduce((s, v) => s + (v - mx)**2, 0) * f1x.reduce((s, v) => s + (v - m1)**2, 0) || 1);
+  const vp = variance(plainEst), va = variance(antiEst), vr = va < 1e-18 ? Infinity : vp / va;
+  $('antiRho').textContent = isFinite(rho) ? rho.toFixed(3) : '0.000';
+  $('antiPlainSD').textContent = Math.sqrt(vp).toFixed(4);
+  $('antiNewSD').textContent = Math.sqrt(va).toFixed(4);
+  $('antiVR').textContent = isFinite(vr) ? vr.toFixed(1) + '×' : '∞ (0 var)';
+  const isGoodAnti = key !== 'quad' && vr >= 1.05;
+  $('antiVerdict').className = 'verdict ' + (isGoodAnti ? 'good' : 'bad');
+  $('antiVerdict').textContent = msg;
+  typeset($('antiVerdict'));
+  const p1 = [], p2 = [];
+  for (let k = 0; k <= 100; k++) { const x = k / 100; p1.push([x, fn(x)]); p2.push([x, fn(1 - x)]); }
+  plot($('antiFig'), { x: [0, 1], y: yr, yt, xt: [0, 0.25, 0.5, 0.75, 1], xl: 'u ∈ [0, 1]', series: [{pts: p1, c: 'var(--ind)', w: 2.6}, {pts: p2, c: 'var(--org)', dash: true, w: 2.2}] });
+}
+$('antiF').addEventListener('change', runAnti); $('antiN').addEventListener('input', runAnti); $('antiRun').addEventListener('click', runAnti);
+runAnti();
+
+/* ============== BLOCK B LAB 1: CHOICE OF h FOR g(x) = 1/(1+x^2) ============== */
+const gTarget = x => 1 / (1 + x * x), gTruth = Math.PI / 4;
+const hBank = {
+  quadmatch: { h: u => 1 - u * u, H: 2/3, xr: [0, 1], xt: [0, 0.25, 0.5, 0.75, 1], label: 'h(u) = 1 - u^2', desc: 'Strongest Taylor match ($|\\rho| \\approx 0.99$): points hug the regression line, so subtracting $\\hat{\\beta}(h-H)$ slashes estimate spread by $\\sim 50\\times$.' },
+  linear:    { h: u => u,         H: 0.5, xr: [0, 1], xt: [0, 0.25, 0.5, 0.75, 1], label: 'h(u) = u',       desc: 'Strong linear match ($\\rho \\approx -0.97$): negative slope $\\hat{\\beta} < 0$ removes the downward tilt, yielding $\\sim 18\\times$ variance reduction.' },
+  sin2:      { h: u => Math.sin(2*Math.PI*u), H: 0, xr: [-1, 1], xt: [-1, -0.5, 0, 0.5, 1], label: 'h(u) = sin(2πu)', desc: 'Moderate correlation ($\\rho \\approx +0.45$): notice the wider scatter cloud, smaller $\\hat{\\beta}$, and modest $1/(1-\\rho^2) \\approx 1.25\\times$ variance drop.' },
+  quadsym:   { h: u => (u - 0.5)**2, H: 1/12, xr: [0, 0.25], xt: [0, 0.1, 0.2, 0.25], label: 'h(u) = (u - 0.5)^2', desc: 'Weak correlation ($|\\rho| \\approx 0.14$): $h$ is symmetric around $0.5$ while $g$ declines monotonically, so $\\hat{\\beta}$ barely shifts the estimator.' },
+  cos4:      { h: u => Math.cos(4*Math.PI*u), H: 0, xr: [-1, 1], xt: [-1, -0.5, 0, 0.5, 1], label: 'h(u) = cos(4πu)', desc: 'Near-zero correlation ($\\rho \\approx 0$): fast oscillations average out against smooth $g$, driving $\\hat{\\beta} \\to 0$ and leaving CV spread identical to Plain MC.' }
+};
+function runCvH() {
+  const spec = hBank[$('cvH').value], nTot = +$('cvN1').value, nPil = 100, nMain = nTot - nPil;
+  $('cvN1v').textContent = nTot;
+  // Pilot sample of 100 draws to learn beta_hat
+  const pu = Array.from({length: nPil}, () => Math.random()), pg = pu.map(gTarget), ph = pu.map(spec.h);
+  const mg = mean(pg), mh = mean(ph);
+  const covGH = pu.reduce((s, _, i) => s + (pg[i] - mg) * (ph[i] - mh), 0);
+  const varH  = ph.reduce((s, v) => s + (v - mh)**2, 0) || 1e-9;
+  const varG  = pg.reduce((s, v) => s + (v - mg)**2, 0) || 1e-9;
+  const betaHat = covGH / varH, rho = covGH / Math.sqrt(varG * varH);
+
+  // 150 replications comparing Plain MC (budget nTot) vs Control Variate (100 pilot + nMain)
+  const repsP = [], repsC = [];
+  for (let r = 0; r < 150; r++) {
+    let sp = 0; for (let i = 0; i < nTot; i++) sp += gTarget(Math.random());
+    repsP.push(sp / nTot);
+    let sc = 0; for (let i = 0; i < nMain; i++) { const u = Math.random(); sc += gTarget(u) - betaHat * (spec.h(u) - spec.H); }
+    repsC.push(sc / nMain);
+  }
+  const sdP = Math.sqrt(variance(repsP)), sdC = Math.sqrt(variance(repsC)), vr = variance(repsP) / Math.max(1e-12, variance(repsC));
+  $('cvHRho').textContent = rho.toFixed(3);
+  $('cvHBeta').textContent = betaHat.toFixed(3);
+  $('cvHEst').textContent = repsC[0].toFixed(4);
+  $('cvHSD').textContent = `${sdP.toFixed(4)} / ${sdC.toFixed(4)} (${vr.toFixed(1)}×)`;
+  $('cvHVerdict').className = 'verdict ' + (vr >= 1.5 ? 'good' : '');
+  $('cvHVerdict').textContent = spec.desc;
+
+  // Plot 1: Scatter (h(U), g(U)) + learned pilot slope beta_hat
+  const scPts = pu.map((_, i) => [ph[i], pg[i]]);
+  const scLine = [[spec.xr[0], mg + betaHat * (spec.xr[0] - mh)], [spec.xr[1], mg + betaHat * (spec.xr[1] - mh)]];
+  plot($('cvHScatter'), { x: spec.xr, y: [0.45, 1.05], yt: [0.5, 0.75, 1.0], xt: spec.xt, xl: `${spec.label} vs g(U) = 1/(1+U²)`, series: [{pts: scPts, c: 'var(--ind)', dots: true, line: false, r: 3}, {pts: scLine, c: 'var(--org)', w: 2.5}] });
+
+  // Plot 2: Spread of 150 estimates (Plain MC at y=1.3 vs CV at y=0.7) around exact pi/4
+  const dP = repsP.map(v => [v, 1.25 + (Math.random() - 0.5) * 0.25]);
+  const dC = repsC.map(v => [v, 0.65 + (Math.random() - 0.5) * 0.25]);
+  plot($('cvHSpread'), { x: [gTruth - 0.045, gTruth + 0.045], y: [0.3, 1.6], yt: [0.65, 1.25], xt: [+(gTruth - 0.03).toFixed(3), +gTruth.toFixed(3), +(gTruth + 0.03).toFixed(3)], xl: 'Distribution of 150 estimates around exact π/4 ≈ 0.7854 (Top: Plain MC · Bottom: Control Variate)', series: [{pts: [], vline: gTruth, c: 'var(--soft)'}, {pts: dP, c: 'var(--org)', dots: true, line: false, r: 2.6, op: 0.7}, {pts: dC, c: 'var(--ind)', dots: true, line: false, r: 2.6, op: 0.85}] });
+  $('cvHKey').innerHTML = `<span style="color:var(--ind)">Bottom dots: $\\hat{\\theta}_C$ using $${spec.label}$</span><span style="color:var(--org)">Top dots: Plain MC · Orange line: slope $\\hat{\\beta} = ${betaHat.toFixed(2)}$</span>`;
+  typeset($('cvHVerdict')); typeset($('cvHKey'));
+}
+$('cvH').addEventListener('change', runCvH); $('cvN1').addEventListener('input', runCvH); $('cvHRun').addEventListener('click', runCvH);
+runCvH();
+
+/* ============== BLOCK B LAB 2: SLOPE BETA & CENTERING BIAS ============== */
+function runCV(usePilot = false) {
+  const key = $('cvF').value, fn = key === 'exp' ? Math.exp : (x => (x - 0.5)**2), truth = key === 'exp' ? Math.E - 1 : 1/12;
+  if (usePilot) {
+    const pu = Array.from({length: 100}, () => Math.random()), pg = pu.map(fn);
+    const mp = mean(pu), mg = mean(pg);
+    const bh = pu.reduce((s, u, i) => s + (u - mp) * (pg[i] - mg), 0) / pu.reduce((s, u) => s + (u - mp)**2, 0);
+    $('cvBeta').value = Math.max(-2.5, Math.min(4.5, bh)).toFixed(2);
+  }
+  const beta = +$('cvBeta').value, c = +$('cvC').value, n = 400;
+  $('cvBetav').textContent = beta.toFixed(2); $('cvCv').textContent = c.toFixed(2);
+  const pEst = [], cEst = [];
+  for (let r = 0; r < 300; r++) {
+    let sp = 0, sc = 0;
+    for (let i = 0; i < n; i++) { const u = Math.random(), y = fn(u); sp += y; sc += y - beta * (u - c); }
+    pEst.push(sp / n); cEst.push(sc / n);
+  }
+  const vp = variance(pEst), vc = variance(cEst), bias = mean(cEst) - truth, vr = vp / vc;
+  $('cvPlainSD').textContent = Math.sqrt(vp).toFixed(4);
+  $('cvNewSD').textContent = Math.sqrt(vc).toFixed(4);
+  $('cvBias').textContent = (bias >= 0 ? '+' : '') + bias.toFixed(4);
+  $('cvVR').textContent = vr.toFixed(2) + '×';
+  const biased = Math.abs(c - 0.5) > 1e-4;
+  const goodCV = !biased && vr >= 1.15;
+  $('cvVerdict').className = 'verdict ' + (goodCV ? 'good' : 'bad');
+  $('cvVerdict').textContent = biased
+    ? `Wrong centering $c = ${c.toFixed(2)} \\ne 0.50$ adds bias $\\beta(c - 0.5) \\approx ${(beta*(c-0.5)).toFixed(4)}$.`
+    : (goodCV ? `Unbiased. Variance reduced by $${vr.toFixed(1)}\\times$.` : `No variance reduction here (variance ratio $${vr.toFixed(2)}\\times$); a poor or uncorrelated slope fails to shrink variance.`);
+  typeset($('cvVerdict'));
+  const pts = Array.from({length: 80}, () => { const u = Math.random(); return [u, fn(u)]; });
+  const my = mean(pts.map(p => p[1])), line = [[0, my + beta * (0 - c)], [1, my + beta * (1 - c)]];
+  const yr = key === 'exp' ? [0.8, 2.9] : [-0.05, 0.3];
+  plot($('cvFig'), { x: [0, 1], y: yr, yt: key === 'exp' ? [1, 1.5, 2, 2.5] : [0, 0.1, 0.2, 0.3], xt: [0, 0.25, 0.5, 0.75, 1], xl: 'Control h(U) = U', series: [{pts, c: 'var(--ind)', dots: true, line: false, r: 3.5}, {pts: line, c: 'var(--org)', w: 2.5}] });
+}
+$('cvF').addEventListener('change', () => { $('cvBeta').value = $('cvF').value === 'exp' ? '1.69' : '0.00'; runCV(); });
+$('cvOpt').addEventListener('click', () => { $('cvBeta').value = $('cvF').value === 'exp' ? '1.69' : '0.00'; runCV(); });
+$('cvWrong').addEventListener('click', () => { $('cvBeta').value = $('cvF').value === 'exp' ? '-1.69' : '1.00'; runCV(); });
+$('cvPilot').addEventListener('click', () => runCV(true));
+$('cvBeta').addEventListener('input', () => runCV()); $('cvC').addEventListener('input', () => runCV()); $('cvRun').addEventListener('click', () => runCV());
+runCV();
+
+/* ============== BLOCK C: STRATIFIED SAMPLING & ALLOCATION ============== */
+function runStrat() {
+  const key = $('stF').value, H = +$('stH').value, alloc = $('stAlloc').value, n = 400;
+  $('stHv').textContent = H;
+  const fn = key === 'exp' ? Math.exp : key === 'wave' ? (x => Math.sin(40 * Math.PI * x)) : (x => x > 0.99 ? 1 : 0);
+  const breaks = Array.from({length: H + 1}, (_, i) => i / H);
+  let ns;
+  if (alloc === 'prop') {
+    ns = Array(H).fill(Math.round(n / H));
+  } else if (alloc === 'neyman') {
+    const sigmas = breaks.slice(0, H).map((_, h) => {
+      const vals = Array.from({length: 60}, () => fn(breaks[h] + (breaks[h+1] - breaks[h]) * Math.random()));
+      return Math.max(0.01, sd(vals));
+    });
+    const totS = sigmas.reduce((a, b) => a + b, 0);
+    ns = sigmas.map(s => Math.max(2, Math.round(n * s / totS)));
+  } else {
+    const half = H / 2;
+    ns = breaks.slice(0, H).map((_, h) => Math.max(2, Math.round(alloc === 'poor' ? (h < half ? (0.9 * n) / half : (0.1 * n) / half) : (h < half ? (0.1 * n) / half : (0.9 * n) / half))));
+  }
+  const nTot = ns.reduce((a, b) => a + b, 0), plain = [], strat = [];
+  for (let r = 0; r < 300; r++) {
+    let sp = 0; for (let i = 0; i < nTot; i++) sp += fn(Math.random()); plain.push(sp / nTot);
+    let ss = 0;
+    for (let h = 0; h < H; h++) {
+      let sh = 0; for (let i = 0; i < ns[h]; i++) sh += fn(breaks[h] + (breaks[h+1] - breaks[h]) * Math.random());
+      ss += (breaks[h+1] - breaks[h]) * (sh / ns[h]);
+    }
+    strat.push(ss);
+  }
+  const vp = variance(plain), vs = variance(strat), vr = vp / Math.max(1e-12, vs);
+  $('stPlainSD').textContent = Math.sqrt(vp).toFixed(4);
+  $('stNewSD').textContent = Math.sqrt(vs).toFixed(4);
+  $('stVR').textContent = vr.toFixed(1) + '×';
+  let stCls = '', stMsg = '';
+  if (key === 'wave' && H === 20) {
+    stCls = 'bad';
+    stMsg = 'At $H = 20$, each stratum holds $1$ full sine period, so internal variance stays $1/2$ and stratification gives no gain.';
+  } else if (vr < 0.85) {
+    stCls = 'bad';
+    stMsg = 'Poor allocation starves the high-variance region $[0.5, 1]$, inflating $\\sum w_h^2\\sigma_h^2/n_h$ above Plain MC.';
+  } else if (vr >= 1.2) {
+    stCls = 'good';
+    stMsg = `Stratifying into $${H}$ strata (${alloc === 'neyman' ? 'Neyman optimal $n_h^* \\propto w_h\\sigma_h$' : alloc + ' allocation'}) reduces variance by $${vr.toFixed(1)}\\times$.`;
+  } else {
+    stCls = '';
+    stMsg = 'Balanced strata on a rare event matches plain MC ($\\approx 1\\times$); use Neyman or Upper-focused allocation.';
+  }
+  $('stVerdict').className = 'verdict ' + stCls;
+  $('stVerdict').textContent = stMsg;
+  typeset($('stVerdict'));
+  const curve = [], pts = [], step = key === 'wave' ? 400 : 120;
+  for (let k = 0; k <= step; k++) { const x = k / step; curve.push([x, fn(x)]); }
+  for (let h = 0; h < H; h++) {
+    const show = Math.max(1, Math.min(14, Math.round(ns[h] / 4)));
+    for (let i = 0; i < show; i++) { const x = breaks[h] + (breaks[h+1] - breaks[h]) * Math.random(); pts.push([x, fn(x)]); }
+  }
+  const yr = key === 'exp' ? [0.8, 2.9] : key === 'wave' ? [-1.2, 1.2] : [-0.1, 1.15];
+  const yt = key === 'exp' ? [1, 1.5, 2, 2.5] : key === 'wave' ? [-1, 0, 1] : [0, 0.5, 1];
+  const series = [{pts: curve, c: 'var(--ind)', w: 2.1}, {pts, c: 'var(--ind)', dots: true, line: false, r: 2.6}];
+  for (let h = 1; h < H; h++) series.push({pts: [], vline: breaks[h], c: 'var(--org)'});
+  plot($('stFig'), {x: [0, 1], y: yr, yt, xt: [0, 0.25, 0.5, 0.75, 1], xl: 'x ∈ [0, 1]', series});
+}
+$('stF').addEventListener('change', runStrat); $('stH').addEventListener('input', runStrat); $('stAlloc').addEventListener('change', runStrat); $('stRun').addEventListener('click', runStrat);
+runStrat();
+}
+</script>
+</body>
+</html>

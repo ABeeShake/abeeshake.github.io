@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teaching · Abhishek Devarajan</title>
+<meta name="description" content="UCLA Statistics courses taught by Abhishek Devarajan and interactive discussion study guides.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -16,7 +17,7 @@
       <a href="research.html">Research</a>
       <a href="teaching.html" aria-current="page">Teaching</a>
       <a href="projects/index.html">Projects</a>
-      <a href="music.html">Music</a>
+      <!-- <a href="music.html">Music</a> -->
     </nav>
   </div>
 </header>
@@ -24,33 +25,95 @@
 <main>
   <div class="wrap">
     <h1>Teaching</h1>
-    <p class="lede">[One sentence on your teaching interests or approach.]</p>
+    <p class="lede">I have served as a Teaching Assistant across introductory, regression, linear-model, and computational statistics courses at UCLA. Each course below links to an interactive discussion study guide with visual labs, R code, and practice problems.</p>
 
-    <h2>Courses</h2>
+    <h2>Interactive study guides</h2>
+    <div class="cards">
+      <article class="card">
+        <span><span class="tag">Fall 2026</span><span class="tag">8 modules</span></span>
+        <h3>Stats 102C: Monte Carlo Methods</h3>
+        <p>CDFs &amp; quantiles, inverse CDF &amp; Jacobians, rejection sampling, MC integration, variance reduction, importance sampling, Bayesian coverage, and MCMC.</p>
+        <a class="more" href="teaching/stats102c/index.html">Open study guide →</a>
+      </article>
+      <article class="card">
+        <span><span class="tag">Summer 2024</span><span class="tag">4 modules</span></span>
+        <h3>Stats 102B: Computation &amp; Optimization</h3>
+        <p>Gradient descent &amp; line search, Newton's method &amp; IRLS, the EM algorithm for mixture models, and cross-validation with Ridge &amp; LASSO.</p>
+        <a class="more" href="teaching/stats102b/index.html">Open study guide →</a>
+      </article>
+      <article class="card">
+        <span><span class="tag">Winter 2026</span><span class="tag">5 modules</span></span>
+        <h3>Stats 102A: Computational Statistics with R</h3>
+        <p>R coercion &amp; scoping, tidyverse &amp; regex, IEEE floating-point bit arithmetic, root-finding algorithms, and optimization &amp; resampling.</p>
+        <a class="more" href="teaching/stats102a/index.html">Open study guide →</a>
+      </article>
+      <article class="card">
+        <span><span class="tag">Spring 2025</span><span class="tag">4 modules</span></span>
+        <h3>Stats 100C: Linear Models</h3>
+        <p>Vector spaces &amp; kernels, orthogonal projection matrices, Gauss–Markov optimality, and general linear hypothesis F-tests.</p>
+        <a class="more" href="teaching/stats100c/index.html">Open study guide →</a>
+      </article>
+      <article class="card">
+        <span><span class="tag">Winter 2025</span><span class="tag">5 modules</span></span>
+        <h3>Stats 101A: Data Analysis &amp; Regression</h3>
+        <p>Simple &amp; multiple linear regression, leverage &amp; Cook's D, Box-Cox transforms, ANCOVA &amp; VIF, and logistic regression.</p>
+        <a class="more" href="teaching/stats101a/index.html">Open study guide →</a>
+      </article>
+      <article class="card">
+        <span><span class="tag">Winter &amp; Fall 2024</span><span class="tag">4 modules</span></span>
+        <h3>Stats 13: Methods for Life &amp; Health Sciences</h3>
+        <p>Data subsetting &amp; mosaic model notation, center/spread under skew, Binomial testing, and permutation &amp; bootstrap tests.</p>
+        <a class="more" href="teaching/stats13/index.html">Open study guide →</a>
+      </article>
+      <article class="card">
+        <span><span class="tag">Fall 2023 &amp; Summer 2024</span><span class="tag">5 modules</span></span>
+        <h3>Stats 10: Statistical Reasoning</h3>
+        <p>R foundations &amp; EDA, simple linear regression, probability &amp; Bayes' rule, the Central Limit Theorem, and one-sample z-tests.</p>
+        <a class="more" href="teaching/stats10/index.html">Open study guide →</a>
+      </article>
+    </div>
+
+    <h2>Courses taught</h2>
     <ul class="entries">
       <li>
-        <h3>[Course number]: [Course title]</h3>
-        <div class="meta">[Role, for example Teaching assistant] · [Term and year] · UCLA</div>
-        <p style="margin:6px 0 0">[One sentence describing the course and your responsibilities.]</p>
+        <h3>Stats 102C: Introduction to Monte Carlo Methods</h3>
+        <div class="meta">Teaching Assistant · Fall 2026 · UCLA</div>
+        <p style="margin:6px 0 0">Led weekly discussions and lab walkthroughs covering inverse-transform and rejection sampling, Monte Carlo variance reduction, importance sampling, Bayesian intervals, and Metropolis–Hastings MCMC. <a href="teaching/stats102c/index.html">Interactive study guide →</a></p>
       </li>
       <li>
-        <h3>[Course number]: [Course title]</h3>
-        <div class="meta">[Role] · [Term and year]</div>
-        <p style="margin:6px 0 0">[Description.]</p>
+        <h3>Stats 102A: Introduction to Computational Statistics with R</h3>
+        <div class="meta">Teaching Assistant · Winter 2026 · UCLA</div>
+        <p style="margin:6px 0 0">Guided weekly coding and algorithm sessions on R data structures, tidyverse data wrangling, regular expressions, floating-point representation, numerical root-finding, and randomization/bootstrap tests. <a href="teaching/stats102a/index.html">Interactive study guide →</a></p>
       </li>
-    </ul>
-
-    <h2>Materials</h2>
-    <ul class="entries">
       <li>
-        <h3>[Handout, slides or notes title]</h3>
-        <div class="meta">[Course] · [Year]</div>
-        <p style="margin:6px 0 0"><a href="[link to file]">Download</a></p>
+        <h3>Stats 100C: Linear Models</h3>
+        <div class="meta">Teaching Assistant · Spring 2025 · UCLA</div>
+        <p style="margin:6px 0 0">Taught discussion sections on linear algebra for regression, orthogonal projections, Gauss–Markov theory, and general linear hypothesis testing. <a href="teaching/stats100c/index.html">Interactive study guide →</a></p>
+      </li>
+      <li>
+        <h3>Stats 101A: Introduction to Data Analysis and Regression</h3>
+        <div class="meta">Teaching Assistant · Winter 2025 · UCLA</div>
+        <p style="margin:6px 0 0">Led discussions on linear regression inference, residual and influence diagnostics, Box-Cox transformations, multicollinearity, and generalized linear models. <a href="teaching/stats101a/index.html">Interactive study guide →</a></p>
+      </li>
+      <li>
+        <h3>Stats 13: Introduction to Statistical Methods for Life and Health Sciences</h3>
+        <div class="meta">Teaching Assistant · Winter 2024 &amp; Fall 2024 · UCLA</div>
+        <p style="margin:6px 0 0">Ran R labs and problem sessions on exploratory data analysis with <code>mosaic</code>, probability models, and simulation-based bootstrap and permutation testing. <a href="teaching/stats13/index.html">Interactive study guide →</a></p>
+      </li>
+      <li>
+        <h3>Stats 102B: Introduction to Computation and Optimization for Statistics</h3>
+        <div class="meta">Teaching Assistant · Summer 2024 · UCLA</div>
+        <p style="margin:6px 0 0">Supported computational optimization sections covering gradient descent, Newton/IRLS, EM for latent-variable models, and cross-validation with regularization. <a href="teaching/stats102b/index.html">Interactive study guide →</a></p>
+      </li>
+      <li>
+        <h3>Stats 10: Introduction to Statistical Reasoning</h3>
+        <div class="meta">Teaching Assistant · Fall 2023 &amp; Summer 2024 · UCLA</div>
+        <p style="margin:6px 0 0">Taught R labs and discussion sections on descriptive statistics, simple regression, Bayes' rule, sampling distributions, confidence intervals, and hypothesis tests. <a href="teaching/stats10/index.html">Interactive study guide →</a></p>
       </li>
     </ul>
   </div>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated November 2026</div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div></footer>
 </body>
 </html>

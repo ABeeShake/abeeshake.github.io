@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Binomial &amp; Hypothesis Testing — Stats 13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 13 Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 4: Binomial &amp; Hypothesis Testing</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. Probability Distributions &amp; Hypothesis Testing Logic</h1>
+      <p class="lede">Moving from Bernoulli/Binomial probability models to formal hypothesis testing: computing exact $p$-values under $H_0$ and stating conclusions carefully.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From Lab 2 and Homework 2 Concepts, we formalize the Bernoulli($p$) and Binomial($n, p$) models and break down the four core ingredients of a hypothesis test: $H_0/H_a$, test statistic, $p$-value, and conclusion.</p>
+          <div class="eq">$$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \qquad p\text{-value} = P_{H_0}(T \text{ as or more extreme than } t_{\text{obs}})$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>State hypotheses:</b> $H_0$ is the baseline equality/status-quo model; $H_a$ encodes the research claim ($&lt;, &gt;, \ne$).</li>
+<li><b>Generate null distribution:</b> Either analytically (Binomial / Normal) or by simulation under $H_0$.</li>
+<li><b>Compute $p$-value &amp; decide:</b> Proportion of null draws at least as extreme as $t_{\text{obs}}$. Reject $H_0$ if $p\text{-value} \le \alpha$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>What a $p$-value is NOT:</b> It is <i>not</i> $P(H_0 \text{ is true})$! It assumes $H_0$ is true and measures how surprising the data are.</li>
+          </ul>
+          <div class="callout"><b>From HW2 Concepts:</b> Never say 'we accept $H_0$' or 'we proved $H_a$'. Say 'we reject $H_0$' or 'we fail to reject $H_0$ at significance level $\alpha$'.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>A hypothesis test is a courtroom trial: $H_0$ is 'not guilty'. A small $p$-value means the observed evidence would be extraordinarily unlikely if the defendant were truly innocent.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Null Distribution, Rejection Tail &amp; p-Value</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Move observed $\hat{p}$ relative to $p_0$:</b> Watch the shaded orange $p$-value area shrink as the data move farther into the tail.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ci-htest"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Binomial Simulation &amp; Empirical p-Value</span><span class="tag">Lab 2</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Simulate 10,000 Binomial(n = 25, p0 = 0.5) null draws
+set.seed(13)
+null_x &lt;- rbinom(10000, size = 25, prob = 0.5)
+x_obs &lt;- 18
+
+# One-sided &amp; two-sided empirical p-values
+mean(null_x &gt;= x_obs)
+mean(abs(null_x - 12.5) &gt;= abs(x_obs - 12.5))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice Binomial probabilities and hypothesis-testing interpretation.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 3.1: Interpreting a p-Value Correctly</h4>
+          <p class="goal"><b>Goal:</b> Spot classic p-value misconceptions.</p>
+          <ol class="parts"><li>A student gets $p\text{-value} = 0.032$ at $\alpha = 0.05$ and writes: 'There is a 3.2% probability that $H_0$ is true.' Explain why this is wrong and rewrite it accurately.</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $H_0$ is either true or false—a $p$-value is computed <i>assuming $H_0$ is true</i>. Correct phrasing: 'Assuming $H_0$ is true, there is a 3.2% chance of observing a test statistic at least as extreme as ours. Since $0.032 \le 0.05$, we reject $H_0$.'</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-center-spread.html">← Module 2: Center, Spread &amp; Skewness</a>
+    <a href="04-bootstrap-permutation.html">Module 4: Bootstrap &amp; Permutation Tests →</a>
+  </nav>
+</body>
+</html>

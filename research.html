@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research · Abhishek Devarajan</title>
+<meta name="description" content="Research by Abhishek Devarajan on online learning, prediction with expert advice, and anytime-valid uncertainty quantification for time series.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -16,7 +17,7 @@
       <a href="research.html" aria-current="page">Research</a>
       <a href="teaching.html">Teaching</a>
       <a href="projects/index.html">Projects</a>
-      <a href="music.html">Music</a>
+      <!-- <a href="music.html">Music</a> -->
     </nav>
   </div>
 </header>
@@ -24,24 +25,26 @@
 <main>
   <div class="wrap">
     <h1>Research</h1>
-    <p class="lede">[One or two sentences summarizing your research program.]</p>
+    <p class="lede">I work on sequential learning and anytime-valid uncertainty quantification for time series—developing online algorithms that adapt without tuning parameters and prediction intervals that remain valid at data-dependent stopping times, with applications to continuous glucose monitoring and financial risk.</p>
 
     <h2>Interests</h2>
-    <p><span class="tag">[Interest one]</span><span class="tag">[Interest two]</span><span class="tag">[Interest three]</span></p>
+    <p><span class="tag">Online learning</span><span class="tag">Anytime-valid inference</span><span class="tag">Uncertainty quantification</span><span class="tag">Time-series forecasting</span><span class="tag">Digital health &amp; CGM</span></p>
 
-    <h2>Papers and preprints</h2>
+    <h2>Projects &amp; working papers</h2>
     <ul class="entries">
       <li>
         <h3>Personalized Real-Time Blood Glucose Prediction via Hedging-Based Machine Learning</h3>
-        <div class="meta"><strong>Abhishek Devarajan</strong>, Judong Shen, Michael Johnson, Devan V. Mehrotra, Hua Zhou, Jin Zhou, Xiaowu Dai · [Status or venue] · [Year]</div>
-        <p style="margin:6px 0 0">An online framework that blends a pool of forecasting models for each person with continuous glucose monitoring, using only their own readings and no tuning parameters.</p>
-        <p style="margin:6px 0 0"><a href="research/hbml.html"><strong>Interactive explainer →</strong></a> · <a href="[link to paper]">Paper</a></p>
+        <div class="meta"><strong>Abhishek Devarajan</strong>, Judong Shen, Michael Johnson, Devan V. Mehrotra, Hua Zhou, Jin Zhou, Xiaowu Dai · Working paper</div>
+        <p style="margin:6px 0 0"><strong>Objective:</strong> Personalize multi-horizon continuous glucose monitoring (CGM) forecasts using only an individual's own CGM history—without population pretraining, exogenous meal/insulin logs, or tuned learning rates.</p>
+        <p style="margin:6px 0 0"><strong>Methods &amp; analysis:</strong> Aggregates seven causal forecasting experts (ARIMA, ETS, XGBoost, Neural ODE, N-HITS, persistence, and an expanding running mean) via the parameter-free Orabona–Pál √<i>t</i>-scale-free Hedge rule under <i>h</i>-step delayed squared-error feedback. The evaluation framework spans multiple prediction horizons (30 min, 2 h, 5 h) and history windows, using paired participant-level bootstrap confidence intervals and two one-sided tests (TOST) for equivalence, Clarke and Parkes clinical error grids, and matched-false-alert-rate hypoglycemia detection curves.</p>
+        <p style="margin:6px 0 0"><a href="research/hbml.html"><strong>Interactive explainers &amp; method visualizations →</strong></a></p>
       </li>
       <li>
-        <h3>Online Anytime-Valid Prediction Intervals</h3>
-        <div class="meta"><strong>Abhishek Devarajan</strong> · In progress</div>
-        <p style="margin:6px 0 0">Prediction intervals for black-box online forecasters that stay valid at data-dependent stopping times while adapting to changes in the data.</p>
-        <p style="margin:6px 0 0"><a href="research/anytime-uq.html"><strong>Interactive explainer →</strong></a></p>
+        <h3>Prediction Intervals Valid at Every Stopping Time for Volatile Time Series</h3>
+        <div class="meta"><strong>Abhishek Devarajan</strong>, Xiaowu Dai, Lawrence Dzhandzhugazov, Veninka Supara · Working paper</div>
+        <p style="margin:6px 0 0"><strong>Objective:</strong> Construct one-step-ahead prediction intervals whose miss probability stays bounded at every data-dependent stopping time—such as consulting a risk interval after a loss or a glucose monitor when readings fall low—without assuming exchangeability or stationarity.</p>
+        <p style="margin:6px 0 0"><strong>Methods &amp; analysis:</strong> Models the series as a forecast-error GARCH(1,1) location–scale recursion whose standardized innovations are conditionally unimodal with mean zero, unit variance, and bounded fourth moment, allowing the innovation law to change at every step. Static parameters are tracked via e-process confidence sequences using truncated second-moment bets whose worst-case unimodal constants are computed by linear programming over Khintchine mixtures, alongside a decoupled location–scale construction and predictable variance covariates. Theoretical analysis characterizes stopping-time validity via Ville's inequality and unavoidable width via a cube-root law in volatility drift.</p>
+        <p style="margin:6px 0 0"><a href="research/anytime-uq.html"><strong>Interactive explainers &amp; method visualizations →</strong></a></p>
       </li>
     </ul>
 
@@ -56,6 +59,6 @@
   </div>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated November 2026</div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div></footer>
 </body>
 </html>

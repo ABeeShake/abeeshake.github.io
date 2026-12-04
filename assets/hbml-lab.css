@@ -80,3 +80,37 @@
   .hb-main { height: 240px; }
   .hb-summary { min-height: 0; }
 }
+
+/* Method & analysis interactive cards */
+.hb-viz-card {
+  background: var(--hb-surface, var(--panel)); border: 1px solid var(--line); border-radius: 16px;
+  padding: 18px; margin: 18px 0 24px; color: var(--hb-ink, var(--ink));
+  --hb-s1: #eb6834; --hb-s2: #1baf7a; --hb-s3: #eda100; --hb-hbml: #3E41C2;
+  --hb-ink: #15192B; --hb-soft: #4A5064; --hb-muted: #6B7084; --hb-grid: #E6E2D8;
+  --hb-surface: #FFFFFF; --hb-hypo: #C8601B;
+}
+@media (prefers-color-scheme: dark) {
+  .hb-viz-card {
+    --hb-s1: #d95926; --hb-s2: #199e70; --hb-s3: #c98500; --hb-hbml: #8085F0;
+    --hb-ink: #ECEAF3; --hb-soft: #B6BBCC; --hb-muted: #8C92A6; --hb-grid: #2A3042;
+    --hb-surface: #1B2030;
+  }
+}
+.hb-viz-card button {
+  font: 600 13px/1 Inter, system-ui, sans-serif; color: var(--hb-ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; cursor: pointer;
+}
+.hb-viz-card button:hover { border-color: var(--hb-hbml); }
+.hb-viz-card button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--hb-hbml); color: var(--accent); }
+.hb-viz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 18px; margin-bottom: 10px; }
+.hb-viz-head h3 { margin: 0; font-size: 18px; }
+.hb-viz-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.hb-viz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 10px; }
+.hb-viz-cv { display: block; width: 100%; height: 220px; touch-action: pan-y; }
+.hb-viz-note { font-size: 14px; color: var(--hb-soft); margin: 10px 0 0; }
+.hb-clarke-grid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 10px; }
+.hb-clarke-cv { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 360px; cursor: crosshair; touch-action: none; }
+.hb-zone-badge { display: inline-block; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 16px; border: 1.5px solid; border-radius: 10px; padding: 6px 12px; margin-bottom: 10px; }
+@media (max-width: 720px) {
+  .hb-clarke-grid { grid-template-columns: minmax(0, 1fr); }
+}

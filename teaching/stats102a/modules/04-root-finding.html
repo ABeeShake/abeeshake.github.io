@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Root-Finding Algorithms — Stats 102A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 5: Root-Finding Algorithms</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Numerical Root-Finding: Fixed-Point, Newton &amp; Secant</h1>
+      <p class="lede">When $f(x^*) = 0$ has no closed-form algebra solution (such as maximum likelihood score equations), iterative root-finders trade derivative evaluations against robustness and speed.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From our HW 5 Discussion and Week 8 slides, we compare Fixed-Point Iteration $x_{n+1} = g(x_n)$, Bisection, Newton–Raphson $x_{n+1} = x_n - f(x_n)/f'(x_n)$, and the derivative-free Secant method.</p>
+          <div class="eq">$$\text{Newton: } x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}, \qquad \text{Secant: } x_{n+1} = x_n - f(x_n)\frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Fixed-Point Iteration:</b> Rewrite $f(x)=0$ as $g(x)=x$; converges locally when $|g'(x^*)| &lt; 1$ (attractor).</li>
+<li><b>Bisection:</b> Start with bracket $f(a)f(b) &lt; 0$ and halve the interval each step (guaranteed linear convergence).</li>
+<li><b>Newton–Raphson &amp; Secant:</b> Replace $f$ by its tangent line (Newton, quadratic rate) or secant line through two points (Secant, rate $\approx 1.618$, no $f'$ needed).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Newton failure modes:</b> Fails immediately if $f'(x_n) = 0$, may diverge if $x_0$ is far from $x^*$, or cycle if $f''$ is discontinuous.</li>
+          </ul>
+          <div class="callout"><b>Stopping rules:</b> Check <i>both</i> $|f(x_n)| &lt; \text{tol}$ (or $|x_{n+1} - x_n| &lt; \text{tol}$) <i>and</i> a <code>max_iter</code> guard so a non-convergent loop always terminates.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Newton drops down the local tangent line to find where a straight approximation hits the $x$-axis; close to a simple root, squaring the error cuts digits of error roughly in half each step.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Interactive Root-Finding Stepper (Newton vs. Secant vs. Bisection)</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Switch method tabs:</b> Compare Newton's tangent lines, Secant's two-point chords, and Bisection's bracket halving on $f(x) = x^3 - x - 2$.</li>
+<li><b>Move $x_0$ and step count:</b> Watch how quickly $|f(x_k)|$ drops toward $0$ under Newton vs. Bisection.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="root-finding"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Newton–Raphson &amp; Bisection in Base R</span><span class="tag">HW 5 Root Finding</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>newton &lt;- function(f, fp, x0, tol = 1e-8, max_iter = 100) {
+  x &lt;- x0
+  for (i in seq_len(max_iter)) {
+    if (abs(f(x)) &lt; tol) return(list(root = x, iter = i - 1))
+    if (fp(x) == 0) stop(&quot;Zero derivative encountered&quot;)
+    x &lt;- x - f(x) / fp(x)
+  }
+  warning(&quot;Did not converge&quot;); list(root = x, iter = max_iter)
+}
+newton(function(x) x^3 - x - 2, function(x) 3*x^2 - 1, x0 = 2.0)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Analyze convergence conditions and trace one-step updates.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 4.1: Comparing Newton, Secant, and Fixed-Point</h4>
+          <p class="goal"><b>Goal:</b> Diagnose when each root-finding algorithm succeeds or fails.</p>
+          <ol class="parts"><li>Starting at $x_0 = 2$, perform one step of Newton–Raphson on $f(x) = x^3 - x - 2$.</li>
+<li>Why might fixed-point iteration $x_{n+1} = g(x_n)$ fail to converge even when $g(x^*) = x^*$?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $f(2) = 8 - 2 - 2 = 4$, $f'(2) = 3(4) - 1 = 11$, so $x_1 = 2 - 4/11 = 18/11 \approx 1.6364$.</p>
+<p><b>(b)</b> If $|g'(x^*)| &gt; 1$, the fixed point is a <i>repeller</i> rather than an attractor, so nearby points move away from $x^*$ at each iteration.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-floating-point.html">← Module 3: Floating-Point Arithmetic &amp; Precision</a>
+    <a href="05-optimization-resampling.html">Module 5: Optimization, Randomization &amp; Bootstrap →</a>
+  </nav>
+</body>
+</html>

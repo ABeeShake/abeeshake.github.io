@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 6: Importance Sampling &amp; SNIS — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 6 of 8: Importance Sampling &amp; SNIS</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>6. Importance Sampling &amp; Self-Normalized IS</h1>
+  <p class="lede">When sampling directly from $f(x)$ is impossible or wildly inefficient—for instance, a rare event where most runs give $\hat{\theta} = 0$, or an unbounded $g(x)$ with infinite variance—we draw $x_1, \dots, x_n \stackrel{\text{iid}}{\sim} p$ from a proposal density $p(x)$ and reweight by the likelihood ratio $w_i = \frac{f(x_i)}{p(x_i)}$.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>Motivation &amp; Why Previous Methods Fail Here</h3>
+      <p><b>Problem we are solving:</b> Estimate $\theta = E_f[g(X)] = \int g(x)f(x)\,dx$ when sampling directly from $f$ is impossible or hopelessly inefficient—such as rare tail events (where $99\%$ of Plain MC draws return $0$) or unbounded integrands $g(x)$ with infinite variance ($\text{Var}_f(g(X)) = \infty$).</p>
+      <p class="note"><b>What we already know:</b> We can evaluate $f(x)$ and $g(x)$ pointwise, and we choose an alternate proposal density $p(x)$ that puts draws right where $|g(x)|f(x)$ lives—something Antithetic, Control Variates, or simple uniform strata cannot fix without changing the sampling distribution itself.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm</div>
+      <h3>Ordinary Importance Sampling (IS)</h3>
+      <ol class="steps">
+        <li><b>Rewrite the target expectation:</b> Multiply and divide by proposal $p(x)$: $\theta = \int g(x)\frac{f(x)}{p(x)}p(x)\,dx = E_p\!\left[w(X)g(X)\right]$ with $w(x) = \frac{f(x)}{p(x)}$.</li>
+        <li><b>Sample from proposal:</b> Draw $x_1, \dots, x_n \stackrel{\text{iid}}{\sim} p$ (focusing points on the rare or singular region).</li>
+        <li><b>Average weighted values:</b> Compute $\hat{\theta}_{\text{IS}} = \frac{1}{n}\sum_{i=1}^n \frac{g(x_i)f(x_i)}{p(x_i)}$.</li>
+      </ol>
+      <div class="eq">$\text{Finite variance condition: } \int \frac{g(x)^2 f(x)^2}{p(x)}\,dx &lt; \infty$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions</div>
+      <h3>Support, Tail Rules &amp; Efficiency Notes</h3>
+      <ul class="steps">
+        <li><b>Necessary condition 1 (Support coverage):</b> Whenever $g(x)f(x) \ne 0$, we must have $p(x) &gt; 0$ (treating $0/0$ as $0$). Notice $p$ can even have <i>smaller</i> support than $f$ if $g(x) = 0$ elsewhere.</li>
+        <li><b>Necessary condition 2 (Finite-variance tails):</b> $\int \frac{g(x)^2 f(x)^2}{p(x)}\,dx &lt; \infty$ requires $p(x)$ to have tails at least as heavy as $|g(x)|f(x)$ (light-tailed proposals cause extreme $f/p$ spikes).</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> The theoretical zero-variance proposal is $p^*(x) = |g(x)|f(x)/\theta$; choosing $p(x)$ roughly proportional to $|g(x)|f(x)$ keeps $g(x)f(x)/p(x)$ nearly constant (and bounded near singularities like $x^{-1/2}$).</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>Focusing Samples on Important Regions &amp; Reweighting</h3>
+      <p>Plain Monte Carlo breaks on rare tail events or sharp spikes because draws from $f$ (or $\text{Unif}$) almost never visit the narrow region driving the integral $\int g(x)f(x)\,dx$. Importance Sampling draws $X_i$ directly from an alternate density $p(x)$ focused over that important region, then corrects for oversampling via the likelihood weight $w(X_i) = \frac{f(X_i)}{p(X_i)}$.</p>
+      <p class="note">Writing $f(x)\,dx = \frac{f(x)}{p(x)}\,p(x)\,dx$ keeps the integral exact because $E_p[w(X)g(X)] = \theta$: oversampled areas ($p &gt; f$) get downweighted and undersampled areas ($p &lt; f$) get upweighted. Choosing $p(x)$ roughly proportional to $|g(x)|f(x)$ keeps weights smooth and avoids extreme spikes.</p>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+  <h2>Self-Normalized Importance Sampling (SNIS) vs. Ordinary IS</h2>
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview · SNIS</div>
+      <h3>Handling Unknown Normalizing Constants</h3>
+      <p><b>Problem &amp; what we know:</b> In Bayesian posteriors and unnormalized models, we often know $f(x) = \tilde{f}(x)/Z_f$ only up to an intractable constant $Z_f = \int \tilde{f}(x)\,dx$ (or $p(x) = \tilde{p}(x)/Z_p$). Ordinary IS fails because $Z_f/Z_p$ is unknown; SNIS cancels that ratio automatically.</p>
+    </div>
+    <div class="card">
+      <div class="sec-label">Algorithm · SNIS</div>
+      <h3>Self-Normalized Ratio Estimator</h3>
+      <ol class="steps">
+        <li><b>Draw &amp; unnormalized weights:</b> Sample $X_1, \dots, X_n \stackrel{\text{iid}}{\sim} p$ and compute $\tilde{w}_i = \frac{\tilde{f}(X_i)}{\tilde{p}(X_i)}$ (note $E_p[\tilde{w}_i] = Z_f/Z_p$).</li>
+        <li><b>Self-normalize:</b> Divide by the sample sum of weights instead of $n$: $\hat{\theta}_{\text{SNIS}} = \frac{\sum_{i=1}^n \tilde{w}_i g(X_i)}{\sum_{i=1}^n \tilde{w}_i} = \sum_{i=1}^n \bar{w}_i g(X_i)$.</li>
+      </ol>
+      <div class="eq">$\hat{\theta}_{\text{SNIS}} = \frac{\sum_{i=1}^n \tilde{w}_i g(X_i)}{\sum_{i=1}^n \tilde{w}_i} \;\xrightarrow{p}\; \frac{(Z_f/Z_p)E_f[g(X)]}{Z_f/Z_p} = E_f[g(X)], \qquad \text{ESS} = \frac{(\sum \tilde{w}_i)^2}{\sum \tilde{w}_i^2}$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Conditions · SNIS</div>
+      <h3>SNIS vs. Ordinary IS Trade-offs</h3>
+      <ul class="steps">
+        <li><b>Conditions:</b> Still requires $p(x) &gt; 0$ whenever $f(x) &gt; 0$ and integrable kernels ($0 &lt; Z_f, Z_p &lt; \infty$), plus $E_p[\tilde{w}_i^2 g(X)^2] &lt; \infty$ and $E_p[\tilde{w}_i^2] &lt; \infty$ for CLT CIs.</li>
+        <li><b>Exact unbiased vs. $O(1/n)$ bias:</b> Ordinary IS is strictly unbiased at every $n$; SNIS divides two correlated averages, trading a tiny $O(1/n)$ finite-sample bias for freedom from $Z_f, Z_p$.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Always track Effective Sample Size $\text{ESS} = (\sum \tilde{w}_i)^2 / \sum \tilde{w}_i^2$; if $\text{ESS} \ll n$, one or two huge weights dominate and a heavier-tailed $p$ is needed.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition · SNIS</div>
+      <h3>Canceling Unknown Constants by Rescaling Weights</h3>
+      <p>When normalizing constants $Z_f$ or $Z_p$ are unknown, raw weights $\tilde{w}_i = \frac{\tilde{f}(X_i)}{\tilde{p}(X_i)} = \frac{Z_f}{Z_p}\frac{f(X_i)}{p(X_i)}$ are all off by the exact same unknown multiplier $\frac{Z_f}{Z_p}$—so $\frac{1}{n}\sum \tilde{w}_i$ approaches $\frac{Z_f}{Z_p}$ instead of $1$.</p>
+      <p class="note">Dividing the weighted numerator $\sum \tilde{w}_i g(X_i)$ by the total weight sum $\sum \tilde{w}_i$ cancels that mystery multiplier top and bottom cleanly ($\frac{(Z_f/Z_p)E_f[g(X)]}{Z_f/Z_p} = E_f[g(X)]$), turning raw weights into relative proportions $\bar{w}_i = \tilde{w}_i / \sum_j \tilde{w}_j$ summing to $1$.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Interactive Lab: Proposal Matching &amp; Rare-Event Taming</h2>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide</div>
+    <h3>Interactive Importance Sampling Controls Explained</h3>
+    <ul class="steps">
+      <li><b>Scenario tabs (<i>Unbounded $x^{-1/2}e^{-x}$</i> vs. <i>Rare event $P(Z \ge 4)$</i>):</b> Switches between taming a $x \to 0^+$ blow-up via $\text{Beta}(1/2, 1)$ vs. estimating a $3.17 \times 10^{-5}$ Gaussian tail via shifted $\text{Exp}(\lambda)$ on $[4, \infty)$.</li>
+      <li><b>Shifted Exp rate slider $\lambda$ (Scenario 2 only):</b> Adjusts how tightly $p(x) = \lambda e^{-\lambda(x-4)}$ hugs $x = 4$; too small concentrates weights too far into the extreme tail, whereas $\lambda \approx 4$–$4.5$ closely mirrors $N(0,1)$ tail decay.</li>
+      <li><b>Samples slider $n$ &amp; <i>Run 200 experiments</i> button:</b> Runs $200$ fresh experiments comparing Plain MC vs. Importance Sampling means/SDs, counting extreme Plain MC spikes ($g &gt; 50$) in Scenario 1 and zero-hit runs in Scenario 2.</li>
+    </ul>
+  </div>
+  <div class="bench">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-ismode="unbounded">Scenario 1: Unbounded $x^{-1/2}e^{-x}$</button>
+        <button type="button" data-ismode="rare">Scenario 2: Rare event $P(Z \ge 4)$</button>
+      </div>
+      <div class="eq" id="isFormula"></div>
+      <label for="isLam" id="isLamLab" style="display:none"><span>Shifted Exp rate $\lambda$ (support $[4, \infty)$)</span><output id="isLamv">1.0</output></label>
+      <input type="range" id="isLam" min="0.3" max="6.0" step="0.1" value="1.0" style="display:none">
+      <label for="isN"><span>Samples per run $n$</span><output id="isNv">1000</output></label>
+      <input type="range" id="isN" min="200" max="3000" step="200" value="1000">
+      <div class="btns"><button type="button" id="isRun">Run 200 experiments</button></div>
+      <div class="verdict" id="isVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Exact value</div><div class="v" id="isExact"></div></div>
+        <div class="stat"><div class="k">Plain MC mean &plusmn; SD</div><div class="v" id="isPlain" style="color:var(--org)"></div></div>
+        <div class="stat"><div class="k">Importance mean &plusmn; SD</div><div class="v" id="isImp" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k" id="isStat4k">Extreme values ($g &gt; 50$)</div><div class="v" id="isStat4v"></div></div>
+      </div>
+      <div class="fig" id="isFig"><svg></svg></div>
+      <div class="key" id="isKey"></div>
+    </div>
+  </div>
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Ordinary IS &amp; Self-Normalized IS (SNIS)</span><span class="tag">Week 7 Discussion · HW7 Q1</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+# 1) Unbounded integrand: Integral_0^1 x^(-1/2)*exp(-x) dx via Beta(1/2, 1)
+x_beta &lt;- rbeta(n, shape1 = 0.5, shape2 = 1)
+is_unbounded &lt;- mean(2 * exp(-x_beta))
+
+# 2) Rare event: P(Z &gt;= 4) via shifted Exp(rate = 1) on [4, Inf)
+x_shift &lt;- rexp(n, rate = 1) + 4
+is_rare &lt;- mean(dnorm(x_shift) / dexp(x_shift - 4, rate = 1))
+
+# 3) SNIS with unnormalized target kernel f_tilde(x) = exp(-0.5 * x^2) * (1 + 0.5 * x^2)
+x_snis &lt;- rnorm(n, 0, sd = 1.5)
+w_tilde &lt;- exp(-0.5 * x_snis^2) * (1 + 0.5 * x_snis^2) / dnorm(x_snis, 0, 1.5)
+snis_est &lt;- sum(w_tilde * x_snis^2) / sum(w_tilde)
+ess &lt;- sum(w_tilde)^2 / sum(w_tilde^2)
+c(unbounded_est = is_unbounded, rare_est = is_rare, snis_x2 = snis_est, ess = ess)</code></pre></div>
+  </details>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Practice Problems (Similar to HW #6 Q3 &amp; HW #7 Q1)</h2>
+  <p class="lede">Practice verifying finite-variance tail integrals, working with unnormalized targets via SNIS, and taming singularities.</p>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 6.1: Light-Tailed Proposal Trap ($N(0,1)$ vs. $t_\nu$ for $E_{t_3}[X^2]$)</h4>
+      <p class="goal"><b>Overarching goal:</b> Determine why a proposal with full support $\mathbb{R}$ can still fail catastrophically with infinite variance when estimating $\theta = E_f[X^2] = 3$ for $X \sim t_3$.</p>
+      <ol class="parts">
+        <li>Write the finite-variance integral $\int_{-\infty}^{\infty} \frac{g(x)^2 f(x)^2}{p(x)}\,dx$ with $g(x) = x^2$ and $f(x) \propto (1 + x^2/3)^{-2} \sim |x|^{-4}$.</li>
+        <li>Evaluate the tail behavior of the integrand when $p(x) = \phi(x)$ (Standard Normal). Why does variance blow up?</li>
+        <li>Suppose instead $p(x)$ is a Student-$t_\nu$ density ($p(x) \sim |x|^{-(\nu + 1)}$). Find the values of $\nu &gt; 0$ for which $\frac{x^4 f(x)^2}{p(x)}$ is integrable in the tails.</li>
+        <li>In R (`n = 2000`, `200` replicates), compare the empirical mean, SD, and max-estimate spike across $p = N(0,1)$, $p = t_2$, and $p = \text{Cauchy}$ ($t_1$).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Plugging $g(x) = x^2$ and $f(x) \propto (1 + x^2/3)^{-2}$ into the second-moment integral gives $\int_{-\infty}^\infty \frac{x^4 f(x)^2}{p(x)}\,dx$, where as $|x| \to \infty$, $f(x) \sim |x|^{-4}$ so $g(x)^2 f(x)^2 \sim x^4 \cdot |x|^{-8} = |x|^{-4}$.</p>
+        <p><b>(b)</b> Dividing by the Normal density $p(x) = \phi(x) \propto e^{-x^2/2}$ flips the exponent positive: $\frac{x^4 f(x)^2}{p(x)} \sim |x|^{-4} e^{+x^2/2} \to +\infty$ exponentially fast in the tails. Even though Normal covers all of $\mathbb{R}$, rare tail draws produce astronomical importance ratios $f(X)/p(X)$ and infinite variance.</p>
+        <p><b>(c)</b> Using a Student-$t_\nu$ proposal with polynomial tail decay $p(x) \sim |x|^{-(\nu + 1)}$ gives integrand $\frac{x^4 f(x)^2}{p(x)} \sim |x|^{-4} / |x|^{-(\nu + 1)} = |x|^{\nu - 3}$. Since $\int_1^\infty x^{\nu - 3}\,dx &lt; \infty \iff \nu - 3 &lt; -1 \iff \nu &lt; 2$, we need strictly heavier tails than $t_2$. Thus $t_2$ still diverges logarithmically, while Cauchy ($t_1$) gives finite variance.</p>
+        <p><b>(d)</b> Running $200$ replicates in R demonstrates wildly erratic max spikes and inflated SD under Normal and $t_2$, whereas Cauchy ($t_1$) produces a steady estimate near $3.0$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 2000
+run_is &lt;- function(rp, dp) replicate(200, { x &lt;- rp(n); mean(x^2 * dt(x, 3) / dp(x)) })
+rbind(Normal = c(mean = mean(e1 &lt;- run_is(rnorm, dnorm)), sd = sd(e1), max = max(e1)),
+      t2     = c(mean = mean(e2 &lt;- run_is(function(m) rt(m,2), function(x) dt(x,2))), sd = sd(e2), max = max(e2)),
+      Cauchy = c(mean = mean(e3 &lt;- run_is(rcauchy, dcauchy)), sd = sd(e3), max = max(e3)))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 6.2: Self-Normalized IS (SNIS) &amp; Overshooting a Shift</h4>
+      <p class="goal"><b>Overarching goal:</b> Handle unnormalized target densities (like HW #7 Q1) via SNIS, and see how shifting a proposal too far into the tail hurts efficiency.</p>
+      <ol class="parts">
+        <li>Suppose $f(x) = q(x)/Z_q$ where $Z_q = \int q(x)\,dx$ is unknown, and define unnormalized weights $w_i = q(X_i)/p(X_i)$ for $X_i \stackrel{\text{iid}}{\sim} p$. Show that $\frac{1}{n}\sum w_i \to Z_q$ and $\frac{1}{n}\sum w_i g(X_i) \to Z_q E_f[g(X)]$.</li>
+        <li>Explain why $\hat{\theta}_{\text{SNIS}} = \frac{\sum w_i g(X_i)}{\sum w_i}$ avoids $Z_q$, and state one pro and one con vs. ordinary IS.</li>
+        <li>For estimating $P(Z \ge 3.5)$ under $Z \sim N(0,1)$ with shifted proposal $N(\mu, 1)$, predict what happens when $\mu = 7.0$ overshoots the boundary $3.5$.</li>
+        <li>Compare $\mu = 0$ (Plain MC), $\mu = 3.5$, and $\mu = 7.0$ in R (`n = 1000`, `200` replicates).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Under $X_i \sim p$, $E_p[w_i] = \int \frac{q(x)}{p(x)}p(x)\,dx = \int q(x)\,dx = Z_q$, and $E_p[w_i g(X_i)] = \int \frac{q(x)}{p(x)}g(x)p(x)\,dx = Z_q \int g(x)f(x)\,dx = Z_q E_f[g(X)]$. By the Law of Large Numbers, both sample averages converge to these expectations.</p>
+        <p><b>(b)</b> Taking the ratio $\hat{\theta}_{\text{SNIS}} = \frac{\frac{1}{n}\sum w_i g(X_i)}{\frac{1}{n}\sum w_i}$ cancels $Z_q$ top and bottom, converging to $\frac{Z_q E_f[g(X)]}{Z_q} = E_f[g(X)]$. <i>Pro:</i> works effortlessly when normalizing constants of $f$ or $p$ are unknown. <i>Con:</i> dividing two random averages introduces a slight $O(1/n)$ finite-sample bias.</p>
+        <p><b>(c)</b> At $\mu = 7.0$, almost all proposal draws fall near $7.0$ where target $N(0,1)$ density is minuscule ($w \approx 0$). Meanwhile, any rare draw landing back near the boundary $3.5$ receives an enormous likelihood ratio $e^{-\frac{1}{2}(x^2 - (x-7)^2)} \propto e^{7x - 24.5}$, spiking variance far higher than placing the proposal peak right near the threshold $\mu = 3.5$.</p>
+        <p><b>(d)</b> Comparing $\mu = 0, 3.5, 7.0$ in R confirms $\mu = 3.5$ delivers tiny relative RMSE while both $\mu = 0$ (Plain MC) and $\mu = 7.0$ (overshot) suffer poor precision.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); exact &lt;- pnorm(3.5, lower.tail = FALSE)
+shift_is &lt;- function(mu, n = 1000) {
+  est &lt;- replicate(200, { x &lt;- rnorm(n, mu, 1); mean((x &gt;= 3.5) * dnorm(x) / dnorm(x, mu, 1)) })
+  c(mean = mean(est), sd = sd(est), rel_rmse = sqrt(mean((est - exact)^2)) / exact)
+}
+rbind(mu_0 = shift_is(0), mu_3.5 = shift_is(3.5), mu_7.0 = shift_is(7.0))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 6.3: Unbounded Integrand Drill ($\int_0^1 x^{-2/3}\cos(x)\,dx$)</h4>
+      <p class="goal"><b>Overarching goal:</b> Cancel a singularity at $x = 0$ by choosing a matching Beta proposal density.</p>
+      <ol class="parts">
+        <li>Show why Plain MC with $U \sim \text{Unif}(0,1)$ has infinite variance for $g(U) = U^{-2/3}\cos(U)$ (check $E[g(U)^2]$).</li>
+        <li>Find the normalized $\text{Beta}(1/3, 1)$ PDF $p(x) = \frac{1}{B(1/3, 1)} x^{1/3 - 1}(1-x)^0$ on $(0, 1)$.</li>
+        <li>Simplify the importance ratio $\frac{g(x)f(x)}{p(x)}$ and show it is bounded on $(0, 1]$.</li>
+        <li>Compare Plain MC vs. $\text{Beta}(1/3, 1)$ IS in R (`n = 1000`, `300` replicates).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Checking the second moment under $U \sim \text{Unif}(0,1)$, $E[g(U)^2] = \int_0^1 u^{-4/3}\cos^2(u)\,du$. Because $\cos(u) \approx 1$ near $0$ and $\int_0^1 u^{-4/3}\,du = [-3u^{-1/3}]_0^1 = +\infty$, Plain MC has infinite variance (draws very close to $0$ cause erratic jumps).</p>
+        <p><b>(b)</b> For $\text{Beta}(1/3, 1)$, the normalizing constant is $B(1/3, 1) = \int_0^1 x^{-2/3}\,dx = [3x^{1/3}]_0^1 = 3$, giving normalized proposal density $p(x) = \frac{1}{3} x^{-2/3}$ on $(0, 1)$.</p>
+        <p><b>(c)</b> Plugging in $f(x) = 1$, the importance ratio simplifies algebraically: $\frac{g(x) f(x)}{p(x)} = \frac{x^{-2/3}\cos(x)}{\frac{1}{3} x^{-2/3}} = 3\cos(x)$. Notice the singular $x^{-2/3}$ term cancels out identically, leaving a smooth function bounded inside $[3\cos(1), 3] \approx [1.62, 3.00]$.</p>
+        <p><b>(d)</b> Comparing Plain MC vs. $\text{Beta}(1/3, 1)$ IS across $300$ R replicates confirms IS drops SD dramatically while accurately estimating $\int_0^1 x^{-2/3}\cos(x)\,dx$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+plain &lt;- replicate(300, { u &lt;- runif(n); mean(u^(-2/3) * cos(u)) })
+imp   &lt;- replicate(300, { x &lt;- rbeta(n, 1/3, 1); mean(3 * cos(x)) })
+c(plain_sd = sd(plain), imp_sd = sd(imp), exact = integrate(function(x) x^(-2/3)*cos(x), 0, 1)$value, imp_mean = mean(imp))</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="05-variance-reduction.html">← Previous: 5. MC Variance Reduction</a>
+  <a href="../index.html">All Modules</a>
+  <a href="07-bayesian-coverage.html">Next: 7. Bayesian Statistics →</a>
+</nav>
+
+<script>
+{
+let isMode = 'unbounded';
+function setupIs() {
+  const rare = isMode === 'rare';
+  $('isLamLab').style.display = rare ? 'flex' : 'none'; $('isLam').style.display = rare ? 'block' : 'none';
+  $('isFormula').innerHTML = rare
+    ? `$P(Z \\ge 4) = E_p\\!\\left[\\frac{\\phi(X)}{\\lambda e^{-\\lambda(X - 4)}}\\right], \\quad X \\sim 4 + \\text{Exp}(\\lambda)$`
+    : `$\\int_0^1 x^{-1/2} e^{-x}\\,dx, \\quad p(x) = \\frac{1}{2\\sqrt{x}} \\;\\bigl(\\text{Beta}(\\tfrac{1}{2}, 1)\\bigr) \\implies \\text{ratio} = 2e^{-x}$`;
+  typeset($('isFormula'));
+}
+function runIS() {
+  const n = +$('isN').value, lam = +$('isLam').value;
+  $('isNv').textContent = n; $('isLamv').textContent = lam.toFixed(1);
+  if (isMode === 'unbounded') {
+    const exact = Math.sqrt(Math.PI) * erf(1), plain = [], imp = [];
+    let spikes = 0, maxVal = 0;
+    for (let r = 0; r < 200; r++) {
+      let sp = 0, si = 0;
+      for (let i = 0; i < n; i++) {
+        const u = Math.random();
+        const gv = Math.exp(-u) / Math.sqrt(u);
+        if (gv > 50) spikes++;
+        if (gv > maxVal) maxVal = gv;
+        sp += gv;
+        si += 2 * Math.exp(-u * u);
+      }
+      plain.push(sp / n); imp.push(si / n);
+    }
+    $('isExact').textContent = exact.toFixed(4);
+    $('isPlain').textContent = `${mean(plain).toFixed(3)} ± ${sd(plain).toFixed(3)}`;
+    $('isImp').textContent = `${mean(imp).toFixed(4)} ± ${sd(imp).toFixed(4)}`;
+    $('isStat4k').textContent = 'Extreme Plain values (g > 50)';
+    $('isStat4v').textContent = `${spikes} (max ${Math.round(maxVal).toLocaleString()})`;
+    $('isStat4v').style.color = spikes > 0 ? 'var(--bad)' : '';
+    $('isVerdict').className = 'verdict good';
+    $('isVerdict').textContent = `Plain $\\text{Unif}(0,1)$ has infinite variance: ${spikes} draws near $x = 0$ spiked above $50$ (max $${maxVal.toFixed(0)}$). $\\text{Beta}(1/2, 1)$ cancels the singularity so the ratio $2e^{-x}$ is strictly bounded in $[2e^{-1}, 2]$.`;
+    const gPts = [], pPts = [];
+    for (let k = 2; k <= 100; k++) { const x = k / 100; gPts.push([x, Math.min(6, Math.exp(-x) / Math.sqrt(x))]); pPts.push([x, Math.min(6, 0.5 / Math.sqrt(x))]); }
+    plot($('isFig'), { x: [0, 1], y: [0, 6], yt: [0, 2, 4, 6], xt: [0, 0.25, 0.5, 0.75, 1], xl: 'x ∈ (0, 1]', series: [{pts: gPts, c: 'var(--org)', w: 2.5}, {pts: pPts, c: 'var(--ind)', dash: true, w: 2.4}] });
+    $('isKey').innerHTML = `<span style="color:var(--org)">Solid orange: $|g(x)|f(x) = x^{-1/2}e^{-x}$ (unbounded)</span><span style="color:var(--ind)">Dashed indigo: Proposal $p(x) = \\frac{1}{2\\sqrt{x}}$</span>`;
+  } else {
+    const exact = 1 - normCDF(4), plain = [], imp = []; let zeros = 0;
+    for (let r = 0; r < 200; r++) {
+      let sp = 0, si = 0;
+      for (let i = 0; i < n; i++) { if (rn() >= 4) sp++; const x = 4 + rexp(lam); si += normPDF(x) / (lam * Math.exp(-lam * (x - 4))); }
+      if (sp === 0) zeros++; plain.push(sp / n); imp.push(si / n);
+    }
+    $('isExact').textContent = exact.toExponential(2);
+    $('isPlain').textContent = `${mean(plain).toExponential(1)}`;
+    $('isImp').textContent = `${mean(imp).toExponential(2)} ± ${sd(imp).toExponential(1)}`;
+    $('isStat4k').textContent = 'Plain runs = 0';
+    $('isStat4v').textContent = `${zeros} / 200`;
+    $('isStat4v').style.color = '';
+    $('isVerdict').className = 'verdict good';
+    $('isVerdict').textContent = `${zeros}/200 plain MC runs gave $\\hat{\\theta} = 0$ (uninformative). Shifted $\\text{Exp}(${lam.toFixed(1)}, \\eta = 4)$ concentrates all samples on $[4, \\infty)$.`;
+    const pPts = [], fPts = [];
+    for (let k = 0; k <= 80; k++) { const x = 4 + 3 * k / 80; pPts.push([x, lam * Math.exp(-lam * (x - 4))]); fPts.push([x, normPDF(x) * 10000]); }
+    plot($('isFig'), { x: [4, 7], y: [0, Math.max(1.2, lam * 1.05)], yt: [0, 0.5, 1, 2, 4].filter(v => v <= Math.max(1.2, lam*1.05)), xt: [4, 5, 6, 7], xl: 'Tail region x ≥ 4', series: [{pts: pPts, c: 'var(--ind)', w: 2.5}, {pts: fPts, c: 'var(--org)', dash: true, w: 2.2}] });
+    $('isKey').innerHTML = `<span style="color:var(--ind)">Indigo: Shifted Exp proposal $p(x)$</span><span style="color:var(--org)">Dashed orange: $10{,}000 \\times N(0,1)$ tail density</span>`;
+  }
+  typeset($('isVerdict')); typeset($('isKey')); typeset($('isStat4k'));
+}
+document.querySelectorAll('[data-ismode]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-ismode]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); isMode = b.dataset.ismode; setupIs(); runIS();
+}));
+$('isLam').addEventListener('input', runIS); $('isN').addEventListener('input', runIS); $('isRun').addEventListener('click', runIS);
+setupIs(); runIS();
+}
+</script>
+</body>
+</html>

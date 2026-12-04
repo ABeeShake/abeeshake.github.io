@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../assets/uq-lab.css">
 <script src="../assets/uq-core.js" defer></script>
 <script src="../assets/uq-lab.js" defer></script>
+<script src="../assets/uq-methods.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -20,7 +21,7 @@
       <a href="../research.html" aria-current="page">Research</a>
       <a href="../teaching.html">Teaching</a>
       <a href="../projects/index.html">Projects</a>
-      <a href="../music.html">Music</a>
+      <!-- <a href="../music.html">Music</a> -->
     </nav>
   </div>
 </header>
@@ -34,27 +35,31 @@
 
     <div class="uq-lab"></div>
 
-    <h2>What you're seeing</h2>
+    <h2>Why stopping times break standard guarantees</h2>
+    <p>The interactive simulation above isolates the core distinction between fixed-time coverage, long-run average coverage, and stopping-time validity (<i>P</i>(<i>Y<sub>τ</sub></i> ∉ PI<sub><i>τ</i></sub>) ≤ α for every stopping time <i>τ</i>):</p>
     <ul class="entries">
-      <li><strong>The top chart</strong> shows a single stream: grey dots are a forecaster's errors, and each coloured pair of lines is one method's interval, stated before the next error arrives. The circles mark the error each method is judged on when monitoring stops under your chosen rule.</li>
-      <li><strong>The bottom chart</strong> repeats that a thousand times or more. Each dot is how often a method covered the truth at the moment of stopping; the dashed line is the 90% promise. Every stopping rule here only uses information available before the next error is revealed, so it is a fair rule, not hindsight.</li>
-      <li><strong>Things to try:</strong> pick <em>Autocorrelated</em> and <em>Right after a large error</em>. ACI still covers 90% of all steps, but at the stopping time every method falls far short, because large errors come in streaks. Then pick <em>Stable</em> data: the time-uniform method holds at every stopping rule, but its intervals are roughly 30% wider. Under <em>Drift</em>, stopping <em>when the interval looks narrow</em> catches conformal at its worst.</li>
+      <li><strong>Split conformal:</strong> uses the (1 − α) quantile of past errors with a finite-sample correction. Valid at any fixed time under exchangeability, but cannot adapt to volatility clustering or drift.</li>
+      <li><strong>Adaptive conformal inference (ACI):</strong> updates its target quantile after each hit or miss to control the long-run average miss fraction, which does not prevent high conditional miss rates immediately after large shocks.</li>
+      <li><strong>Time-uniform PAC:</strong> picks an order statistic with α-spending so all intervals simultaneously hold ≥ 1 − α population content with high probability when scores are i.i.d.—illustrating that time-uniformity without a dynamic model breaks under autocorrelation or non-stationarity.</li>
     </ul>
 
-    <h2>The three methods</h2>
+    <h2>Method: e-process confidence sequences for volatile series</h2>
+    <p>To achieve stopping-time validity on dependent, heteroskedastic data without assuming exchangeability or stationarity, we model the series as a location–scale recursion <i>Y<sub>t</sub></i> = <i>m<sub>t</sub></i>(θ<sub>loc</sub>) + σ<sub><i>t</i></sub>(θ<sub>scale</sub>)<i>Z<sub>t</sub></i>, where σ<sub><i>t</i></sub><sup>2</sup> follows a forecast-error GARCH(1,1) recursion in observable residuals and <i>Z<sub>t</sub></i> is only assumed conditionally unimodal with mean 0, unit variance, and fourth moment at most <i>K</i>—with a conditional law allowed to change at every step.</p>
     <ul class="entries">
-      <li><strong>Conformal:</strong> uses the 90th percentile of all past errors, with a small finite-sample correction. Exactly valid at any fixed time when errors are exchangeable, but it can't adapt when they aren't.</li>
-      <li><strong>Adaptive conformal inference (ACI):</strong> raises its level after a miss and lowers it after a hit (Gibbs and Candès). This guarantees 90% coverage on average over the long run under arbitrary shifts, but says nothing about any particular moment.</li>
-      <li><strong>Time-uniform PAC:</strong> chooses an order statistic so that, with 95% probability, <em>every</em> interval it ever produces covers at least 90% of the error distribution simultaneously. When errors are i.i.d., that makes any stopping rule safe. The price is wider intervals, a short stretch of infinite intervals at the start, and no protection once the data stop being i.i.d.</li>
+      <li><strong>Unimodal multiplier &amp; LP betting constants:</strong> By the Vysochanskij–Petunin inequality, any unimodal law yields a finite-sample interval multiplier <i>q</i>(α′) = √(4 / (9α′)). To eliminate candidate scale parameters that overstate volatility, we compute worst-case truncated second-moment constants <i>c<sub>U</sub></i>(<i>M</i>) = inf<sub><i>P</i>∈𝒰<sub><i>K</i></sub></sub> E<sub><i>P</i></sub>[min(<i>Z</i><sup>2</sup>, <i>M</i>)] once by linear programming over Khintchine mixtures.</li>
+      <li><strong>Decoupled location–scale construction:</strong> Because the GARCH recursion runs on the forecaster's predictable residuals rather than unobserved true residuals, scale certification is independent of location uncertainty, which enters only as a slack term on the current step.</li>
+      <li><strong>Predictable variance covariates:</strong> Exogenous signals such as realized variance or clinical event indicators enter as a predictable multiplicative index <i>v<sub>t</sub></i>, preserving stopping-time validity for any learner.</li>
+      <li><strong>Theoretical &amp; evaluation tools:</strong> Proofs pair nonnegative supermartingales and Ville's inequality with numeraire/KL rate-function duality to derive a cube-root width law under volatility drift; empirical pipelines evaluate stopping-time risk across volatility regimes, financial value-at-risk backtesting, and interleaved 30-minute glucose streams.</li>
     </ul>
-    <p>Being valid at stopping times, adapting to change and staying narrow pull against each other. Finding methods that manage all three is the open problem this project works on.</p>
 
-    <h2>About the demo</h2>
-    <p>The settings follow the project's simulation study: 1,000 steps, the first 100 used only as warm-up, a 90% target, a 95% confidence level for the time-uniform guarantee and ACI step size 0.01. Everything runs in your browser.</p>
-    <!-- Add a link to the paper or preprint here when it's ready. -->
+    <div class="uq-unimodal-viz"></div>
+    <div class="uq-box-viz"></div>
+
+    <h3 style="margin-top:28px">Prediction Intervals Valid at Every Stopping Time for Volatile Time Series</h3>
+    <p class="meta-line"><strong>Abhishek Devarajan</strong>, Xiaowu Dai, Lawrence Dzhandzhugazov, Veninka Supara · Working paper</p>
   </div>
 </main>
 
-<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated November 2026</div></footer>
+<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div></footer>
 </body>
 </html>

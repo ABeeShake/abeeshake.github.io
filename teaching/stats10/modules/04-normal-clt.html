@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Normal Distribution &amp; CLT — Stats 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 5: Normal Distribution &amp; CLT</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Normal Calculations &amp; the Central Limit Theorem</h1>
+      <p class="lede">Exact probabilities via <code>pnorm()</code> and percentiles via <code>qnorm()</code> bridge into the Central Limit Theorem: why sample proportions $\hat{p}$ cluster normally around $p$ with standard error $\sqrt{p(1-p)/n}$.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 4, we solve Normal tail/quantile exercises and draw $M = 1{,}000$ samples of size $n = 30$ from <code>pawnee.csv</code> to compare simulated $\hat{p}$ histograms against the CLT prediction $\mathcal{N}(p, \sqrt{p(1-p)/n})$.</p>
+          <div class="eq">$$\hat{p} \approx \mathcal{N}\!\left(p,\; \sqrt{\frac{p(1-p)}{n}}\right) \quad \text{when } np \ge 10 \text{ and } n(1-p) \ge 10$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Forward lookup:</b> <code>pnorm(x, mean, sd)</code> gives $P(X \le x)$; add <code>lower.tail = FALSE</code> for $P(X &gt; x)$.</li>
+<li><b>Inverse lookup:</b> <code>qnorm(q, mean, sd)</code> gives the cutoff with area $q$ to the left.</li>
+<li><b>CLT simulation:</b> Draw $M$ samples in a <code>for</code> loop with <code>set.seed()</code> placed <i>outside</i> the loop.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Success–failure condition:</b> Both $np \ge 10$ and $n(1-p) \ge 10$ are needed for the Normal approximation to match the histogram smoothly.</li>
+<li><b>Independence / 10% rule:</b> Sampling without replacement behaves like i.i.d. draws when $n \le 0.10 N$.</li>
+          </ul>
+          <div class="callout"><b>Lab 4 insight:</b> When $p$ is small (like a rare health issue) and $n = 30$, $np &lt; 10$ causes visible gaps and skew in the simulated histogram of $\hat{p}$!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Averaging $n$ random 0/1 indicators cancels individual spikes: the center stays fixed at $p$, while the spread shrinks like $1/\sqrt{n}$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Central Limit Theorem Simulator for Sample Proportions</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Set $p = 0.15, n = 30$:</b> Notice $\min(np, n(1-p)) = 4.5 &lt; 10$, leaving discrete spikes and slight right skew.</li>
+<li><b>Increase $n$ to 120:</b> Watch the histogram tighten ($\text{SD} \propto 1/\sqrt{n}$) and snap onto the orange CLT curve.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="clt-sampling"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Normal Tail Probabilities &amp; Pawnee Sampling Loop</span><span class="tag">Lab 4</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Normal probabilities &amp; quantiles
+pnorm(65, mean = 69, sd = 2.8)
+pnorm(75, mean = 69, sd = 2.8, lower.tail = FALSE)
+qnorm(1 - 0.0025, mean = 69, sd = 2.8)
+
+# Sampling distribution of p_hat (Lab 4)
+pawnee &lt;- read.csv(&quot;pawnee.csv&quot;)
+n &lt;- 30; N &lt;- nrow(pawnee); M &lt;- 1000
+phats &lt;- numeric(M)
+set.seed(123)
+for (i in seq_len(M)) {
+  idx &lt;- sample(N, size = n)
+  phats[i] &lt;- mean(pawnee$New_hlth_issue[idx] == &quot;Y&quot;)
+}
+hist(phats, prob = TRUE)
+curve(dnorm(x, mean(phats), sd(phats)), add = TRUE)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice pnorm/qnorm calculations and CLT standard error checks.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 4.1: Normal Percentiles &amp; Between-Bounds</h4>
+          <p class="goal"><b>Goal:</b> Translate word problems into pnorm() and qnorm() calls.</p>
+          <ol class="parts"><li>Adult male height is $\mathcal{N}(69, 2.8^2)$ inches. Write R expressions for $P(66 &lt; X &lt; 72)$ and the height cutoff for the tallest $0.25\%$.</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Between-bounds uses subtraction: <code>pnorm(72, 69, 2.8) - pnorm(66, 69, 2.8)</code> ($\approx 0.716$). Tallest $0.25\%$ means $99.75\%$ are shorter: <code>qnorm(0.9975, 69, 2.8)</code> ($\approx 76.86$ in).</p></div></details>
+        </div>
+
+        <div class="prob">
+          <h4>Problem 4.2: Why Theory Predicted a Tighter Curve</h4>
+          <p class="goal"><b>Goal:</b> Compare simulated SD of $\hat{p}$ to $\sqrt{p(1-p)/n}$.</p>
+          <ol class="parts"><li>In a population of size $N = 541$ with $p = 0.14$, we draw $M = 1{,}000$ samples of size $n = 30$. Does $n = 30$ satisfy the CLT rule of thumb? What should $\text{SD}(\hat{p})$ be?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $np = 30(0.14) = 4.2 &lt; 10$, so the Normal approximation is rough (skewed/discrete). Theoretical $\text{SD}(\hat{p}) = \sqrt{0.14(0.86)/30} \approx 0.0634$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-probability-bayes.html">← Module 3: Probability, Bayes' Rule &amp; Simulation</a>
+    <a href="05-ci-htest.html">Module 5: Confidence Intervals &amp; z-Tests →</a>
+  </nav>
+</body>
+</html>

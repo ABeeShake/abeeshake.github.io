@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Floating-Point Arithmetic &amp; Precision — Stats 102A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 5: Floating-Point Arithmetic &amp; Precision</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. IEEE Floating-Point Representation &amp; Numerical Precision</h1>
+      <p class="lede">Computers store real numbers in finite binary scientific notation. Understanding sign, biased exponents, normalized vs. denormalized modes, and rounding error prevents subtle numerical bugs.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Following our HW 5 Discussion notes on mini-floating-point numbers, we decode bit strings into $(-1)^s \cdot (1 + m) \cdot 2^{e - \text{bias}}$, handle special exponents ($0$ for denormalized, all $1$s for <code>Inf</code>/<code>NaN</code>), and examine precision loss.</p>
+          <div class="eq">$$\text{bias} = 2^{n-1} - 1, \qquad x = (-1)^s \times (1.\text{mantissa})_2 \times 2^{\text{exponent} - \text{bias}}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Normalized mode ($0 &lt; e &lt; 2^n - 1$):</b> Implicit leading <code>1</code> before the binary point; exponent is $e - \text{bias}$.</li>
+<li><b>Denormalized mode ($e = 0$):</b> Implicit leading bit becomes <code>0</code> and exponent is fixed at $1 - \text{bias}$ (allowing gradual underflow down to $0$).</li>
+<li><b>Special values ($e = 2^n - 1$):</b> All mantissa bits $0 \implies \pm\text{Inf}$; any mantissa bit $1 \implies \text{NaN}$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Never test exact float equality:</b> Use <code>abs(a - b) &lt; tol</code> or <code>all.equal(a, b)</code> instead of <code>a == b</code>.</li>
+          </ul>
+          <div class="callout"><b>HW 5 example (4 exp bits, bias = 7):</b> <code>0 0100 11000</code> has $s=0$, $e=4$ ($4 - 7 = -3$), or for $3.5 = 1.11_2 \times 2^1$: $e = 1 + 7 = 8 = 1000_2$, giving <code>0 1000 11000</code>.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Because only $m$ fractional bits are stored, the spacing between consecutive representable floats doubles every time the power of 2 increments—dense near $0$, coarse at large magnitudes.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Interactive 8-Bit Mini-Floating-Point Decoder</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Click individual bits:</b> Toggle the sign bit (orange), 4 exponent bits (indigo, bias = 7), or 3 mantissa bits and watch the binary formula and number-line ticks update live.</li>
+<li><b>Try the presets:</b> Compare normal numbers (<code>3.5</code>) against <b>Denormalized</b>, <b>+Inf</b>, and <b>NaN</b>.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="minifloat"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Testing Floating-Point Precision &amp; Machine Epsilon in R</span><span class="tag">HW 5 Discussion</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>0.1 + 0.2 == 0.3          # FALSE!
+all.equal(0.1 + 0.2, 0.3) # TRUE
+.Machine$double.eps       # ~2.22e-16 (spacing at 1.0)
+1 + 1e-16 == 1            # TRUE (underflows machine epsilon)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Encode and decode mini-floating-point bit patterns by hand.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 3.1: Encoding &amp; Decoding Mini-Floats</h4>
+          <p class="goal"><b>Goal:</b> Convert between decimal values and (sign, exponent, mantissa) bit strings.</p>
+          <ol class="parts"><li>With $n = 4$ exponent bits ($\text{bias} = 7$) and $m = 5$ mantissa bits, decode <code>0 1010 00111</code>.</li>
+<li>Encode $-2.5$ in the same $(1, 4, 5)$ format.</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $s=0$ ($+$), $e = 1010_2 = 10 \implies$ power $10 - 7 = 3$. Mantissa $00111_2 = 7/32$. Value $= (1 + 7/32) \times 2^3 = 39/32 \times 8 = 9.75$.</p>
+<p><b>(b)</b> $2.5 = 2 + 0.5 = 10.1_2 = 1.01_2 \times 2^1$. Sign $s=1$, $e = 1 + 7 = 8 = 1000_2$, mantissa $01000$: <code>1 1000 01000</code>.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-tidy-regex.html">← Module 2: Tidy Data, dplyr, Scraping &amp; Regex</a>
+    <a href="04-root-finding.html">Module 4: Root-Finding Algorithms →</a>
+  </nav>
+</body>
+</html>

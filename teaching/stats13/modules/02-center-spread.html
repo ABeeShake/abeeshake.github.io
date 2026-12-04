@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Center, Spread &amp; Skewness — Stats 13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 13 Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 4: Center, Spread &amp; Skewness</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Center, Spread &amp; Skewness in Health Data</h1>
+      <p class="lede">Biological variables like hospital stay length, blood markers, and income are rarely symmetric. Knowing how skewness affects variance and IQR keeps data summaries honest.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Based on Homework 1 Concepts, we connect the algebraic formulas for sample mean, variance $s^2$, median, and IQR to histograms of symmetric, right-skewed, and left-skewed distributions.</p>
+          <div class="eq">$$s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2, \qquad \text{IQR} = Q_3 - Q_1$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Mean &amp; Variance:</b> Variance averages squared deviations from $\bar{x}$ (dividing by $n-1$). Because it uses $\bar{x}$, pair mean with variance/SD.</li>
+<li><b>Median &amp; IQR:</b> Split sorted data at the median to find $Q_1$ and $Q_3$ (for odd $n$, include the median in both halves; for even $n$, exclude it). Pair median with IQR.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Direction of skew:</b> Right-skewed tails pull $\bar{x} &gt; \text{median}$; left-skewed tails pull $\bar{x} &lt; \text{median}$.</li>
+          </ul>
+          <div class="callout"><b>Why $n - 1$?</b> Dividing by $n-1$ (degrees of freedom) corrects the slight downward bias from measuring deviations around the sample mean $\bar{x}$ instead of the true $\mu$.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Because variance squares every distance from the mean, a point 4 times farther out gets $4^2 = 16$ times the weight! IQR looks only at the middle 50% of ranks.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Skewness, Outliers &amp; Center/Spread Pairing</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide skewness &amp; outliers:</b> Verify directly that $\bar{x} &gt; \text{median}$ under right skew and watch SD explode relative to IQR.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="skew-center"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Visualizing Mean vs. Median Under Skewness</span><span class="tag">HW 1 Concepts</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(100)
+y_sym  &lt;- rnorm(1000, mean = 0, sd = 5)
+y_skew &lt;- rnorm(1000, 0, 5) + 20 * rbinom(1000, 1, 0.2)
+
+hist(y_skew, main = &quot;Right-Skewed Data&quot;)
+abline(v = median(y_skew), col = &quot;red&quot;, lwd = 2)
+abline(v = mean(y_skew), col = &quot;blue&quot;, lty = 2, lwd = 2)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Compute IQR by hand and reason about skewed clinical measurements.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 2.1: Computing Median &amp; IQR by Hand</h4>
+          <p class="goal"><b>Goal:</b> Apply the odd vs. even median-splitting rule cleanly.</p>
+          <ol class="parts"><li>Given sorted measurements $\{4, 7, 8, 10, 12, 15, 34\}$ ($n = 7$), find the median, $Q_1$, $Q_3$, and IQR.</li>
+<li>Compare SD and IQR intuition if $34$ were replaced by $94$.</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Median is $10$. Since $n=7$ is odd, include $10$ in both halves: lower $\{4,7,8,10\} \implies Q_1 = 7.5$; upper $\{10,12,15,34\} \implies Q_3 = 13.5$; $\text{IQR} = 13.5 - 7.5 = 6$.</p>
+<p><b>(b)</b> IQR stays at $6$, while SD jumps sharply.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-mosaic-data.html">← Module 1: Data Frames &amp; mosaic Notation</a>
+    <a href="03-binomial-testing.html">Module 3: Binomial &amp; Hypothesis Testing →</a>
+  </nav>
+</body>
+</html>

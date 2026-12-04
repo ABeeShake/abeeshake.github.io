@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 13 Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 13</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Introduction to Statistical Methods for the Life and Health Sciences — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 13 Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 13 labs and homework (Winter 2024 &amp; Fall 2024). Covers mosaic model notation, descriptive summaries for clinical data, Binomial tests, and simulation-based permutation and bootstrap inference.</p>
+      <div class="mod-grid">
+        
+        <a class="mod-card" href="modules/01-mosaic-data.html">
+          <div>
+            <div class="mnum">Module 01 · Lab 1 &amp; 2 · births.csv</div>
+            <h3>Data Frames &amp; mosaic Notation</h3>
+            <p>Index- and logic-based data frame subsetting alongside mosaic formula syntax y ~ group for conditional health statistics.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/02-center-spread.html">
+          <div>
+            <div class="mnum">Module 02 · HW 1 Concepts</div>
+            <h3>Center, Spread &amp; Skewness</h3>
+            <p>Why mean pairs with variance/SD and median pairs with IQR, plus visualizing skewed clinical distributions.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/03-binomial-testing.html">
+          <div>
+            <div class="mnum">Module 03 · Lab 2 &amp; HW 2</div>
+            <h3>Binomial &amp; Hypothesis Testing</h3>
+            <p>Bernoulli/Binomial distributions, setting up H0 vs Ha, computing p-values, and avoiding common p-value misinterpretations.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/04-bootstrap-permutation.html">
+          <div>
+            <div class="mnum">Module 04 · Lab 3 &amp; 4 · chocopie &amp; midterm</div>
+            <h3>Bootstrap &amp; Permutation Tests</h3>
+            <p>One-sample non-parametric bootstrap (chocopie.csv) and two-sample randomization tests (midterm.csv) using sample() and for loops.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b><code>mosaic</code> Formula Syntax</b></td><td><code>goal(y ~ x, data = df)</code></td><td>Unified interface for group means, histograms, and boxplots</td><td>Forgetting <code>~</code> or swapping response and grouping variable</td></tr>
+<tr><td><b>Mean/Var vs. Median/IQR</b></td><td>Symmetric vs. skewed clinical outcomes</td><td>Matches spread measure to center measure</td><td>Reporting SD on heavily skewed biological data</td></tr>
+<tr><td><b>Binomial Distribution</b></td><td>Fixed $n$, independent trials, constant $p$</td><td>Exact probabilities without large-sample approximations</td><td>Applying when trials are dependent or $n$ is random</td></tr>
+<tr><td><b>Permutation Test</b></td><td>Exchangeable groups under $H_0$</td><td>Distribution-free test of $H_0: \mu_1 = \mu_2$ via shuffling</td><td>Assuming it generalizes without a representative sample</td></tr>
+<tr><td><b>Non-Parametric Bootstrap</b></td><td>Representative i.i.d. sample of size $n$</td><td>Resamples <i>with replacement</i> from observed data</td><td>Resampling <i>without</i> replacement (gives zero variance!)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

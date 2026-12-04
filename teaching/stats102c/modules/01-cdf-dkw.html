@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 1: CDFs, Densities &amp; Quantile Functions — Stats 102C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/common.js"></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Module">
+  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 1 of 8: CDFs, Densities &amp; Quantiles</span></div>
+  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+</nav>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+  <h1>1. CDFs, PDF/PMFs &amp; Quantile Functions</h1>
+  <p class="lede">Every sampling algorithm in this course starts from how a distribution's density or mass function ($f_X$ or $p_X$) builds its cumulative distribution function $F_X(x) = P(X \le x)$, and how inverting $F_X$ gives the quantile function $Q(q) = F_X^{-1}(q)$.</p>
+
+  <div class="method-grid">
+    <div class="card">
+      <div class="sec-label">Overview</div>
+      <h3>What Problem Are We Solving?</h3>
+      <p>Before designing sampling algorithms, we need a precise way to link a random variable's local probabilities—its density $f_X(x)$ or probability mass function $p_X(k)$—to cumulative probabilities $F_X(x) = P(X \le x)$ and quantiles $Q(q) = F_X^{-1}(q)$.</p>
+      <p class="note"><b>What we already know &amp; why start here:</b> In probability, we are typically given $f_X$, $p_X$, or a closed-form $F_X$. Reading how $F_X$ and $Q$ mirror each other across $y = x$ lays the direct foundation for Inverse-CDF sampling in Module 2—every later algorithm solves cases where $F_X$ cannot be inverted explicitly.</p>
+      <div class="eq">$q = F_X(x) = \int_{-\infty}^{x} f_X(t)\,dt \iff x = Q(q) = F_X^{-1}(q)$</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Properties</div>
+      <h3>Valid CDF &amp; Invertibility Requirements</h3>
+      <ul class="steps">
+        <li><b>Four necessary CDF axioms:</b> $F_X(x) \in [0, 1]$ everywhere, $F_X$ is monotone non-decreasing ($x \ge y \implies F_X(x) \ge F_X(y)$), $\lim_{x\to-\infty} F_X(x) = 0$, and $\lim_{x\to\infty} F_X(x) = 1$ (plus right-continuity).</li>
+        <li><b>Connection to PDF / PMF:</b> Where $F_X$ is continuous and differentiable, $f_X(x) = F_X'(x) \ge 0$; at discrete jumps, $p_X(k) = F_X(k) - F_X(k^-)$.</li>
+      </ul>
+      <div class="callout"><b>Nice to have:</b> Strict monotonicity ($f_X(x) &gt; 0$ across the whole support) guarantees a smooth, unique calculus inverse $F_X^{-1}(q)$ with $Q'(q) = 1/f_X(Q(q))$; otherwise we use the generalized inverse $Q(q) = \inf\{x : F_X(x) \ge q\}$.</div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Intuition</div>
+      <h3>CDF Accumulation &amp; Inverse Slopes</h3>
+      <p>Think of the CDF $F_X(x) = \int_{-\infty}^x f_X(t)\,dt$ as a running tally of all probability accumulated to the left of $x$—starting at $0$ and climbing up to $1$. Because the PDF $f_X(x) = F_X'(x)$ is simply the steepness of $F_X$, high-probability peaks make $F_X(x)$ shoot upward quickly, whereas gaps with $f_X(x) = 0$ add no new probability and leave $F_X(x)$ completely flat.</p>
+      <p class="note">The quantile function $Q(q) = F_X^{-1}(q)$ reverses the question: <i>"To accumulate $q$ of the total probability, how far right do we go?"</i> Swapping axes across $y = x$ flips steepness upside down ($Q'(q) = \frac{1}{f_X(Q(q))}$): steep climbs in $F_X$ become nearly flat plateaus on $Q(q)$ (many percentiles clustered near the same $x$), while flat gaps in $F_X$ turn into sudden vertical jumps in $Q(q)$.</p>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+  <h2>Interactive Lab: PDF/PMF $\leftrightarrow$ CDF $\leftrightarrow$ Quantile Function</h2>
+  <div class="guide-card">
+    <div class="sec-label">Widget Guide</div>
+    <h3>How Each Control Affects the Plots</h3>
+    <ul class="steps">
+      <li><b>Bottom Plot tabs (<i>CDF $F_X(x)$</i> vs. <i>Quantile $Q(q)$</i>):</b> Swaps the bottom graph between forward lookup $x \mapsto F_X(x)$ and inverse lookup $q \mapsto Q(q)$, visually reflecting the curve across $y = x$ and flipping the orange marker from $(x_0, q)$ to $(q, x_0)$.</li>
+      <li><b>Distribution shape dropdown:</b> Switches between five density/PMF geometries—<i>Normal</i> (bell $\leftrightarrow$ smooth S-curve), <i>Uniform</i> (flat $\leftrightarrow$ straight line), <i>Exponential</i> (peak at $0$ $\leftrightarrow$ steep initial rise), <i>Bimodal Mixture</i> (two peaks $\leftrightarrow$ two rises &amp; a flat gap), and <i>Discrete PMF</i> (bars $\leftrightarrow$ staircases).</li>
+      <li><b>Cumulative probability slider $q$ &amp; preset buttons (<i>Q1</i>, <i>Median</i>, <i>0.90</i>):</b> Moves the target shaded area $q$ under the top PDF/PMF, shifts the vertical orange cutoff $x_0 = Q(q)$, and updates the top readout cards.</li>
+      <li><b><i>Overlay $n = 150$ sample</i> button:</b> Generates $150$ random draws from the active distribution and overlays the empirical step CDF $\hat{F}_n(x)$ or sample quantile curve $(q_i, x_{(i)})$ in dashed gray.</li>
+    </ul>
+  </div>
+  <div class="bench">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-cview="cdf">Bottom Plot: CDF $F_X(x)$</button>
+        <button type="button" data-cview="quant">Bottom Plot: Quantile $Q(q) = F_X^{-1}(q)$</button>
+      </div>
+      <div class="eq" id="cdfEq"></div>
+      <label for="cdfDist"><span>Distribution shape</span></label>
+      <select id="cdfDist">
+        <option value="norm">Normal(0, 1) — unimodal bell &amp; smooth S-curve</option>
+        <option value="unif">Uniform(0, 1) — flat density &amp; linear CDF</option>
+        <option value="exp">Exponential(rate = 2) — sharp rise near 0</option>
+        <option value="bimodal">Bimodal Mixture — two peaks &amp; two steep rises</option>
+        <option value="disc">Discrete PMF {0.1, 0.4, 0.3, 0.2} — bars &amp; step function</option>
+      </select>
+      <label for="cdfQ"><span>Cumulative probability $q = F_X(x_0)$</span><output id="cdfQv">0.50</output></label>
+      <input type="range" id="cdfQ" min="0.02" max="0.98" step="0.01" value="0.50">
+      <div class="btns">
+        <button type="button" data-qpreset="0.25">$q = 0.25$ (Q1)</button>
+        <button type="button" data-qpreset="0.50">$q = 0.50$ (Median)</button>
+        <button type="button" data-qpreset="0.90">$q = 0.90$</button>
+        <button type="button" id="cdfSampleBtn">Overlay $n = 150$ sample</button>
+      </div>
+      <div class="verdict" id="cdfVerdict"></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Probability $q = F_X(x_0)$</div><div class="v" id="cdfStatQ"></div></div>
+        <div class="stat"><div class="k">Quantile $x_0 = Q(q)$</div><div class="v" id="cdfStatX" style="color:var(--ind)"></div></div>
+        <div class="stat"><div class="k">Density / PMF at $x_0$</div><div class="v" id="cdfStatF" style="color:var(--org)"></div></div>
+      </div>
+      <div class="fig short" id="pdfFig"><svg></svg></div>
+      <div class="fig short" id="cdfFig" style="margin-top:10px"><svg></svg></div>
+      <div class="key" id="cdfKey"></div>
+    </div>
+  </div>
+  <details class="rcard" open>
+    <summary><span>Sample R Code — Comparing PDF, CDF, and Quantile Functions (with Empirical Overlay)</span><span class="tag">Week 1 · HW2 Code</span></summary>
+    <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Visual check that CDF and Quantile Function are inverses (Week 1 &amp; HW2)
+set.seed(102)
+n &lt;- 500; vals &lt;- rnorm(n, mean = 0, sd = 1)
+x_grid &lt;- seq(-3, 3, length.out = 200)
+q_grid &lt;- (1:n - 1) / (n - 1)
+
+par(mfrow = c(1, 3))
+# 1) PDF (slope of CDF)
+hist(vals, prob = TRUE, main = "PDF &amp; Histogram", xlab = "x")
+lines(x_grid, dnorm(x_grid), col = "steelblue", lwd = 2)
+
+# 2) CDF: x -&gt; q = F(x)
+plot(ecdf(vals), main = "CDF: F(x)", xlab = "x", ylab = "q = F(x)")
+lines(x_grid, pnorm(x_grid), col = "steelblue", lwd = 2)
+
+# 3) Quantile Function: q -&gt; x = Q(q) (axes swapped)
+plot(q_grid, sort(vals), type = "l", main = "Quantile: Q(q) = F^-1(q)", xlab = "q", ylab = "x")
+lines(q_grid, qnorm(q_grid), col = "tomato", lwd = 2)</code></pre></div>
+  </details>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Practice Problems (Similar to HW #1 &amp; HW #2)</h2>
+  <p class="lede">Build intuition for how density shapes map to CDF/quantile curves and how $F_X$ and $Q$ invert one another.</p>
+  <div class="probs">
+    <div class="prob">
+      <h4>Problem 1.1: Matching CDF Features to Density Shapes</h4>
+      <p class="goal"><b>Overarching goal:</b> Connect geometric features of a CDF $F_X(x)$ directly to the underlying PDF $f_X(x)$ and quantile curve $Q(q)$.</p>
+      <ol class="parts">
+        <li>For a continuous RV, write $f_X(x)$ in terms of $F_X(x)$. What does a very steep segment on $F_X(x)$ tell you about $f_X(x)$, and what does that same region look like on the quantile curve $Q(q)$?</li>
+        <li>Suppose $F_X(x)$ has a perfectly straight line segment of slope $1/3$ on $x \in [2, 5]$, and is flat outside $[2, 5]$. Identify the distribution of $X$ and its quantile function $Q(q)$ on $q \in [0, 1]$.</li>
+        <li>Suppose a distribution is bimodal with peaks at $x = -2$ and $x = +2$ and almost zero density near $x = 0$. Sketch (or describe) both $F_X(x)$ and $Q(q)$ near $x = 0$ and $q = 0.5$.</li>
+        <li>In R, generate $n = 1{,}000$ draws from that bimodal mixture ($0.5\,N(-2, 0.4^2) + 0.5\,N(2, 0.4^2)$) and plot its histogram, <code>ecdf()</code>, and sample quantile curve side by side.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> By the Fundamental Theorem of Calculus, $f_X(x) = F_X'(x)$ wherever $F_X$ is differentiable. A steep segment on $F_X(x)$ means $F_X'(x)$—and thus density $f_X(x)$—is large, so draws concentrate in that region. Because $Q(q)$ flips $x$ and $q$, inverse differentiation gives $Q'(q) = \frac{1}{F_X'(Q(q))} = \frac{1}{f_X(Q(q))}$: large $f_X$ makes $Q'(q)$ very small, creating a nearly <i>flat</i> plateau on $Q(q)$ because many probability percentiles crowd into a narrow interval of $x$-values.</p>
+        <p><b>(b)</b> Differentiating a linear CDF of slope $1/3$ on $[2, 5]$ yields constant density $f_X(x) = 1/3$ for $x \in [2, 5]$ and $0$ elsewhere, which is $X \sim \text{Unif}(2, 5)$. Setting $q = F_X(x) = \frac{x - 2}{3}$ and solving gives $Q(q) = 2 + 3q$ for $q \in [0, 1]$.</p>
+        <p><b>(c)</b> Because density peaks near $-2$ and $+2$, $F_X(x)$ rises sharply around $-2$ up to height $\approx 0.5$, stalls along a flat plateau across $[-1, +1]$ where density is nearly zero, and then climbs sharply around $+2$ toward $1$. Swapping axes produces $Q(q)$ with flat plateaus near $x = -2$ (for $q &lt; 0.5$) and $x = +2$ (for $q &gt; 0.5$), connected by an almost vertical jump through $x = 0$ right at $q = 0.5$.</p>
+        <p><b>(d)</b> Generating the mixture in R and plotting histogram, <code>ecdf()</code>, and sorted values vs. $q = (i-1)/(n-1)$ confirms the two steep CDF climbs align visually with the flat quantile plateaus.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 1000
+x &lt;- ifelse(runif(n) &lt; 0.5, rnorm(n, -2, 0.4), rnorm(n, 2, 0.4))
+q &lt;- (1:n - 1) / (n - 1)
+par(mfrow = c(1, 3))
+hist(x, prob = TRUE, breaks = 30, main = "Bimodal PDF")
+plot(ecdf(x), main = "Two Steep Rises in CDF")
+plot(q, sort(x), type = "l", main = "Jump at q = 0.5 in Quantile")</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 1.2: Inverting CDF &amp; Quantile Functions (Piecewise Density)</h4>
+      <p class="goal"><b>Overarching goal:</b> Compute $F_X(x)$ and its inverse $Q(q)$ for a triangular density $f_X(x) = 2x$ on $[0, 1]$, and verify the inverse relationship empirically.</p>
+      <ol class="parts">
+        <li>Integrate $f_X(t) = 2t$ from $0$ to $x$ to find $F_X(x)$ on $[0, 1]$ (plus $x &lt; 0$ and $x &gt; 1$).</li>
+        <li>Where is $F_X(x)$ steepest—near $x = 0$ or near $x = 1$? What does that say about where draws cluster?</li>
+        <li>Solve $q = F_X(x)$ for $x$ to find the quantile function $Q(q)$ for $q \in [0, 1]$, and verify directly that $F_X(Q(q)) = q$ and $Q(F_X(x)) = x$.</li>
+        <li>Compare theoretical quantiles $Q(q)$ against sample quantiles in R for $n = 2{,}000$ draws (using $X = \sqrt{U}$).</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Integrating from the lower support boundary $0$ gives $F_X(x) = \int_0^x 2t\,dt = [t^2]_0^x = x^2$ for $x \in [0, 1]$, while $F_X(x) = 0$ for $x &lt; 0$ (no mass yet) and $F_X(x) = 1$ for $x &gt; 1$ (all mass accumulated).</p>
+        <p><b>(b)</b> The slope $F_X'(x) = 2x$ grows linearly from $0$ at $x = 0$ to $2$ at $x = 1$. Therefore $F_X(x)$ is steepest near $x = 1$, which means probability mass—and hence random draws—clusters near $1$ rather than $0$.</p>
+        <p><b>(c)</b> Solving $q = x^2$ for $x \ge 0$ gives $Q(q) = \sqrt{q}$ on $q \in [0, 1]$. Composing them verifies exact inverse behavior: $F_X(Q(q)) = (\sqrt{q})^2 = q$ and $Q(F_X(x)) = \sqrt{x^2} = x$ (since $x \ge 0$).</p>
+        <p><b>(d)</b> Drawing $U \sim \text{Unif}(0,1)$ and setting $X = \sqrt{U}$ produces empirical sample quantiles that closely track $\sqrt{q}$ across all five quantile levels.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); n &lt;- 2000
+x &lt;- sqrt(runif(n))
+probs &lt;- c(0.1, 0.25, 0.5, 0.75, 0.9)
+rbind(sample_q = quantile(x, probs), exact_Q = sqrt(probs))</code></pre></div>
+      </div></details>
+    </div>
+
+    <div class="prob">
+      <h4>Problem 1.3: Discrete CDF Jumps &amp; Generalized Quantiles</h4>
+      <p class="goal"><b>Overarching goal:</b> Understand how discrete PMFs create flat-and-stepped CDFs and how the quantile function $Q(q) = \min\{k : F_X(k) \ge q\}$ inverts a step function.</p>
+      <ol class="parts">
+        <li>Suppose $X \in \{1, 2, 3, 4\}$ has PMF $p(1) = 0.1, p(2) = 0.4, p(3) = 0.3, p(4) = 0.2$. Write out $F_X(x)$ across all intervals $(-\infty, 1), [1, 2), [2, 3), [3, 4), [4, \infty)$.</li>
+        <li>Because $F_X$ is flat between integers and jumps at integers, $F_X$ is not strictly invertible in the calculus sense. Evaluate $Q(q) = \min\{k : F_X(k) \ge q\}$ at $q = 0.05, 0.10, 0.35, 0.50, 0.85$.</li>
+        <li>Notice that $Q(q)$ maps entire <i>intervals</i> of $q$ onto single integers $k$. Show that the length of the interval mapping to $k$ equals $p(k)$.</li>
+        <li>In R, verify that sampling $n = 10{,}000$ values via $Q(U)$ matches the PMF and check the sample quantile plot.</li>
+      </ol>
+      <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody">
+        <p><b>(a)</b> Accumulating PMF jumps gives $F_X(x) = 0$ on $(-\infty, 1)$, $0.1$ on $[1, 2)$, $0.5$ on $[2, 3)$, $0.8$ on $[3, 4)$, and $1.0$ on $[4, \infty)$.</p>
+        <p><b>(b)</b> Using the generalized quantile definition $Q(q) = \min\{k : F_X(k) \ge q\}$ picks the first integer step reaching height $q$: $Q(0.05) = 1$ (since $F_X(1) = 0.1 \ge 0.05$), $Q(0.10) = 1$ (equality uses $k=1$ because of $\ge$), $Q(0.35) = 2$ (passes $0.1$, reaches $0.5$), $Q(0.50) = 2$, and $Q(0.85) = 4$ (passes $0.8$, reaches $1.0$).</p>
+        <p><b>(c)</b> By definition of minimum step reaching $q$, $Q(q) = k$ happens if and only if $F_X(k - 1) &lt; q \le F_X(k)$ (with $F_X(0) = 0$). Because $U \sim \text{Unif}(0, 1)$, the probability that $U$ falls in $(F_X(k-1), F_X(k)]$ equals the interval length $F_X(k) - F_X(k-1) = p(k)$—explaining why discrete quantile lookup preserves the exact PMF.</p>
+        <p><b>(d)</b> Running $10{,}000$ draws in R confirms the empirical category frequencies converge to $(0.1, 0.4, 0.3, 0.2)$.</p>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(102); p &lt;- c(0.1, 0.4, 0.3, 0.2); cdf &lt;- cumsum(p)
+Q &lt;- function(q) sapply(q, function(qi) min(which(cdf &gt;= qi)))
+x &lt;- Q(runif(10000))
+rbind(empirical = prop.table(table(x)), theoretical = p)</code></pre></div>
+      </div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav class="pager" aria-label="Module navigation">
+  <a href="../index.html">← All Modules</a>
+  <a href="02-inverse-cdf.html">Next: 2. Inverse CDF &amp; Transformations →</a>
+</nav>
+
+<script>
+{
+let cView = 'cdf', overlayPts = null;
+const discP = [0.1, 0.4, 0.3, 0.2], discC = [0.1, 0.5, 0.8, 1.0];
+function invNorm(p) {
+  // Acklam rational approximation
+  const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  const pl = 0.02425, ph = 1 - pl;
+  if (p < pl) { const q = Math.sqrt(-2*Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p <= ph) { const q = p - 0.5, r = q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+  const q = Math.sqrt(-2*Math.log(1-p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+function distInfo(d) {
+  if (d === 'norm') return { xr: [-3.5, 3.5], xt: [-3,-1.5,0,1.5,3], ymax: 0.45, pdf: x => normPDF(x), cdf: x => normCDF(x), Q: q => invNorm(q), eq: '$F(x) = \\Phi(x)$ — smooth S-curve steepest at $x=0$' };
+  if (d === 'unif') return { xr: [-0.2, 1.2], xt: [0,0.25,0.5,0.75,1], ymax: 1.25, pdf: x => (x>=0 && x<=1)?1:0, cdf: x => x<=0?0:x>=1?1:x, Q: q => q, eq: '$F(x) = x,\\; Q(q) = q$ on $[0,1]$ — linear increases indicate uniformity' };
+  if (d === 'exp') return { xr: [0, 2.5], xt: [0,0.5,1,1.5,2,2.5], ymax: 2.1, pdf: x => x<0?0:2*Math.exp(-2*x), cdf: x => x<0?0:1-Math.exp(-2*x), Q: q => -Math.log(1-q)/2, eq: '$F(x) = 1 - e^{-2x},\\; Q(q) = -\\tfrac{1}{2}\\log(1-q)$ — sharp rise near $0$' };
+  if (d === 'bimodal') {
+    const cdf = x => 0.5*normCDF((x+1.5)/0.45) + 0.5*normCDF((x-1.5)/0.45);
+    const pdf = x => 0.5*normPDF((x+1.5)/0.45)/0.45 + 0.5*normPDF((x-1.5)/0.45)/0.45;
+    const Q = q => { let lo=-3.5, hi=3.5; for(let i=0;i<24;i++){const m=(lo+hi)/2; if(cdf(m)<q)lo=m; else hi=m;} return (lo+hi)/2; };
+    return { xr: [-3.5, 3.5], xt: [-3,-1.5,0,1.5,3], ymax: 0.55, pdf, cdf, Q, eq: 'Two peaks at $\\pm 1.5 \\iff$ two sharp rises in $F(x)$ &amp; flat plateaus in $Q(q)$' };
+  }
+  return { xr: [0.4, 4.6], xt: [1,2,3,4], ymax: 0.5, pdf: x => discP[Math.round(x)-1]||0, cdf: x => x<1?0:x<2?0.1:x<3?0.5:x<4?0.8:1, Q: q => discC.findIndex(v => v >= q) + 1, eq: 'Discrete PMF $\\{0.1,0.4,0.3,0.2\\} \\iff$ step CDF &amp; step Quantile $Q(q)$' };
+}
+function sampleOne(d) {
+  const u = Math.random();
+  if (d === 'norm') return rn();
+  if (d === 'unif') return u;
+  if (d === 'exp') return -Math.log(1 - u) / 2;
+  if (d === 'bimodal') return u < 0.5 ? -1.5 + 0.45 * rn() : 1.5 + 0.45 * rn();
+  return discC.findIndex(v => v >= u) + 1;
+}
+function draw() {
+  const d = $('cdfDist').value, q = +$('cdfQ').value, info = distInfo(d);
+  $('cdfQv').textContent = q.toFixed(2);
+  $('cdfEq').innerHTML = info.eq;
+  const x0 = info.Q(q), fx0 = info.pdf(x0);
+  $('cdfStatQ').textContent = q.toFixed(2);
+  $('cdfStatX').textContent = d === 'disc' ? x0 : x0.toFixed(2);
+  $('cdfStatF').textContent = fx0.toFixed(3);
+  $('cdfVerdict').className = 'verdict';
+  $('cdfVerdict').textContent = d === 'disc'
+    ? `At probability $q = ${q.toFixed(2)}$, $Q(q) = ${x0}$ (all $q$ inside that jump map to ${x0}$).`
+    : `Shaded area $\\int_{-\\infty}^{${x0.toFixed(2)}} f(t)\\,dt = ${q.toFixed(2)}$ equals height $F(${x0.toFixed(2)})$, and $Q(${q.toFixed(2)}) = ${x0.toFixed(2)}$.`;
+  typeset($('cdfEq')); typeset($('cdfVerdict'));
+
+  // Top plot: PDF or PMF with shaded area <= x0
+  if (d === 'disc') {
+    const bars = discP.map((p, i) => [i + 1, p]);
+    const sh = discP.filter((_, i) => i + 1 <= x0).map((p, i) => [i + 1, p]);
+    plot($('pdfFig'), { x: info.xr, y: [0, info.ymax], yt: [0, 0.2, 0.4], xt: [1,2,3,4], xl: 'Top: PMF p(x) (shaded sum = q)', series: [{pts: bars, c: 'var(--soft)', bars: true, bw: 44, op: 0.25}, {pts: sh, c: 'var(--ind)', bars: true, bw: 44, op: 0.7}] });
+  } else {
+    const pAll = [], pSh = [];
+    for (let k = 0; k <= 120; k++) {
+      const x = info.xr[0] + (info.xr[1] - info.xr[0]) * k / 120, y = info.pdf(x);
+      pAll.push([x, y]); if (x <= x0) pSh.push([x, y]);
+    }
+    if (pSh.length) pSh.push([x0, info.pdf(x0)]);
+    plot($('pdfFig'), { x: info.xr, y: [0, info.ymax], yt: [0, +(info.ymax/2).toFixed(2), +info.ymax.toFixed(2)], xt: info.xt, xl: 'Top: PDF f(x) (shaded area ≤ x₀ equals q)', series: [{pts: pSh, c: 'var(--ind)', area: true, line: false, op: 0.35}, {pts: pAll, c: 'var(--ind)', w: 2.5}, {pts: [], vline: x0, c: 'var(--org)'}] });
+  }
+
+  // Bottom plot: CDF or Quantile Function (axes swapped)
+  if (cView === 'cdf') {
+    const pts = [];
+    if (d === 'disc') { pts.push([0.4,0],[1,0],[1,0.1],[2,0.1],[2,0.5],[3,0.5],[3,0.8],[4,0.8],[4,1],[4.6,1]); }
+    else { for (let k = 0; k <= 120; k++) { const x = info.xr[0] + (info.xr[1] - info.xr[0]) * k / 120; pts.push([x, info.cdf(x)]); } }
+    const series = [{pts, c: 'var(--ind)', w: 2.6}];
+    if (overlayPts) {
+      const s = [...overlayPts].sort((a,b)=>a-b), ep = [[info.xr[0], 0]];
+      s.forEach((v, i) => { const vx = Math.min(info.xr[1], Math.max(info.xr[0], v)); ep.push([vx, i/s.length], [vx, (i+1)/s.length]); });
+      ep.push([info.xr[1], 1]);
+      series.push({pts: ep, c: 'var(--soft)', dash: true, w: 1.7});
+    }
+    series.push({pts: [[info.xr[0], q], [x0, q], [x0, 0]], c: 'var(--org)', dash: true, dots: true, w: 2.1});
+    plot($('cdfFig'), { x: info.xr, y: [0, 1], yt: [0, 0.25, 0.5, 0.75, 1], xt: info.xt, xl: 'Bottom: CDF x ↦ q = F(x)', series });
+    $('cdfKey').innerHTML = `<span style="color:var(--ind)">Indigo: True CDF $F(x)$</span><span style="color:var(--org)">Orange dot: $(x_0, q) = (${x0.toFixed(2)}, ${q.toFixed(2)})$</span>` + (overlayPts ? `<span>Dashed gray: Empirical CDF ($n=150$)</span>` : '');
+  } else {
+    const qPts = [];
+    if (d === 'disc') { qPts.push([0,1],[0.1,1],[0.1,2],[0.5,2],[0.5,3],[0.8,3],[0.8,4],[1,4]); }
+    else { for (let k = 1; k <= 99; k++) { const qq = k / 100; qPts.push([qq, info.Q(qq)]); } }
+    const series = [{pts: qPts, c: 'var(--ind)', w: 2.6}];
+    if (overlayPts) {
+      const s = [...overlayPts].sort((a,b)=>a-b);
+      series.push({pts: s.map((v, i) => [i/(s.length-1), v]), c: 'var(--soft)', dash: true, w: 1.7});
+    }
+    series.push({pts: [[0, x0], [q, x0], [q, info.xr[0]]], c: 'var(--org)', dash: true, dots: true, w: 2.1});
+    plot($('cdfFig'), { x: [0, 1], y: info.xr, yt: info.xt, xt: [0, 0.25, 0.5, 0.75, 1], xl: 'Bottom: Quantile Function q ↦ x = Q(q) (axes swapped)', series });
+    $('cdfKey').innerHTML = `<span style="color:var(--ind)">Indigo: Quantile $Q(q) = F^{-1}(q)$</span><span style="color:var(--org)">Orange dot: $(q, x_0) = (${q.toFixed(2)}, ${x0.toFixed(2)})$</span>`;
+  }
+  typeset($('cdfKey'));
+}
+document.querySelectorAll('[data-cview]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-cview]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); cView = b.dataset.cview; draw();
+}));
+document.querySelectorAll('[data-qpreset]').forEach(b => b.addEventListener('click', () => { $('cdfQ').value = b.dataset.qpreset; draw(); }));
+$('cdfDist').addEventListener('change', () => { overlayPts = null; draw(); });
+$('cdfQ').addEventListener('input', draw);
+$('cdfSampleBtn').addEventListener('click', () => { const d = $('cdfDist').value; overlayPts = Array.from({length: 150}, () => sampleOne(d)); draw(); });
+draw();
+}
+</script>
+</body>
+</html>
