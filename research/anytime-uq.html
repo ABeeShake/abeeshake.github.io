@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction intervals you can stop on · Abhishek Devarajan</title>
+<meta name="description" content="An interactive explainer on anytime-valid prediction intervals for online forecasting: why coverage at a data-dependent stopping time differs from coverage at a fixed time.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/uq-lab.css">
+<script src="../assets/uq-core.js" defer></script>
+<script src="../assets/uq-lab.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Abhishek</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../research.html" aria-current="page">Research</a>
+      <a href="../teaching.html">Teaching</a>
+      <a href="../projects/index.html">Projects</a>
+      <a href="../music.html">Music</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="kicker"><a href="../research.html">← Research</a></p>
+    <h1>Prediction intervals you can stop on</h1>
+    <p class="lede">A forecasting system makes a prediction every few minutes and puts an interval around it that should contain the truth 90% of the time. But people don't check the interval at random moments. They act when something looks off.</p>
+    <p>Most guarantees for prediction intervals hold either at a time fixed in advance or on average over a long run. Neither tells you how often the interval is right at the moment someone decides to act, when that decision depends on what the data have been doing. In statistics, that moment is called a <em>stopping time</em>. My research asks how to build intervals that stay valid at any stopping time, wrap any black-box forecaster, and still adapt when the data change.</p>
+
+    <div class="uq-lab"></div>
+
+    <h2>What you're seeing</h2>
+    <ul class="entries">
+      <li><strong>The top chart</strong> shows a single stream: grey dots are a forecaster's errors, and each coloured pair of lines is one method's interval, stated before the next error arrives. The circles mark the error each method is judged on when monitoring stops under your chosen rule.</li>
+      <li><strong>The bottom chart</strong> repeats that a thousand times or more. Each dot is how often a method covered the truth at the moment of stopping; the dashed line is the 90% promise. Every stopping rule here only uses information available before the next error is revealed, so it is a fair rule, not hindsight.</li>
+      <li><strong>Things to try:</strong> pick <em>Autocorrelated</em> and <em>Right after a large error</em>. ACI still covers 90% of all steps, but at the stopping time every method falls far short, because large errors come in streaks. Then pick <em>Stable</em> data: the time-uniform method holds at every stopping rule, but its intervals are roughly 30% wider. Under <em>Drift</em>, stopping <em>when the interval looks narrow</em> catches conformal at its worst.</li>
+    </ul>
+
+    <h2>The three methods</h2>
+    <ul class="entries">
+      <li><strong>Conformal:</strong> uses the 90th percentile of all past errors, with a small finite-sample correction. Exactly valid at any fixed time when errors are exchangeable, but it can't adapt when they aren't.</li>
+      <li><strong>Adaptive conformal inference (ACI):</strong> raises its level after a miss and lowers it after a hit (Gibbs and Candès). This guarantees 90% coverage on average over the long run under arbitrary shifts, but says nothing about any particular moment.</li>
+      <li><strong>Time-uniform PAC:</strong> chooses an order statistic so that, with 95% probability, <em>every</em> interval it ever produces covers at least 90% of the error distribution simultaneously. When errors are i.i.d., that makes any stopping rule safe. The price is wider intervals, a short stretch of infinite intervals at the start, and no protection once the data stop being i.i.d.</li>
+    </ul>
+    <p>Being valid at stopping times, adapting to change and staying narrow pull against each other. Finding methods that manage all three is the open problem this project works on.</p>
+
+    <h2>About the demo</h2>
+    <p>The settings follow the project's simulation study: 1,000 steps, the first 100 used only as warm-up, a 90% target, a 95% confidence level for the time-uniform guarantee and ACI step size 0.01. Everything runs in your browser.</p>
+    <!-- Add a link to the paper or preprint here when it's ready. -->
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated November 2026</div></footer>
+</body>
+</html>

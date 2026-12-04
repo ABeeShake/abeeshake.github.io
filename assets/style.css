@@ -98,3 +98,8 @@ main { padding: clamp(32px, 6vw, 64px) 0; }
 .mm-help { margin: 8px 0 0; }
 .mm-help summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .mm-help li { padding: 10px 0; color: var(--soft); }
+
+/* Research explainer pages */
+.kicker { margin: 0 0 12px; font-size: 15px; }
+.kicker a { text-decoration: none; font-weight: 600; }
+.meta-line { color: var(--soft); font-size: 15px; }

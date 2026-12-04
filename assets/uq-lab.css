@@ -1,0 +1,66 @@
+/* Anytime-valid prediction interval lab. Method colours validated for CVD separation in both modes. */
+.uq-lab {
+  --uq-c1: #2a78d6; --uq-c2: #eb6834; --uq-c3: #1baf7a;
+  --uq-ink: #15192B; --uq-soft: #4A5064; --uq-muted: #6B7084; --uq-grid: #E6E2D8;
+  --uq-dot: rgba(21, 25, 43, 0.35); --uq-surface: #FFFFFF; --uq-target: #15192B; --uq-hl: rgba(62, 65, 194, 0.07);
+  position: relative; margin: 20px 0 8px; color: var(--uq-ink);
+  display: grid; gap: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  .uq-lab {
+    --uq-c1: #3987e5; --uq-c2: #d95926; --uq-c3: #199e70;
+    --uq-ink: #ECEAF3; --uq-soft: #B6BBCC; --uq-muted: #8C92A6; --uq-grid: #2A3042;
+    --uq-dot: rgba(236, 234, 243, 0.35); --uq-surface: #1B2030; --uq-target: #ECEAF3; --uq-hl: rgba(128, 133, 240, 0.12);
+  }
+}
+.uq-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.uq-field { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--uq-surface); min-width: 0; }
+.uq-field legend { padding: 0 6px; margin-left: -6px; font: 700 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--uq-muted); }
+.uq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.uq-lab button {
+  font: 600 13px/1.2 Inter, system-ui, sans-serif; color: var(--uq-ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer;
+}
+.uq-lab button:hover { border-color: var(--accent); }
+.uq-lab button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.uq-lab button:disabled { opacity: 0.5; cursor: progress; }
+.uq-blurb { margin: 10px 0 0; font-size: 14px; color: var(--uq-soft); min-height: 2.6em; }
+
+.uq-panel { background: var(--uq-surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; min-width: 0; }
+.uq-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.uq-panel h3 { margin: 0; font-size: 18px; }
+.uq-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--uq-soft); margin-bottom: 6px; }
+.uq-legend i, .uq-tip i, .uq-table i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; }
+.uq-legend .uq-lg-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--uq-dot); vertical-align: 2px; }
+.uq-lab canvas { display: block; width: 100%; touch-action: pan-y; }
+.uq-path { height: 260px; }
+.uq-dots { height: 300px; }
+.uq-note { font-size: 14px; color: var(--uq-soft); margin: 8px 0 0; }
+.uq-note b { color: var(--uq-ink); }
+.uq-mc-status { margin: 0 0 8px; font-size: 13px; color: var(--uq-muted); }
+.uq-takeaway { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 15px; }
+.uq-table-wrap { margin-top: 12px; }
+.uq-table-wrap summary { cursor: pointer; font-weight: 600; color: var(--accent); font-size: 14px; }
+.uq-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.uq-table th, .uq-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.uq-table th[scope="row"] { font-weight: 400; }
+.uq-table .num { text-align: right; white-space: nowrap; }
+.uq-table thead th { font-size: 12px; color: var(--uq-muted); }
+.uq-table .uq-sel th, .uq-table .uq-sel td { font-weight: 700; background: var(--uq-hl); }
+.uq-table .uq-sub th, .uq-table .uq-sub td { color: var(--uq-soft); }
+
+.uq-tip {
+  position: absolute; z-index: 3; pointer-events: none; max-width: 280px;
+  background: var(--uq-surface); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); padding: 8px 10px; font-size: 13px; line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.uq-tip strong { display: block; }
+.uq-tip-sub { color: var(--uq-muted); font-size: 12px; }
+
+@media (max-width: 760px) {
+  .uq-controls { grid-template-columns: minmax(0, 1fr); }
+  .uq-panel { padding: 14px; }
+  .uq-path { height: 220px; }
+  .uq-dots { height: 320px; }
+}
