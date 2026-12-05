@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stats 102B Interactive Study Guide</title>
+  <title>Stats 102B (Michael Tsiang) Interactive Study Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -17,53 +17,66 @@
     <div class="topbar-links">
       <a href="../../teaching.html">← Teaching</a>
       <span style="color:var(--soft)">·</span>
-      <span style="color:var(--ind)">Stats 102B</span>
+      <span style="color:var(--ind)">Stats 102B · Michael Tsiang</span>
       <span style="color:var(--soft)">·</span>
-      <span>Introduction to Computation and Optimization for Statistics — Discussion Study Guide</span>
+      <span>Introduction to Computation and Optimization for Statistics (Michael Tsiang) — Discussion Study Guide</span>
     </div>
     <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
   </nav>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
-      <h1>Stats 102B Interactive Study Guide</h1>
-      <p class="lede">Interactive companion covering the core UCLA Stats 102B computational optimization curriculum (Summer 2024): gradient descent &amp; line search, Newton's method &amp; IRLS, the Expectation–Maximization (EM) algorithm, and regularized regression (Ridge &amp; LASSO).</p>
+      <h1>Stats 102B (Michael Tsiang) Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 102B Discussions 1–11 &amp; optimization curriculum (Michael Tsiang, Summer 2024). Covers zero-order &amp; convex optimality, Gradient &amp; Conjugate Gradient, Newton &amp; Quasi-Newton (BFGS), EM for latent mixtures, PCA spectral reduction, and CV regularization.</p>
+      <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Michael Tsiang (Summer 2024) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
       <div class="mod-grid">
-        
-        <a class="mod-card" href="modules/01-gradient-descent.html">
+        <a class="mod-card" href="modules/01-zero-order-convexity.html">
           <div>
-            <div class="mnum">Module 01 · Optimization I · Convexity &amp; Step Size</div>
-            <h3>Gradient Descent &amp; Line Search</h3>
-            <p>First-order optimality, steepest descent updates x − α∇f(x), conditioning κ, and backtracking line search.</p>
+            <div class="mnum">Module 01 · Discussions 1–3, 5–6 · Convexity & Zero-Order</div>
+            <h3>Optimality, Convexity & Zero-Order Search</h3>
+            <p>Eigenvalues, 1st/2nd-order optimality, convex sets & quadratic Hessians A + Aᵀ, and derivative-free Grid/Random/Coordinate Search.</p>
           </div>
           <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
         </a>
-
-        <a class="mod-card" href="modules/02-newton-irls.html">
+        <a class="mod-card" href="modules/02-gradient-conjugate.html">
           <div>
-            <div class="mnum">Module 02 · Optimization II · Second-Order &amp; GLMs</div>
-            <h3>Newton's Method &amp; Fisher Scoring</h3>
-            <p>Quadratic convergence via Hessian inversion, damped Newton, and Iteratively Reweighted Least Squares (IRLS) for GLMs.</p>
+            <div class="mnum">Module 02 · Discussions 6 & 8 · Gradient & Conjugate Gradient</div>
+            <h3>Gradient Descent & Conjugate Gradient</h3>
+            <p>Steepest descent, backtracking line search, ill-conditioned zig-zagging, and A-conjugate directions uᵀAv = 0 finishing n-D quadratics in ≤ n steps.</p>
           </div>
           <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
         </a>
-
-        <a class="mod-card" href="modules/03-em-algorithm.html">
+        <a class="mod-card" href="modules/03-newton-quasi-newton.html">
           <div>
-            <div class="mnum">Module 03 · Latent Variables · E-Step &amp; M-Step</div>
-            <h3>Expectation–Maximization (EM)</h3>
-            <p>Latent-variable likelihoods, Jensen's inequality / ELBO lower bound, monotonic log-likelihood ascent, and Gaussian mixtures.</p>
+            <div class="mnum">Module 03 · Discussions 7 & 9 · Newton, IRLS & BFGS</div>
+            <h3>Newton, IRLS & Quasi-Newton (BFGS)</h3>
+            <p>Quadratic convergence with H⁻¹, Iteratively Reweighted Least Squares (IRLS), and Quasi-Newton secant approximations SₖΔx = Δg (BFGS/L-BFGS).</p>
           </div>
           <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
         </a>
-
-        <a class="mod-card" href="modules/04-cv-regularization.html">
+        <a class="mod-card" href="modules/04-em-algorithm.html">
           <div>
-            <div class="mnum">Module 04 · Model Selection · Ridge, LASSO &amp; CV</div>
-            <h3>Cross-Validation, Ridge &amp; LASSO</h3>
-            <p>Bias–variance tradeoff, K-fold CV, L₂ Ridge vs L₁ LASSO geometry, and coordinate descent soft-thresholding.</p>
+            <div class="mnum">Module 04 · Latent Variables · E-Step & M-Step</div>
+            <h3>Expectation–Maximization (EM)</h3>
+            <p>Latent-variable likelihoods, Jensen's inequality / ELBO surrogate Q(θ | θ^(t)), monotonic ascent, and Gaussian mixture models.</p>
           </div>
           <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/05-pca-dimensionality.html">
+          <div>
+            <div class="mnum">Module 05 · Discussions 10 & 11 · PCA & Spectral Theory</div>
+            <h3>Principal Component Analysis (PCA) & SVD</h3>
+            <p>Preserving maximum variance via Lagrangian L(u, λ) = uᵀSu − λ(uᵀu − 1) ⇒ Su = λu, eigenvectors of sample covariance, and dimensionality reduction.</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/06-cv-regularization.html">
+          <div>
+            <div class="mnum">Module 06 · Regularization · Ridge, LASSO & CV</div>
+            <h3>Cross-Validation, Ridge & LASSO</h3>
+            <p>K-fold CV model selection, L₂ Ridge closed form (XᵀX + λI)⁻¹Xᵀy, L₁ LASSO sparsity, and coordinate-descent soft thresholding.</p>
+          </div>
+          <div class="mfoot">Open Module 6 &amp; Practice Problems →</div>
         </a>
       </div>
     </div>
@@ -84,10 +97,12 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><b>Gradient Descent</b></td><td>Smooth convex $f$, step size $\alpha \le 2/L$</td><td>Simple $O(d)$ cost per step; scales to huge $d$</td><td>Too large $\alpha$ diverges; zig-zags on ill-conditioned bowls</td></tr>
-<tr><td><b>Newton &amp; IRLS</b></td><td>Twice differentiable, invertible Hessian $H$</td><td>Quadratic local convergence; scale-invariant</td><td>$O(d^3)$ Hessian solve; can climb if $H \nsucc 0$</td></tr>
-<tr><td><b>EM Algorithm</b></td><td>Latent variables $Z$, tractable E &amp; M steps</td><td>Monotonic likelihood ascent; respects parameter constraints</td><td>Can get trapped in local maxima; slow near flat ridges</td></tr>
-<tr><td><b>Ridge vs. LASSO</b></td><td>Tuned penalty $\lambda$ via $K$-fold CV</td><td>Controls variance; LASSO produces sparse zeros</td><td>Forgetting to standardize predictors before penalizing</td></tr>
+            <tr><td><b>Zero-Order &amp; Convexity</b></td><td>Convex set/quadratic; no gradients needed</td><td>Simple; checks $\nabla f = 0$ &amp; $\nabla^2 f \succeq 0$</td><td>Grid search scales poorly ($O(k^d)$) in high $d$</td></tr>
+            <tr><td><b>Gradient &amp; Conjugate Grad</b></td><td>Smooth convex / SPD quadratic $A \succ 0$</td><td>CG finishes in $\le n$ steps via $u^\top A v = 0$ without $H^{-1}$</td><td>GD zig-zags wildly when conditioning $\kappa$ is large</td></tr>
+            <tr><td><b>Newton &amp; BFGS / L-BFGS</b></td><td>Twice diff ($n$ small) vs. $g$ only ($n$ large)</td><td>Quadratic / superlinear convergence</td><td>Newton costs $O(n^3)$; non-convex Hessians can climb</td></tr>
+            <tr><td><b>EM Algorithm</b></td><td>Latent variables $Z$, tractable Q-function</td><td>Monotonic likelihood ascent; respects bounds</td><td>Can stall in local maxima or collapse variance</td></tr>
+            <tr><td><b>PCA (Disc 10–11)</b></td><td>Centered scaled features; symmetric $S$</td><td>Closed-form eigenvectors $Su = \lambda u$ keep max variance</td><td>Unscaled units let large-scale features dominate PC1</td></tr>
+            <tr><td><b>Ridge &amp; LASSO + CV</b></td><td>Standardized $X$; CV-selected $\lambda$</td><td>Controls variance; LASSO gives sparse zeros</td><td>Forgetting to standardize before penalizing</td></tr>
           </tbody>
         </table>
       </div>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: ggplot2, Correlation & Regression Diagnostics — Stats 10 (Akram Almohalwas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 (Akram Almohalwas) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 5: ggplot2, Correlation & Regression Diagnostics</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Correlation, <code>ggplot2</code> Regression & Diagnostic Plots</h1>
+      <p class="lede">Using <code>ggplot2</code> and base R diagnostics together lets you compare pairwise correlations, overlay OLS and LOESS curves, and check residuals and Q-Q plots in two lines.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 2 Part A (<code>Batting.csv</code>, predicting <code>runs</code> from batting predictors like <code>hits</code>) and Week 4 Discussion Activity (<code>DA 3</code>, Height vs. Weight across 25,000 youth records), we compute correlation matrices, interpret $\hat{y} = b_0 + b_1 x$ and $R^2$, and check <code>plot(model, 1)</code> &amp; <code>plot(model, 2)</code>.</p>
+          <div class="eq">$$\widehat{\text{runs}} = -375.56 + 0.7589 \times \text{hits}, \qquad R^2 = 0.6419$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Check correlation matrix:</b> Run <code>cor(batting[, c("at_bats", "hits", "doubles", "runs")])</code> to spot the strongest linear predictor.</li>
+            <li><b>Compare smooths in <code>ggplot2</code>:</b> Layer <code>geom_point() + geom_smooth()</code> (LOESS) vs. <code>geom_smooth(method = lm)</code> to test linearity visually.</li>
+            <li><b>Inspect <code>lm()</code> &amp; diagnostics:</b> Run <code>plot(model, 1)</code> (Residuals vs Fitted) and <code>plot(model, 2)</code> (Normal Q-Q).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Literal vs. sensible intercepts:</b> A negative intercept like $-375.56$ runs at $0$ hits is pure extrapolation outside the observed range—do not over-interpret it physically!</li>
+            <li><b>Correlation vs. linearity:</b> Even a moderate correlation needs a scatterplot confirmation.</li>
+          </ul>
+          <div class="callout"><b>Lab 2 insight:</b> Always read $R^2$ directly as percentage variance explained (e.g., hits explains $64.19\%$ of variance in runs).</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Comparing LOESS <code>geom_smooth()</code> against straight <code>geom_smooth(method = lm)</code> gives an instant visual test of whether a straight line bends away from the true trend.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: OLS Fit, Residuals & Prediction Bands</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Vary error spread $\sigma$:</b> Watch how scatter strength directly controls $R^2$ and interval width.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ols-residuals"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — ggplot2 Smooths & Diagnostics on Batting.csv</span><span class="tag">SS24 Lab 2 & DA 3</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>library(ggplot2)
+batting &lt;- read.csv(&quot;Batting.csv&quot;)
+cor(batting[, c(&quot;at_bats&quot;, &quot;hits&quot;, &quot;doubles&quot;, &quot;runs&quot;)])
+
+ggplot(batting, aes(x = hits, y = runs)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = lm)
+
+model &lt;- lm(runs ~ hits, data = batting)
+summary(model)
+plot(model, 1)  # Residuals vs Fitted
+plot(model, 2)  # Normal Q-Q</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice interpreting lm() summaries, R², and diagnostic plots from SS24 Lab 2 & DA 3.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 2.1: Interpreting Batting Regression (Lab 2 Q3)</h4>
+          <p class="goal"><b>Goal:</b> Interpret slope, nonsensical intercepts, and R² accurately.</p>
+          <ol class="parts">
+<li>From <code>lm(runs ~ hits, data = batting)</code>, suppose $\hat{\text{runs}} = -375.56 + 0.7589\,\text{hits}$ with $R^2 = 0.6419$. Interpret both coefficients and $R^2$.</li>
+<li>If <code>plot(model, 1)</code> reveals points bending downward at the edges relative to $0$, which assumption is questionable?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Each additional hit increases predicted runs by $0.7589$ on average. At $0$ hits, predicted runs is $-375.56$, which has no physical meaning (extrapolation). $64.19\%$ of variation in runs is explained by hits.</p><p><b>(b)</b> Linearity is questionable (the residuals curve rather than scatter randomly around zero).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-study-design-cdc-eda.html">← Module 1: Study Design, Variables & CDC EDA</a>
+    <a href="03-probability-sampling.html">Module 3: Probability Rules & Sampling Without Replacement →</a>
+  </nav>
+</body>
+</html>

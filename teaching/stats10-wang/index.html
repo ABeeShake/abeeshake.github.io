@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 10 (Bingling Wang) Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 10 · Bingling Wang</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Introduction to Statistical Reasoning (Bingling Wang) — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 10 (Bingling Wang) Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 10 labs and homework (Bingling Wang, Fall 2023). Covers R foundations, exploratory data analysis, linear regression, probability & Bayes' rule, the Central Limit Theorem, and one-sample inference.</p>
+      <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Bingling Wang (Fall 2023) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <div class="mod-grid">
+        
+        <a class="mod-card" href="modules/01-eda-r.html">
+          <div>
+            <div class="mnum">Module 01 · Lab 1 &amp; 2 · HW 1</div>
+            <h3>R Foundations, Vectors &amp; EDA</h3>
+            <p>Atomic data types, logical subsetting, cleaning missing values, and comparing mean/SD against median/IQR on skewed data.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/02-linear-regression.html">
+          <div>
+            <div class="mnum">Module 02 · Lab 3 · Soil Lead &amp; Zinc</div>
+            <h3>Linear Regression &amp; Residuals</h3>
+            <p>Fitting OLS lines with lm(), interpreting slope and R², checking residual symmetry and equal variance.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/03-probability-bayes.html">
+          <div>
+            <div class="mnum">Module 03 · Lab 3 &amp; 4 · Dice &amp; Bayes</div>
+            <h3>Probability, Bayes' Rule &amp; Simulation</h3>
+            <p>Disjoint vs. independent events, Law of Total Probability, diagnostic testing with Bayes' rule, and replicate() simulations.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/04-normal-clt.html">
+          <div>
+            <div class="mnum">Module 04 · Lab 4 · Pawnee Sampling</div>
+            <h3>Normal Distribution &amp; CLT</h3>
+            <p>Using pnorm() and qnorm() for Normal probabilities/quantiles and simulating the Central Limit Theorem for p̂.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/05-ci-htest.html">
+          <div>
+            <div class="mnum">Module 05 · Lab 5 · Flint Water</div>
+            <h3>Confidence Intervals &amp; z-Tests</h3>
+            <p>Building 90%/95%/99% confidence intervals and running one-sample z-tests for proportions on flint.csv.</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Mean &amp; SD</b></td><td>Roughly symmetric data, no extreme outliers</td><td>Uses all observations; pairs directly with Normal/CLT theory</td><td>Pulled strongly toward skew and extreme values</td></tr>
+<tr><td><b>Median &amp; IQR</b></td><td>Skewed distributions or heavy outliers</td><td>Resistant to extreme observations (50% breakdown)</td><td>Ignores tail magnitudes beyond Q1 and Q3</td></tr>
+<tr><td><b>Simple Linear Regression</b></td><td>Linearity, symmetric residuals, equal variance</td><td>Quantifies slope and variance explained ($R^2$)</td><td>Extrapolation or fanning residuals break predictions</td></tr>
+<tr><td><b>Bayes' Rule</b></td><td>Prior prevalence $P(D)$, sensitivity, specificity</td><td>Turns test accuracy into true posterior $P(D \mid +)$</td><td>Confusing $P(+ \mid D)$ with $P(D \mid +)$ on rare conditions</td></tr>
+<tr><td><b>Central Limit Theorem</b></td><td>Random sample, $np \ge 10$ and $n(1-p) \ge 10$</td><td>Approximates sampling distribution of $\hat{p}$ as Normal</td><td>Too small $n$ leaves sampling distribution skewed/discrete</td></tr>
+<tr><td><b>One-Sample $z$-Test &amp; CI</b></td><td>Independent sample, Normal approximation valid</td><td>Tests $H_0: p = p_0$ using null SE $\sqrt{p_0(1-p_0)/n}$</td><td>Using $\hat{p}$ in test SE or forgetting CI uses $\hat{p}$</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

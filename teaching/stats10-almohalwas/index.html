@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 10 (Akram Almohalwas) Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 10 · Akram Almohalwas</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Introduction to Statistical Reasoning (Akram Almohalwas) — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 10 (Akram Almohalwas) Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 10 (Akram Almohalwas, Summer 2024). Covers study design &amp; CDC EDA, ggplot2 linear regression (Batting &amp; Height/Weight), addition/sampling probability rules, mosaic::rflip() null simulation vs. Z-tests, and two-way permutation tests (CDC-New &amp; DA 6).</p>
+      <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Akram Almohalwas (Summer 2024) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <div class="mod-grid">
+        <a class="mod-card" href="modules/01-study-design-cdc-eda.html">
+          <div>
+            <div class="mnum">Module 01 · Lab 0, Lab 1 & DA 1 · 2000births & cdc.csv</div>
+            <h3>Study Design, Variables & CDC EDA</h3>
+            <p>Observational units & variable types (DA 1), tibble::glimpse() on 2000births.txt, and mosaic/prop.table() summaries on cdc.csv.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/02-ggplot-regression.html">
+          <div>
+            <div class="mnum">Module 02 · Lab 2 Part A & DA 3 · Batting.csv</div>
+            <h3>ggplot2, Correlation & Regression Diagnostics</h3>
+            <p>Correlation matrices, ggplot2 + geom_smooth(method = lm) on Batting.csv, Height/Weight regression (DA 3), and Q-Q/residual checks.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/03-probability-sampling.html">
+          <div>
+            <div class="mnum">Module 03 · Lab 2 Part B & DA 4 · Unions & sample()</div>
+            <h3>Probability Rules & Sampling Without Replacement</h3>
+            <p>Addition rule P(A ∪ B), deck & marble probability problems (DA 4), and replicate(100000, sample(..., replace = FALSE)).</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/04-null-simulation-ztest.html">
+          <div>
+            <div class="mnum">Module 04 · Lab 3 & DA 5 · mosaic::rflip() & Z-Test</div>
+            <h3>Null Simulation (rflip) vs. Normal Z-Test</h3>
+            <p>Simulating H0 via do(10000) * rflip(), comparing empirical SD to √(p(1-p)/n), and running Z-tests on 2000birthsNew & helper-toy DA 5.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/05-two-way-permutation.html">
+          <div>
+            <div class="mnum">Module 05 · Lab 4 & DA 6 · CDC-New.csv</div>
+            <h3>Two-Way Tables & Permutation Tests</h3>
+            <p>Contingency tables, stacked bar charts (position = 'fill'), shuffling labels via sample() on CDC-New.csv, and generalizability vs causation (DA 6).</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Study Design &amp; EDA (DA 1)</b></td><td>Match table/plot to variable type</td><td>Separates observational units from summaries</td><td>Treating numeric 0/1 flags as continuous scales</td></tr>
+            <tr><td><b><code>ggplot2</code> Regression (Lab 2)</b></td><td><code>geom_smooth(method=lm)</code> vs LOESS</td><td>Pairs visual fit with residual/Q-Q checks</td><td>Interpreting extrapolated zero intercepts literally</td></tr>
+            <tr><td><b>Probability &amp; Sampling (DA 4)</b></td><td>$P(A\cup B)=P(A)+P(B)-P(A\cap B)$</td><td>Prevents overlap double-counting; models finite urns</td><td>Dropping $-P(A\cap B)$ on non-disjoint events</td></tr>
+            <tr><td><b>Null Simulation (<code>rflip</code>)</b></td><td>Known $p_0$, $np_0 \ge 10,\; n(1-p_0) \ge 10$</td><td>Directly connects coin flips to Normal $Z$-test</td><td>Picking the wrong one-sided tail direction</td></tr>
+            <tr><td><b>Permutation &amp; Scope (DA 6)</b></td><td>Shuffle group tags <code>sample()</code></td><td>Distribution-free $p$-values for two proportions</td><td>Claiming causation from observational data</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

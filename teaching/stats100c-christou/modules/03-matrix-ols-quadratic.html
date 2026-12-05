@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Matrix OLS, Centering & Quadratic Forms — Stats 100C (Nicolas Christou)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Nicolas Christou) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 5: Matrix OLS, Centering & Quadratic Forms</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. Multivariate OLS, Centering Matrices & Quadratic Forms</h1>
+      <p class="lede">Transitioning from scalar summations to matrix notation $Y = X\beta + \varepsilon$, we invert $2\times 2$ design matrices explicitly and show why symmetric idempotent quadratic forms follow $\chi^2$ distributions.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Covering Summer Week 4 and Spring Weeks 6 &amp; 8, we invert $X^\top X = \begin{bmatrix} n &amp; \sum x_i \\ \sum x_i &amp; \sum x_i^2 \end{bmatrix}$ to recover scalar SLR formulas, study $C = I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top$, prove $y^\top C y = \sum(y_i - \bar{y})^2$, and connect $(I - H)$ to $\chi^2_{n-k-1}$.</p>
+          <div class="eq">$$(X^\top X)^{-1} = \frac{1}{n S_{xx}}\begin{bmatrix} \sum x_i^2 & -\sum x_i \\ -\sum x_i & n \end{bmatrix}, \qquad \frac{y^\top(I - H)y}{\sigma^2} \sim \chi^2_{n-k-1}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Verify SLR determinant:</b> $\det(X^\top X) = n\sum x_i^2 - (\sum x_i)^2 = n \sum (x_i - \bar{x})^2 = n S_{xx}$.</li>
+            <li><b>Centering matrix trick (Spring Wk 8):</b> Let $J = \frac{1}{n}\mathbf{1}\mathbf{1}^\top$. Then $(I - J)y = y - \bar{y}\mathbf{1}$, so $y^\top (I - J) y = \sum_{i=1}^n (y_i - \bar{y})^2 = \text{SST}$.</li>
+            <li><b>Quadratic forms Theorem:</b> If $Z \sim \mathcal{N}(0, I_n)$ and $A$ is symmetric idempotent of rank $r$, then $Z^\top A Z \sim \chi^2_r$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Non-central $\chi^2$ check (Spring Wk 8):</b> Wait to check $\mu^\top A \mu = 0$! Under $H_0$ or inside $\text{Im}(X)^\perp$ where $(I-H)X\beta = 0$, the mean term vanishes, keeping the quadratic form purely central $\chi^2$!</li>
+            <li><b>Matrix dimensions:</b> With $k$ predictors + intercept, $X$ is $n \times (k + 1)$ and $\text{tr}(I - H) = n - k - 1$.</li>
+          </ul>
+          <div class="callout"><b>Christou Spring Wk 8 shortcut:</b> Factoring $I - H = (I - H)^\top (I - H)$ lets you compute $\text{SSE} = y^\top(I - H)y = (y - X\hat{\beta})^\top(y - X\hat{\beta})$ seamlessly.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Multiplying any vector by $I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top$ subtracts the mean; multiplying by $I - H$ subtracts the entire regression hyperplane fit.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Orthogonal Projection & Centering Geometry</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Explore $H$ and $I - H$:</b> Watch the residual component $(I - H)y$ remain perpendicular to $\text{Im}(X)$ as $y$ varies.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="colspace-proj"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Centering Matrix SST & Matrix (XᵀX)⁻¹ Verification</span><span class="tag">Christou Wk 6 & 8</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>y &lt;- mtcars$mpg; n &lt;- length(y)
+C &lt;- diag(n) - matrix(1/n, n, n)
+c(quad_SST = drop(t(y) %*% C %*% y), base_SST = sum((y - mean(y))^2))
+
+# Explicit 2x2 determinant identity n*sum(x^2) - (sum(x))^2 = n*Sxx
+x &lt;- mtcars$wt
+c(det_XtX = det(crossprod(cbind(1, x))), n_Sxx = n * sum((x - mean(x))^2))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice explicit matrix inversion and quadratic forms from Christou Summer Week 4 & Spring Week 8.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 3.1: Centering Matrix SST & Exact 2×2 Inverse</h4>
+          <p class="goal"><b>Goal:</b> Bridge matrix algebra back to scalar sums of squares.</p>
+          <ol class="parts">
+<li>Prove that $n\sum x_i^2 - (\sum x_i)^2 = n\sum (x_i - \bar{x})^2$.</li>
+<li>Let $C = I_n - \frac{1}{n}\mathbf{1}\mathbf{1}^\top$. Show that $C$ is symmetric and idempotent ($C^2 = C$), and verify $y^\top C y = \sum (y_i - \bar{y})^2$.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $n\sum(x_i - \bar{x})^2 = n(\sum x_i^2 - 2\bar{x}\sum x_i + n\bar{x}^2) = n\sum x_i^2 - 2(\sum x_i)^2 + (\sum x_i)^2 = n\sum x_i^2 - (\sum x_i)^2$.</p><p><b>(b)</b> $C^\top = C$ clearly, and $(\frac{1}{n}\mathbf{1}\mathbf{1}^\top)^2 = \frac{1}{n^2}\mathbf{1}(n)\mathbf{1}^\top = \frac{1}{n}\mathbf{1}\mathbf{1}^\top$, so $C^2 = I - 2J + J^2 = C$. Thus $y^\top C y = (Cy)^\top(Cy) = \sum(y_i - \bar{y})^2$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-residuals-anova-slr.html">← Module 2: Residual Covariance, t/F Pivots & SLR ANOVA</a>
+    <a href="04-omitted-variable-bias.html">Module 4: Omitted Variable Bias & Covariance Decomposition →</a>
+  </nav>
+</body>
+</html>

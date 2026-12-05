@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Gradient Descent & Conjugate Gradient — Stats 102B (Michael Tsiang)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B (Michael Tsiang) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 6: Gradient Descent & Conjugate Gradient</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Gradient Descent, Conditioning & Conjugate Gradient</h1>
+      <p class="lede">Steepest descent takes locally optimal steps that wastefully undo earlier progress across stretched valleys—whereas Conjugate Gradient enforces $A$-conjugate directions ($u^\top A v = 0$) to solve large $n$-dimensional quadratics in at most $n$ steps.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Covering gradient descent line search and Discussion 8 (Conjugate Gradient on $f(x) = \frac{1}{2}x^\top A x - b^\top x + c$ for huge symmetric PD $A$), we compare step-size limits $0 &lt; \alpha &lt; 2/\lambda_{\max}$ against exact $A$-orthogonal conjugacy.</p>
+          <div class="eq">$$x_{k+1} = x_k - \alpha_k \nabla f(x_k), \qquad u^\top A v = 0 \; \text{(}A\text{-conjugate)} \implies \text{CG converges in } \le n \text{ steps}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Gradient descent + Armijo line search:</b> Shrink $\alpha \leftarrow \rho\alpha$ until $f(x - \alpha g) \le f(x) - c\alpha\|g\|^2$.</li>
+            <li><b>Why steepest descent stalls (Disc 8):</b> Consecutive gradients are orthogonal ($g_{k+1}^\top g_k = 0$), forcing slow 90-degree zig-zagging down narrow canyons.</li>
+            <li><b>Conjugate Gradient:</b> Build search directions $p_k = -r_k + \beta_k p_{k-1}$ satisfying $p_j^\top A p_k = 0$ for all $j &lt; k$, minimizing sequentially over an expanding Krylov subspace without ever inverting $A$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>A positive definite &amp; symmetric required:</b> Conjugate Gradient guarantees $n$-step termination specifically on SPD quadratics $A \succ 0$.</li>
+            <li><b>Why beat Newton on huge $n$ (Disc 9):</b> When $n = 100{,}000$, Hessian inversion costs $O(n^3)$ (infeasible!), while CG only needs matrix-vector products $Ap_k$!</li>
+          </ul>
+          <div class="callout"><b>Discussion 8 insight:</b> $A$-conjugacy guarantees each new step optimizes along a fresh energy direction without spoiling the minimum achieved along previous steps.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>In a stretched elliptical canyon, $A$-conjugate directions act like skewed perpendicular axes aligned with the canyon's geometry: stepping once along each reaches the bottom in $d$ exact moves.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Gradient Descent vs. Conjugate Gradient & Newton Paths</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Raise $\kappa$ to $8\times$ and switch between 'Gradient Descent' and 'Conjugate Gradient':</b> Watch GD bounce back and forth across the steep walls while CG solves the exact 2D minimum in $n = 2$ steps!</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="optim-contour"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Gradient Descent vs. Linear Conjugate Gradient</span><span class="tag">102B Disc 8</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Linear Conjugate Gradient solving Ax = b (min 0.5 x^T A x - b^T x)
+cg_solve &lt;- function(A, b, x0 = rep(0, length(b)), tol = 1e-10) {
+  x &lt;- x0; r &lt;- b - A %*% x; p &lt;- r; rsold &lt;- sum(r^2)
+  for (i in seq_along(b)) {
+    Ap &lt;- A %*% p
+    alpha &lt;- rsold / sum(p * Ap)
+    x &lt;- x + alpha * p
+    r &lt;- r - alpha * Ap
+    rsnew &lt;- sum(r^2)
+    if (sqrt(rsnew) &lt; tol) break
+    p &lt;- r + (rsnew / rsold) * p
+    rsold &lt;- rsnew
+  }
+  drop(x)
+}</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Analyze step-size stability and A-conjugate convergence from 102B Discussions 8 & 9.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 2.1: Choosing Between GD, Newton & Conjugate Gradient (Disc 9)</h4>
+          <p class="goal"><b>Goal:</b> Select the optimal algorithm based on convexity, dimension, and Hessian cost.</p>
+          <ol class="parts">
+<li>You must minimize a smooth convex quadratic $g(w) = w^\top A w + b^\top w$ with $n = 100{,}000$ variables. Why is Conjugate Gradient preferable to Newton's method here?</li>
+<li>By contrast, if $g(w)$ is smooth convex, $n = 20$, and twice differentiable, which method solves it most cleanly?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Newton requires inverting a $100{,}000 \times 100{,}000$ Hessian at $O(n^3) \approx 10^{15}$ operations per step; Conjugate Gradient relies only on matrix-vector multiplies $Ap$ and converges reliably on huge SPD quadratics.</p><p><b>(b)</b> At $n = 20$, a $20 \times 20$ Hessian solve is trivial ($O(8000)$ ops), so Newton's method finds the exact quadratic minimum in a single step!</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-zero-order-convexity.html">← Module 1: Optimality, Convexity & Zero-Order Search</a>
+    <a href="03-newton-quasi-newton.html">Module 3: Newton, IRLS & Quasi-Newton (BFGS) →</a>
+  </nav>
+</body>
+</html>

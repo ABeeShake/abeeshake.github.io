@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Omitted Variable Bias & Covariance Decomposition — Stats 100C (Nicolas Christou)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Nicolas Christou) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 5: Omitted Variable Bias & Covariance Decomposition</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Omitted Variable Bias & Block Variance Decomposition</h1>
+      <p class="lede">Dropping relevant predictors $Z$ from $y = X\beta_1 + Z\beta_2 + \varepsilon$ biases $\hat{\beta}_0$ whenever $X^\top Z \ne 0$, yet surprisingly lowers estimation variance via $\text{Var}(\hat{\beta}_{\text{full}}) - \text{Var}(\hat{\beta}_{\text{red}}) \succeq 0$.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Derived straight from Spring Week 7 Discussion (Homework 6), we partition normal equations for $y = X\beta_1 + Z\beta_2 + \varepsilon$, compute the exact bias $L\beta_2$ where $L = (X^\top X)^{-1}X^\top Z$, and express full-model block covariance via $M = (Z^\top(I - H_X)Z)^{-1}$.</p>
+          <div class="eq">$$E[\hat{\beta}_{\text{red}}] = \beta_1 + (X^\top X)^{-1}X^\top Z \beta_2, \qquad \text{Var}\begin{pmatrix}\hat{\beta}_1 \\ \hat{\beta}_2\end{pmatrix} = \sigma^2 \begin{bmatrix}(X^\top X)^{-1} + LML^\top & -LM \\ -ML^\top & M\end{bmatrix}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Omitted estimator $\hat{\beta}_{\text{red}} = (X^\top X)^{-1}X^\top y$:</b> Plug in true $y = X\beta_1 + Z\beta_2 + \varepsilon$ and take expectations using $E[\varepsilon] = 0$.</li>
+            <li><b>When does bias vanish?</b> $E[\hat{\beta}_{\text{red}}] = \beta_1$ iff either $\beta_2 = 0$ (irrelevant omitted variable) or $X^\top Z = 0$ (orthogonal design predictors!).</li>
+            <li><b>Compare variances (Spring Wk 7):</b> Since $\text{Var}(\hat{\beta}_{1,\text{full}}) = \sigma^2[(X^\top X)^{-1} + LML^\top]$ and $M \succ 0$, omitting $Z$ strictly shrinks variance whenever $L \ne 0$!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Bias vs. Variance tradeoff:</b> If omitted $\beta_2$ is tiny while $X$ and $Z$ are strongly correlated, the reduced model can actually achieve lower MSE despite being biased!</li>
+            <li><b>Beware standard-error illusion:</b> Because $\text{Var}(\hat{\beta}_{\text{red}})$ is smaller, software gives narrower intervals centered on the <i>wrong</i> parameter $\beta_1 + L\beta_2$.</li>
+          </ul>
+          <div class="callout"><b>Christou Spring Wk 7 block inverse insight:</b> Defining $H_X = X(X^\top X)^{-1}X^\top$, the residualized matrix $Z^\top(I - H_X)Z = M^{-1}$ captures precisely the variation in $Z$ orthogonal to $X$!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>If $Z$ positively affects $y$ and moves together with $X$, leaving $Z$ out forces $X$'s slope to take partial credit for $Z$'s effect.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Omitted Variable Bias vs. Variance Explorer</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide $\text{Corr}(x_1, z)$ and omitted slope $\beta_2$:</b> Watch the orange reduced-model distribution become narrower yet biased away from the true vertical line $\beta_1 = 2$.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ovb-bias"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Verifying Omitted Variable Bias Formula in R</span><span class="tag">Christou Wk 7</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Full vs reduced regression on mtcars
+full &lt;- lm(mpg ~ wt + hp, data = mtcars)
+red  &lt;- lm(mpg ~ wt, data = mtcars)
+
+# Aux regression of omitted Z (hp) on X (1, wt): slope = L = (X^T X)^-1 X^T Z
+aux  &lt;- lm(hp ~ wt, data = mtcars)
+ovb_formula &lt;- coef(red) - coef(full)[c(&quot;(Intercept)&quot;, &quot;wt&quot;)]
+ovb_exact   &lt;- coef(aux) * coef(full)[&quot;hp&quot;]
+cbind(diff = ovb_formula, L_times_b2 = ovb_exact)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Derive omitted-variable bias and block variances from Christou Spring Week 7.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 4.1: Proving Omitted Variable Bias & Orthogonality Condition</h4>
+          <p class="goal"><b>Goal:</b> Compute E[β̂_red] explicitly when y = Xβ₁ + Zβ₂ + ε.</p>
+          <ol class="parts">
+<li>Suppose the true model is $y = X\beta_1 + Z\beta_2 + \varepsilon$ with $E[\varepsilon] = 0$, but you fit $y \sim X$ alone via $\hat{\beta}_{\text{red}} = (X^\top X)^{-1}X^\top y$. Find $E[\hat{\beta}_{\text{red}}]$ and $\text{Var}(\hat{\beta}_{\text{red}})$.</li>
+<li>Give the two exact conditions under which $\hat{\beta}_{\text{red}}$ remains unbiased.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $E[\hat{\beta}_{\text{red}}] = (X^\top X)^{-1}X^\top(X\beta_1 + Z\beta_2) = \beta_1 + (X^\top X)^{-1}X^\top Z\beta_2$. Its covariance matrix is $\sigma^2 (X^\top X)^{-1}$.</p><p><b>(b)</b> Unbiasedness holds iff $(X^\top X)^{-1}X^\top Z\beta_2 = 0$, which occurs either when $\beta_2 = 0$ OR when $X^\top Z = 0$ (predictors are orthogonal).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-matrix-ols-quadratic.html">← Module 3: Matrix OLS, Centering & Quadratic Forms</a>
+    <a href="05-restricted-gls.html">Module 5: Restricted Least Squares & Generalized LS →</a>
+  </nav>
+</body>
+</html>

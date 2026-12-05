@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 6: S3 / R6 Object-Oriented R & Monopoly — Stats 102A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102A Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 6 of 6: S3 / R6 Object-Oriented R & Monopoly</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>6. S3 &amp; R6 Object-Oriented Programming and Board Simulation</h1>
+      <p class="lede">From Miles Chen's Week 5 S3 lecture notes and Week 6 Monopoly assignment, object systems organize custom classes cleanly—whether functional S3 dispatch via <code>UseMethod()</code> or mutable reference-semantics <code>R6Class</code> state machines.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Grounded in <code>Week5.qmd</code> (S3 classes, <code>attributes()</code>, <code>attr()</code>, <code>UseMethod()</code>, and custom <code>print.person()</code> methods) and <code>monopoly_starter_code.R</code> (<code>RandomDice</code> / <code>PresetDice</code> <code>R6Class</code> classes tracking stateful turns across 40 Monopoly spaces), we see how R builds extensible abstractions.</p>
+          <div class="eq">$$\text{S3 dispatch: } \texttt{print(x)} \xrightarrow{\texttt{UseMethod(\"print\")}} \texttt{print.}\langle\text{class}(x)\rangle\texttt{(x)}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Assign S3 class &amp; attributes (Week 5):</b> Build lightweight S3 objects with <code>structure(list(...), class = "person", name = "Kevin", age = 30)</code>.</li>
+            <li><b>Write S3 generic &amp; methods:</b> Calling <code>print(p1)</code> invokes <code>UseMethod("print")</code>, dispatching to <code>print.person(x)</code> (remember to end print methods with <code>invisible(x)</code>).</li>
+            <li><b>Use <code>R6Class</code> for mutable state (Week 6):</b> Unlike copy-on-modify S3 objects, an <code>R6</code> object like <code>Player</code> or <code>PresetDice</code> updates <code>self$position</code> in place across Monopoly turns.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Multiple inheritance order:</b> S3 class vectors like <code>c("POSIXct", "POSIXt")</code> resolve methods left-to-right from highest to lowest specificity.</li>
+            <li><b>Monopoly state rules (Week 6):</b> Moving space 31 (Go to Jail), rolling three consecutive doubles, or drawing Chance movement cards warps stationary frequencies strongly toward Jail (#11) and Illinois Ave (#25).</li>
+          </ul>
+          <div class="callout"><b>Testing stochastic code (Week 6 <code>PresetDice</code>):</b> Replacing random dice with a deterministic <code>PresetDice$new(rolls)</code> R6 object lets you unit-test corner cases like triple doubles cleanly!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Think of S3 as polite tag-based function routing (verbs check what nametag an object wears), whereas R6 wraps both data and methods inside a single live stateful robot.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Monopoly Stationary Distribution & State-Transition Simulator</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Toggle 'Jail Rule ON' vs 'OFF' and click 'Re-simulate Monopoly':</b> Watch Jail (#11) jump far above the uniform 2.50% dashed line due to Go to Jail (#31), triple doubles, and Chance routing!</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="monopoly-sim"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Custom S3 Method & R6 Dice Class (Week 5 & 6)</span><span class="tag">102A Week 5–6</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Week 5: Custom S3 constructor + print method
+make_person &lt;- function(name, age) {
+  structure(list(), class = &quot;person&quot;, name = name, age = age)
+}
+print.person &lt;- function(x, ...) {
+  cat(&quot;Name:&quot;, attr(x, &quot;name&quot;), &quot;\nAge:&quot;, attr(x, &quot;age&quot;), &quot;\n&quot;)
+  invisible(x)
+}
+p1 &lt;- make_person(&quot;Kevin&quot;, 30)
+print(p1)
+
+# Week 6: R6 mutable dice state
+library(R6)
+PresetDice &lt;- R6Class(&quot;PresetDice&quot;, public = list(
+  rolls = NULL, pos = 1,
+  initialize = function(r) self$rolls &lt;- r,
+  roll = function() { out &lt;- self$rolls[self$pos:(self$pos+1)]; self$pos &lt;- self$pos + 2; out }
+))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice S3 method dispatch and R6 reference semantics from 102A Week 5 & 6.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 6.1: S3 Class Dispatch vs. R6 Mutable State</h4>
+          <p class="goal"><b>Goal:</b> Predict S3 fallback rules and choose between S3 and R6.</p>
+          <ol class="parts">
+<li>Suppose <code>class(x) &lt;- c("student", "person")</code> and <code>print.student()</code> does NOT exist, while <code>print.person()</code> DOES exist. What happens when you call <code>print(x)</code>?</li>
+<li>Why is <code>R6</code> (with <code>self$pos</code>) far more convenient than pure S3 for tracking a <code>Player</code> or <code>PresetDice</code> cursor in Monopoly?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> <code>UseMethod("print")</code> walks the class vector left-to-right: since <code>print.student</code> is missing, it falls back cleanly to <code>print.person(x)</code> (and if neither existed, to <code>print.default</code>).</p><p><b>(b)</b> R6 uses reference semantics, so <code>player$move()</code> updates position inside the object in place—whereas copy-on-modify S3 functions must return and reassign the entire modified object on every roll.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="05-optimization-resampling.html">← Module 5: Optimization, Randomization &amp; Bootstrap</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

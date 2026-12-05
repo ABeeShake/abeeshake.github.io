@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Simple Linear Regression & Residuals — Stats 10 (Maria Cha)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 (Maria Cha) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 4: Simple Linear Regression & Residuals</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Simple Linear Regression, $R^2$ & Residual Fanning</h1>
+      <p class="lede">Fitting a regression line in R takes one call to <code>lm(y ~ x)</code>, but checking residuals against $x$ is what separates a trustworthy linear trend from severe heteroskedasticity.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Summer 2023 Lab 2, we fit <code>lm(Full_time ~ Women, data = grads)</code> and <code>lm(Life.expectancy ~ GDP.per.capita, data = life)</code>, overlay <code>abline()</code>, read $R^2$ from <code>summary()</code>, and diagnose fan-shaped residuals.</p>
+          <div class="eq">$$\hat{y}_i = b_0 + b_1 x_i, \qquad e_i = y_i - \hat{y}_i, \qquad R^2 = \frac{\text{Var}(\hat{y})}{\text{Var}(y)}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Scatterplot first:</b> Inspect <code>plot(y ~ x)</code> before assuming linearity.</li>
+            <li><b>Fit &amp; overlay:</b> Fit <code>mod &lt;- lm(y ~ x)</code>, inspect <code>summary(mod)</code> for $(b_0, b_1, R^2)$, and draw the line with <code>abline(mod)</code>.</li>
+            <li><b>Residual check:</b> Plot <code>mod$residuals ~ x</code> with a horizontal line at $y = 0$ (<code>abline(h = 0)</code>) to inspect spread and curvature.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Constant variance:</b> In <code>Full_time ~ Women</code>, residuals form a classic funnel (tiny errors for small counts, huge spread for large counts).</li>
+            <li><b>Linearity across GDP:</b> In <code>life_expectancy.csv</code>, $R^2 = 36.5\%$, leaving curvature/nonlinearity visible in the residuals at low vs. high GDP.</li>
+          </ul>
+          <div class="callout"><b>From Lab 2 solutions:</b> A fan-shaped residual plot fails the equal-variance assumption even if the fitted slope is statistically significant.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Think of residuals as the magnifying glass on your model errors: centering around 0 lets you spot curves or widening variance that look subtle on the raw scatterplot.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: OLS Line, Residual Plot & CI vs. PI Bands</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Increase residual noise $\sigma$:</b> Watch $R^2$ decrease and residuals spread further from zero.</li>
+          <li><b>Toggle 95% CI vs. PI:</b> Compare uncertainty for the mean response against predicting a single observation.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ols-residuals"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Fitting lm() & Residual Plots on life_expectancy.csv</span><span class="tag">SS23 Lab 2</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>life &lt;- read.csv(&quot;life_expectancy.csv&quot;)
+linear_model &lt;- lm(Life.expectancy ~ GDP.per.capita, data = life)
+summary(linear_model)   # R^2 = 0.365
+
+plot(Life.expectancy ~ GDP.per.capita, data = life,
+     xlab = &quot;GDP per capita&quot;, ylab = &quot;Life Expectancy&quot;)
+abline(linear_model, col = &quot;red&quot;, lwd = 2)
+
+# Assess equal variance &amp; linearity
+plot(linear_model$residuals ~ life$GDP.per.capita, main = &quot;Residuals Plot&quot;)
+abline(h = 0, col = &quot;red&quot;, lwd = 2)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice interpreting slope, R², and residual patterns from SS23 Lab 2 & Practice Exam 1.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 2.1: Slope Interpretation & $R^2$</h4>
+          <p class="goal"><b>Goal:</b> Translate linear coefficients and variance explained into plain English.</p>
+          <ol class="parts">
+<li>In a model regressing life expectancy (years) on GDP per capita (USD), suppose $\hat{y} = 68.2 + 0.00025 x$ and $R^2 = 0.365$. Interpret the slope, $b_0$, and $R^2$.</li>
+<li>Suppose two majors differ by 10,000 women enrolled in <code>Full_time ~ Women</code>. If residuals strongly fan outward as Women increases, should you trust a fixed $\pm 2 s$ prediction band at high $x$?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Each extra $1,000 in GDP per capita is associated with $+0.25$ years higher predicted life expectancy; $68.2$ years is the predicted value at $0 GDP (boundary extrapolation); $36.5\%$ of variation in life expectancy is explained by GDP per capita.</p><p><b>(b)</b> No—under fan-shaped heteroskedasticity, a constant residual SD underestimates prediction uncertainty at large $x$ and overestimates it near small $x$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-r-mosaic-eda.html">← Module 1: R Vectors, Coercion & mosaic EDA</a>
+    <a href="03-dice-simulation.html">Module 3: Probability & Monte Carlo Dice Simulation →</a>
+  </nav>
+</body>
+</html>

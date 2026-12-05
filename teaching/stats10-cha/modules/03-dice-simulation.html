@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Probability & Monte Carlo Dice Simulation — Stats 10 (Maria Cha)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 (Maria Cha) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 4: Probability & Monte Carlo Dice Simulation</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. Probability Rules & Simulation with <code>replicate()</code></h1>
+      <p class="lede">Before running formal inference, we bridge counting rules and long-run relative frequencies in R by simulating thousands of dice throws with <code>replicate()</code> and <code>sample()</code>.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 2 Exercise 3, we simulate 10,000 rolls of two dice, compute column sums with <code>colSums()</code>, and check how empirical frequencies of winning sums $\{4, 11\}$ and losing sums $\{2, 5, 12\}$ converge to theoretical fractions out of 36.</p>
+          <div class="eq">$$\hat{P}(A) = \frac{1}{M}\sum_{i=1}^M \mathbb{I}(A_i) \;\xrightarrow{M \to \infty}\; P(A)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Replicate independent trials:</b> <code>rand_draws &lt;- replicate(10000, sample(1:6, 2, replace = TRUE))</code> returns a $2 	imes 10{,}000$ matrix.</li>
+            <li><b>Reduce per trial:</b> Compute trial totals with <code>results &lt;- colSums(rand_draws)</code>.</li>
+            <li><b>Estimate event probabilities:</b> Count matching outcomes via <code>mean(results == 4 | results == 11)</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Sampling with replacement:</b> Rolling two independent dice requires <code>replace = TRUE</code> so doubles like $(3, 3)$ can occur.</li>
+            <li><b>Disjoint union:</b> When sums are mutually exclusive (e.g., sum $= 4$ vs. sum $= 11$), $P(4 \cup 11) = P(4) + P(11)$.</li>
+          </ul>
+          <div class="callout"><b>Check theoretical vs. simulated:</b> $P(\text{sum } 4) = 3/36$ and $P(\text{sum } 11) = 2/36$, so winning probability is $5/36 \approx 0.1389$.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Each column of <code>rand_draws</code> is one throw of two dice. Averaging thousands of indicator flags estimates exact probabilities to within $\approx 1/\sqrt{M}$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Conditional Probability & Bayes' Rule Explorer</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Vary base-rate prior &amp; test accuracy:</b> Contrast prior odds against posterior certainty $P(D \mid +)$.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="bayes-test"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Craps Simulation with replicate() & colSums()</span><span class="tag">SS23 Lab 2 Ex 3</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(123)
+rand_draws &lt;- replicate(10000, sample(1:6, 2, replace = TRUE))
+results &lt;- colSums(rand_draws)
+
+table(results) / 10000
+# Win on 4 or 11; lose on 2, 5, or 12
+sum(results == 4 | results == 11) / 10000
+sum(results == 2 | results == 5 | results == 12) / 10000</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice simulation setup and exact probability checks from SS23 Lab 2.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 3.1: Theoretical vs. Simulated Craps Odds</h4>
+          <p class="goal"><b>Goal:</b> Verify simulation estimates against exact 36-outcome sample space counts.</p>
+          <ol class="parts">
+<li>For two fair six-sided dice, compute exact probabilities $P(\text{sum} \in \{4, 11\})$ and $P(\text{sum} \in \{2, 5, 12\})$.</li>
+<li>Why would setting <code>replace = FALSE</code> inside <code>sample(1:6, 2)</code> make this simulation wrong for two dice?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $P(4 \cup 11) = (3 + 2)/36 = 5/36 \approx 0.1389$; $P(2 \cup 5 \cup 12) = (1 + 4 + 1)/36 = 6/36 = 1/6 \approx 0.1667$.</p><p><b>(b)</b> Without replacement prevents both dice from showing the same face, artificially eliminating all 6 doubles and inflating off-diagonal sums.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-slr-residuals.html">← Module 2: Simple Linear Regression & Residuals</a>
+    <a href="04-clt-confidence-intervals.html">Module 4: CLT, Confidence Intervals & z-Tests →</a>
+  </nav>
+</body>
+</html>

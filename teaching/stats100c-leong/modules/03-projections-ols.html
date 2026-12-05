@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Orthogonal Projections, Hat Matrix & MLE — Stats 100C (Oscar Leong)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Oscar Leong) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 5: Orthogonal Projections, Hat Matrix & MLE</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. Orthogonal Projections, Hat Matrix $H$ & OLS = MLE</h1>
+      <p class="lede">Projection onto $\text{Im}(X)$ derives the Normal equations geometrically, while Gaussian likelihood maximization proves that the OLS estimator coincides exactly with the MLE.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From Weeks 2, 5, and 7 notes, we verify $Hy \in \text{Im}(X)$ and $(I-H)y \in \text{Ker}(X^\top)$, establish $H^\top = H$ and $H^2 = H$, derive $\hat{\beta}_{\text{MLE}} = (X^\top X)^{-1}X^\top y$, and apply $\|y\|^2 = \|\hat{y}\|^2 + \|e\|^2$.</p>
+          <div class="eq">$$H = X(X^\top X)^{-1}X^\top, \qquad \hat{\beta}_{\text{OLS}} = \hat{\beta}_{\text{MLE}} = (X^\top X)^{-1}X^\top y$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Project onto $\text{Im}(X)$:</b> $\hat{y} = Hy = X\hat{\beta} \in \text{Im}(X)$ is the closest vector to $y$ in $\text{Im}(X)$.</li>
+            <li><b>Verify residual orthogonality:</b> $X^\top e = X^\top(I - H)y = (X^\top - X^\top X(X^\top X)^{-1}X^\top)y = 0 \implies e \in \text{Ker}(X^\top) = \text{Im}(X)^\perp$.</li>
+            <li><b>Gaussian MLE equivalence:</b> Maximizing $\ell(\beta, \sigma^2) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\|y - X\beta\|_2^2$ wrt $\beta$ minimizes $\|y - X\beta\|_2^2$ directly.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Full column rank required:</b> $(X^\top X)^{-1}$ exists iff $\text{rank}(X) = p + 1$ ($\text{Ker}(X) = \{0\}$).</li>
+            <li><b>Eigenvalues of projection matrices:</b> Any symmetric idempotent matrix $H$ has eigenvalues only in $\{0, 1\}$, and $\text{tr}(H) = \text{rank}(H) = p + 1$.</li>
+          </ul>
+          <div class="callout"><b>Notice the difference for $\sigma^2$:</b> While $\hat{\beta}_{\text{MLE}} = \hat{\beta}_{\text{OLS}}$, the variance MLE divides by $n$: $\hat{\sigma}^2_{\text{MLE}} = \text{RSS}/n$, whereas unbiased $s^2$ divides by $n - p - 1$!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Minimizing Euclidean distance squared $\|y - X\beta\|_2^2$ forces the residual vector $e = y - \hat{y}$ to meet every column of $X$ at $90^\circ$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Orthogonal Projection y = Hy + (I − H)y</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Move $\theta$ and $(y_1, y_2)$:</b> Verify $\langle \hat{y}, e\rangle = 0$ and $\|y\|^2 = \|\hat{y}\|^2 + \|e\|^2$ hold for every vector.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="colspace-proj"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Checking Hat Matrix Symmetry, Idempotence & Trace</span><span class="tag">Leong Week 2 & 5</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>X &lt;- model.matrix(~ wt + hp, data = mtcars)
+y &lt;- mtcars$mpg
+H &lt;- X %*% solve(t(X) %*% X) %*% t(X)
+
+max(abs(H - t(H)))       # Symmetric: ~0
+max(abs(H %*% H - H))    # Idempotent: ~0
+sum(diag(H))             # Trace = p + 1 = 3</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Prove matrix projection properties from Leong Week 2 Homework & Midterm Study Guide.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 3.1: Range, Kernel & Eigenvalues of H (Week 2 HW & Midterm)</h4>
+          <p class="goal"><b>Goal:</b> Prove symmetric idempotence and spectrum of hat matrices.</p>
+          <ol class="parts">
+<li>Show that $X^\top e = 0$ for $e = (I - H)y$.</li>
+<li>Let $\lambda$ be any eigenvalue of a projection matrix $P$ satisfying $P^2 = P$. Prove $\lambda \in \{0, 1\}$.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $X^\top e = X^\top(I - H)y = (X^\top - X^\top X(X^\top X)^{-1}X^\top)y = (X^\top - X^\top)y = 0$, so $e \in \text{Ker}(X^\top)$.</p><p><b>(b)</b> Let $Pv = \lambda v$ with $v \ne 0$. Then $\lambda v = Pv = P^2 v = P(\lambda v) = \lambda^2 v \implies (\lambda^2 - \lambda)v = 0 \implies \lambda \in \{0, 1\}$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-mvn-covariance.html">← Module 2: Covariance Matrices & Multivariate Normal</a>
+    <a href="04-gauss-markov.html">Module 4: Gauss–Markov (BLUE), Distributions & VIF →</a>
+  </nav>
+</body>
+</html>

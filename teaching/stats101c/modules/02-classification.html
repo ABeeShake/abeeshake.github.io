@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Classification: Logistic, LDA &amp; QDA — Stats 101C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101C Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 5: Classification: Logistic, LDA &amp; QDA</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Classification: Logistic Regression, LDA &amp; QDA</h1>
+      <p class="lede">Predicting discrete classes cleanly combines posterior class probabilities $P(Y = k \mid X = x)$ with linear (Logistic, LDA) or curved (QDA) decision boundaries.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We compare discriminative modeling via logistic regression against generative Gaussian class-conditional models (LDA with shared $\Sigma$ vs. QDA with class-specific $\Sigma_k$), plus threshold tuning for imbalanced confusion matrices.</p>
+          <div class="eq">$$\delta_k(x) = x^\top \Sigma^{-1} \mu_k - \frac{1}{2}\mu_k^\top \Sigma^{-1} \mu_k + \log \pi_k \quad \text{(LDA)}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Bayes classifier:</b> Assign $x$ to the class maximizing $P(Y = k \mid X = x)$ (or adjust threshold for asymmetric false-positive vs. false-negative costs).</li>
+<li><b>LDA vs. Logistic:</b> Both yield linear boundaries in $x$; LDA borrows strength from Gaussian class normality when $n$ is small or classes are well-separated.</li>
+<li><b>QDA:</b> Allows each class its own $\Sigma_k$, creating quadratic boundaries at the cost of estimating $K p(p+1)/2$ covariance parameters.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Class separation in logistic regression:</b> When classes are perfectly linearly separable, unpenalized logistic MLEs diverge toward $\pm\infty$—whereas LDA stays well-defined!</li>
+          </ul>
+          <div class="callout"><b>Accuracy paradox:</b> On a $99\%$ negative dataset, predicting all negatives hits $99\%$ accuracy while missing $100\%$ of positives—inspect sensitivity, specificity, and ROC/AUC instead.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>LDA draws straight perpendicular bisectors (scaled by $\Sigma^{-1}$) between class centroids; QDA bends those boundaries around tighter vs. wider class ellipses.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Logistic Regression Probability Curve &amp; Threshold</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Adjust $\beta_0, \beta_1$:</b> Watch how slope magnitude sharpens the class transition and shifts the $50\%$ decision boundary $-\beta_0/\beta_1$.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="logistic-glm"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Logistic Regression &amp; Confusion Matrix in R</span><span class="tag">Classification</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>mod &lt;- glm(am ~ wt + hp, data = mtcars, family = &quot;binomial&quot;)
+probs &lt;- predict(mod, type = &quot;response&quot;)
+pred  &lt;- ifelse(probs &gt;= 0.5, 1, 0)
+table(Predicted = pred, Actual = mtcars$am)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Compare LDA, QDA, and Logistic assumptions.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 2.1: Choosing Between LDA and QDA</h4>
+          <p class="goal"><b>Goal:</b> Balance variance against boundary flexibility.</p>
+          <ol class="parts"><li>You have $n = 80$ observations and $p = 15$ predictors across $K = 3$ classes. Why might LDA outperform QDA even if true class covariances differ slightly?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> QDA must estimate $3 \times \frac{15 \times 16}{2} = 360$ covariance entries from only $80$ points, causing massive estimation variance; LDA shares one matrix ($120$ entries) and typically wins on test error.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-bias-variance-knn.html">← Module 1: Statistical Learning &amp; Bias–Variance</a>
+    <a href="03-shrinkage-selection.html">Module 3: Resampling, Subset Selection &amp; Shrinkage →</a>
+  </nav>
+</body>
+</html>

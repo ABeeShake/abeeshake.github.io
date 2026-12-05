@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: Study Design, Variables & CDC EDA — Stats 10 (Akram Almohalwas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 (Akram Almohalwas) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 5: Study Design, Variables & CDC EDA</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. Study Design, R Basics & Categorical/Numeric EDA</h1>
+      <p class="lede">Combining Week 1 Discussion Activity (DA 1) with Labs 0–1, we learn to identify observational units and variable types, import delimited data cleanly, and summarize distributions using tables and plots.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Akram Almohalwas's Summer 2024 Stats 10, we distinguish quantitative vs. categorical variables in commuting studies (<code>DA 1</code>), explore <code>2000births.txt</code> via <code>tibble::glimpse()</code> (<code>Lab 0</code>), and inspect <code>cdc.csv</code> health variables with <code>table()</code>, <code>prop.table()</code>, <code>mosaic::tally()</code>, boxplots, and histograms (<code>Lab 1</code>).</p>
+          <div class="eq">$$\text{Relative Frequency} = \frac{\text{count}_k}{n}, \qquad \bar{x} = \frac{1}{n}\sum_{i=1}^n x_i, \qquad \text{cor}(x, y) = \frac{1}{n-1}\sum_{i=1}^n \frac{x_i-\bar{x}}{s_x}\frac{y_i-\bar{y}}{s_y}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Identify observational units (DA 1):</b> One row = one sampled entity (e.g., one commuter, one CDC respondent, or one birth record).</li>
+            <li><b>Import &amp; inspect:</b> Use <code>read.delim("2000births.txt")</code> or <code>read.csv("cdc.csv")</code> and inspect structure with <code>dim()</code>, <code>names()</code>, and <code>tibble::glimpse()</code>.</li>
+            <li><b>Summarize by type:</b> Use <code>prop.table(table(x))</code> / <code>barplot()</code> for categorical fields and <code>summary()</code> / <code>boxplot()</code> / <code>hist()</code> for numerical fields.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Categorical codes as numbers:</b> Variables like <code>smoke100</code> or <code>exerany</code> are stored as <code>0/1</code> integers—treat them as factors/categories when plotting bars!</li>
+            <li><b>Histogram bin resolution:</b> Adjusting breaks (e.g., <code>hist(Q1, 50)</code>) reveals multi-modality or rounding spikes.</li>
+          </ul>
+          <div class="callout"><b>Lab 1 shortcut:</b> Combining <code>prop.table(table(cdc$exerany))</code> turns raw counts directly into proportions summing to 1.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Before computing any test statistic, always match your summary tool to the variable's measurement type—bar charts/proportions for categories, histograms/quantiles for measurements.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Group Conditional Distributions & Formula Notation</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Toggle between group distributions:</b> Inspect how center and spread change when conditioning a numeric variable on a categorical group.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="group-mosaic"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Importing 2000births & Summarizing cdc.csv</span><span class="tag">SS24 Lab 0 & 1</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>births &lt;- read.delim(&quot;2000births.txt&quot;)
+tibble::glimpse(births)
+
+cdc &lt;- read.csv(&quot;cdc.csv&quot;)
+table(cdc$genhlth)
+prop.table(table(cdc$exerany))
+boxplot(cdc$weight, horizontal = TRUE)
+mosaic::dotPlot(cdc$weight)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice identifying observational units, variable types, and table proportions from SS24 DA 1 & Labs 0–1.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 1.1: Observational Units & Variable Classification (DA 1)</h4>
+          <p class="goal"><b>Goal:</b> Separate observational units, quantitative metrics, and categorical labels.</p>
+          <ol class="parts">
+<li>In a commuting survey where respondents report travel time (minutes) and primary mode (car, bus, bike), identify the observational unit and classify each variable.</li>
+<li>In <code>cdc.csv</code>, what is the difference between <code>table(cdc$genhlth)</code> and <code>prop.table(table(cdc$genhlth))</code>?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Observational unit: one individual commuter. Travel time (minutes) is numerical/quantitative; travel mode is categorical.</p><p><b>(b)</b> <code>table()</code> returns raw counts in each health tier, whereas <code>prop.table()</code> divides by total sample size $n$ to yield proportions summing to $1$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-ggplot-regression.html">Module 2: ggplot2, Correlation & Regression Diagnostics →</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Expectation–Maximization (EM) — Stats 102B (Michael Tsiang)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B (Michael Tsiang) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 6: Expectation–Maximization (EM)</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Expectation–Maximization for Latent Variable Models</h1>
+      <p class="lede">When missing data or hidden cluster labels make $\log\sum_z p(x, z \mid \theta)$ intractable directly, EM alternates computing posterior responsibilities (E-step) and maximizing the expected complete-data log-likelihood (M-step).</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We derive why maximizing the surrogate $Q(\theta \mid \theta^{(t)}) = E_{Z \mid X, \theta^{(t)}}[\log p(X, Z \mid \theta)]$ guarantees $\ell(\theta^{(t+1)}) \ge \ell(\theta^{(t)})$ at every step and implement the 2-component Gaussian Mixture updates in R.</p>
+          <div class="eq">$$Q(\theta \mid \theta^{(t)}) = \sum_{i=1}^n \sum_{k=1}^K \gamma_{ik}^{(t)} \log\!\left[\pi_k \mathcal{N}(x_i \mid \mu_k, \sigma_k^2)\right]$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>E-step:</b> Compute posterior responsibility weights $\gamma_{ik} = P(Z_i = k \mid x_i, \theta^{(t)})$ using current component parameters.</li>
+            <li><b>M-step:</b> Update $\pi_k = \frac{1}{n}\sum_i \gamma_{ik}$ and weighted mean/variance $(\mu_k, \sigma_k^2)$ in closed form.</li>
+            <li><b>Iterate until convergence:</b> Stop when observed log-likelihood $\ell(\theta)$ changes below tolerance.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Local maxima:</b> Monotonic ascent guarantees convergence to a stationary point, NOT necessarily the global maximum—try multiple random initializations!</li>
+            <li><b>Degenerate variance trap:</b> If one Gaussian collapses onto a single data point ($\sigma_k \to 0$), log-likelihood blows up to $+\infty$.</li>
+          </ul>
+          <div class="callout"><b>ELBO lower bound:</b> By Jensen's inequality, $Q(\theta \mid \theta^{(t)})$ constructs a tangent surrogate tightly touching $\ell(\theta)$ at $\theta^{(t)}$—lifting the surrogate always lifts true $\ell(\theta)$.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>If you knew which cluster generated each point, updating $(\mu_k, \sigma_k)$ would just be sample means/SDs. EM uses soft probability weights $\gamma_{ik} \in [0, 1]$ instead.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: 1D Gaussian Mixture EM Stepper</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Click '1 EM Step' repeatedly:</b> Watch posterior responsibilities color the points while the mixture curves slide onto the underlying modes.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="em-gmm"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — 2-Component Gaussian Mixture EM Loop in R</span><span class="tag">Latent Mixtures</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>em_gmm &lt;- function(x, pi1 = 0.5, mu = c(-1, 2), sd = c(1, 1), iters = 30) {
+  n &lt;- length(x)
+  for (it in seq_len(iters)) {
+    w1 &lt;- pi1 * dnorm(x, mu[1], sd[1])
+    w2 &lt;- (1 - pi1) * dnorm(x, mu[2], sd[2])
+    gamma &lt;- w1 / (w1 + w2)   # E-step
+    pi1 &lt;- mean(gamma)        # M-step
+    mu &lt;- c(sum(gamma * x) / sum(gamma), sum((1 - gamma) * x) / sum(1 - gamma))
+    sd &lt;- c(sqrt(sum(gamma * (x - mu[1])^2) / sum(gamma)),
+            sqrt(sum((1 - gamma) * (x - mu[2])^2) / sum(1 - gamma)))
+  }
+  list(pi1 = pi1, mu = mu, sd = sd)
+}</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Verify responsibility weights and monotonic likelihood guarantees.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 4.1: Computing E-Step Responsibilities by Hand</h4>
+          <p class="goal"><b>Goal:</b> Evaluate Bayes' rule inside a Gaussian mixture.</p>
+          <ol class="parts">
+<li>For $\pi_1 = \pi_2 = 0.5$, $\mu_1 = 0$, $\mu_2 = 2$, and $\sigma_1 = \sigma_2 = 1$, find the E-step responsibility $\gamma_1$ at observation $x = 1$.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Since $|1 - 0| = |1 - 2| = 1$ with equal mixing weights and equal variances, $\phi(1; 0, 1) = \phi(1; 2, 1)$, so $\gamma_1 = 0.5$ cleanly by symmetry.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-newton-quasi-newton.html">← Module 3: Newton, IRLS & Quasi-Newton (BFGS)</a>
+    <a href="05-pca-dimensionality.html">Module 5: Principal Component Analysis (PCA) & SVD →</a>
+  </nav>
+</body>
+</html>

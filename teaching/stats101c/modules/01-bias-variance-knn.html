@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: Statistical Learning &amp; Bias–Variance — Stats 101C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101C Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 5: Statistical Learning &amp; Bias–Variance</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. Statistical Learning, KNN &amp; the Bias–Variance Tradeoff</h1>
+      <p class="lede">Every supervised learner balances approximation bias against estimation variance. As flexibility rises, training MSE drops monotonically while test MSE traces a characteristic U-shape.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We decompose expected test prediction error at $x_0$ into squared bias, variance, and irreducible noise $\text{Var}(\varepsilon)$, and explore how neighborhood size $k$ in $K$-Nearest Neighbors governs model flexibility.</p>
+          <div class="eq">$$E\!\left[(y_0 - \hat{f}(x_0))^2\right] = \text{Var}(\hat{f}(x_0)) + \left[\text{Bias}(\hat{f}(x_0))\right]^2 + \text{Var}(\varepsilon)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>High flexibility (small $k$):</b> Follows local training fluctuations closely—low bias, high variance.</li>
+<li><b>Low flexibility (large $k$):</b> Averages broadly across neighborhoods—low variance, high bias.</li>
+<li><b>Irreducible floor:</b> Even the true $f(x_0)$ cannot predict random noise $\varepsilon$ with variance $\sigma^2$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Standardize features for KNN:</b> Predictors on larger numeric scales dominate Euclidean distance unless scaled first.</li>
+          </ul>
+          <div class="callout"><b>Never pick $k$ on training error:</b> At $k = 1$, training error is $0$ by definition—always evaluate with validation sets or $K$-fold cross-validation.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Small $k$ memorizes every wiggle of your specific sample; large $k$ draws an overly stiff average that misses real curvature.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: KNN Flexibility &amp; the U-Shaped Test Error Curve</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide $k$ from 25 down to 1:</b> Watch the fitted curve turn jagged as $k \to 1$, driving Train MSE down toward $0$ while Test MSE rises on the left side of the U-curve.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="knn-biasvar"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Evaluating KNN Test Error Across k in R</span><span class="tag">Bias–Variance</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>knn_reg &lt;- function(x_tr, y_tr, x_te, k) {
+  sapply(x_te, function(xq) mean(y_tr[order(abs(x_tr - xq))[1:k]]))
+}
+set.seed(101)
+x &lt;- runif(60, 0, 5); y &lt;- sin(1.4 * x) + rnorm(60, 0, 0.5)
+tr &lt;- 1:35; te &lt;- 36:60
+sapply(c(1, 5, 15, 25), function(k) mean((y[te] - knn_reg(x[tr], y[tr], x[te], k))^2))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Analyze bias–variance tradeoffs and distance scaling.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 1.1: Training vs. Test MSE as Flexibility Grows</h4>
+          <p class="goal"><b>Goal:</b> Distinguish overfitting from underfitting.</p>
+          <ol class="parts"><li>At $k = 1$ in KNN classification with no duplicate $x_i$, what is the training error rate? Why does that not mean $k = 1$ is best?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Every training point's nearest neighbor is itself, so training error is $0\%$. However, $k=1$ fits noise in the training labels, inflating variance and test error.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-classification.html">Module 2: Classification: Logistic, LDA &amp; QDA →</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: Summation Algebra & Scalar BLUE Derivation — Stats 100C (Nicolas Christou)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Nicolas Christou) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 5: Summation Algebra & Scalar BLUE Derivation</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. Summation Identities & Scalar Gauss–Markov via Lagrange</h1>
+      <p class="lede">Nicolas Christou's Stats 100C starts directly from scalar summation algebra and constrained Lagrange minimization to prove from first principles why OLS weights minimize $\text{Var}(\sum a_i Y_i)$.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Following Summer Week 1 and Spring Weeks 1–2 discussions, we prove fundamental centering identities $\sum (x_i - \bar{x}) = 0$, show what constraints $\sum a_i$ must obey for unbiased prediction $\hat{Y}_0 = \sum a_i Y_i$, and solve $\min \sum a_i^2$ using Lagrange multipliers.</p>
+          <div class="eq">$$\mathcal{L}(a, \lambda_1, \lambda_2) = \sum_{i=1}^n a_i^2 - \lambda_1\!\left(\sum a_i - 1\right) - \lambda_2\!\left(\sum a_i x_i - x_0\right)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Summation identities:</b> $\sum (x_i - \bar{x}) = 0$, $\sum (x_i - \bar{x})^2 = \sum x_i^2 - n\bar{x}^2$, and $\sum (x_i - \bar{x})y_i = \sum (x_i - \bar{x})(y_i - \bar{y})$.</li>
+            <li><b>Unbiasedness constraints for $E[\sum a_i Y_i] = \beta_0 + \beta_1 x_0$:</b> Matching coefficients on $\beta_0$ and $\beta_1$ requires $\sum a_i = 1$ and $\sum a_i x_i = x_0$ (or $\sum a_i = 0, \sum a_i x_i = 1$ for slope $\hat{\beta}_1$).</li>
+            <li><b>Lagrange stationarity:</b> Differentiate $\mathcal{L}$ wrt $a_i$: $2a_i - \lambda_1 - \lambda_2 x_i = 0$, forcing $a_i$ to be affine in $x_i$—recovering OLS weights $k_i = \frac{x_i - \bar{x}}{S_{xx}}$!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Non-random covariates:</b> Throughout Christou's derivations, $x_1, \dots, x_n$ are fixed deterministic constants; only $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ is random.</li>
+            <li><b>Homoskedastic uncorrelated errors:</b> $\text{Var}(\sum a_i Y_i) = \sigma^2 \sum a_i^2$ relies on $\text{Cov}(\varepsilon_i, \varepsilon_j) = 0$ and $\text{Var}(\varepsilon_i) = \sigma^2$.</li>
+          </ul>
+          <div class="callout"><b>Christou Summer Week 1 signature problem:</b> Minimizing $\text{Var}(\hat{Y}_0) = \sigma^2 \sum a_i^2$ subject to $E[\hat{Y}_0] = \beta_0 + \beta_1 x_0$ directly produces the leverage variance formula $\text{Var}(\hat{Y}_0) = \sigma^2\left(\frac{1}{n} + \frac{(x_0 - \bar{x})^2}{S_{xx}}\right)$!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Because unbiasedness forces $a$ to obey two linear equations while $\text{Var}(\sum a_i Y_i) \propto \|a\|^2$, minimizing variance simply picks the shortest vector $a$ inside the hyperplane of unbiased estimators.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Least-Squares Fit, Confidence vs. Prediction Uncertainty</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Toggle 95% CI vs. PI curves:</b> Notice how the CI band flares outward as $|x_0 - \bar{x}|$ grows, reflecting $\frac{1}{n} + \frac{(x_0 - \bar{x})^2}{S_{xx}}$.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ols-residuals"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Computing Christou Weights k_i & Verifying BLUE</span><span class="tag">Christou Wk 1–2</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>x &lt;- mtcars$wt; y &lt;- mtcars$mpg
+Sxx &lt;- sum((x - mean(x))^2)
+k &lt;- (x - mean(x)) / Sxx
+
+c(sum_k = sum(k), sum_kx = sum(k * x))  # 0 and 1 (unbiasedness!)
+b1_manual &lt;- sum(k * y)
+b1_lm &lt;- coef(lm(y ~ x))[2]
+c(manual = b1_manual, lm = b1_lm)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Work through summation and Lagrange BLUE derivations from Christou Summer Week 1 & Spring Week 2.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 1.1: Deriving Optimal Slope Weights kᵢ via Lagrange (Week 2)</h4>
+          <p class="goal"><b>Goal:</b> Solve the constrained quadratic variance minimization explicitly.</p>
+          <ol class="parts">
+<li>For $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with uncorrelated constant-variance errors $\sigma^2$, find constraints on $a_i$ so $\tilde{\beta}_1 = \sum_{i=1}^n a_i Y_i$ is unbiased for $\beta_1$.</li>
+<li>Minimize $\sum a_i^2$ subject to these constraints via Lagrange multipliers to prove $a_i = \frac{x_i - \bar{x}}{\sum (x_j - \bar{x})^2}$.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $E[\sum a_i Y_i] = \beta_0 \sum a_i + \beta_1 \sum a_i x_i = \beta_1 \implies \sum a_i = 0$ and $\sum a_i x_i = 1$.</p><p><b>(b)</b> Set $\mathcal{L} = \sum a_i^2 - \lambda_1 \sum a_i - \lambda_2(\sum a_i x_i - 1)$. $\partial \mathcal{L}/\partial a_i = 2a_i - \lambda_1 - \lambda_2 x_i = 0$. Summing over $i$ uses $\sum a_i = 0$ to give $\lambda_1 = -\lambda_2 \bar{x}$, so $a_i = \frac{\lambda_2}{2}(x_i - \bar{x})$. Enforcing $\sum a_i x_i = \frac{\lambda_2}{2} S_{xx} = 1$ yields $a_i = \frac{x_i - \bar{x}}{S_{xx}}$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-residuals-anova-slr.html">Module 2: Residual Covariance, t/F Pivots & SLR ANOVA →</a>
+  </nav>
+</body>
+</html>

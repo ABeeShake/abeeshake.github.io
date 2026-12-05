@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: Vector Spaces, Im(A), Ker(A) & PSD — Stats 100C (Oscar Leong)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Oscar Leong) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 5: Vector Spaces, Im(A), Ker(A) & PSD</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. Vector Spaces, $\text{Im}(A)$, $\text{Ker}(A)$ & Spectral Decomposition</h1>
+      <p class="lede">Following our Week 1 notes and Fall 2025 Midterm Study Guide, every linear model lives inside $\text{Im}(X)$, and parameter identifiability depends directly on $\text{Ker}(X) = \{0\}$.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We review matrix rank, trace invariance $\text{tr}(AB) = \text{tr}(BA)$, linear combinations defining $\text{Im}(A)$, row reduction for $\text{Ker}(A)$, symmetric orthogonal eigendecomposition $\Sigma = U\Lambda U^\top$, and positive (semi)definite criteria $x^\top A x \ge 0$.</p>
+          <div class="eq">$$\text{Im}(A) = \{Ax : x \in \mathbb{R}^p\}, \quad \text{Ker}(A) = \{x : Ax = 0\}, \quad A = U\Lambda U^\top \; (U^\top U = I)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Check $\text{Ker}(A)$:</b> Solve $Ax = 0$ via RREF. $\text{Ker}(A) = \{0\}$ iff columns of $A$ are linearly independent.</li>
+            <li><b>Trace &amp; rank identities:</b> $\text{tr}(cA+B) = c\,\text{tr}(A) + \text{tr}(B)$ and $\text{tr}(AB) = \text{tr}(BA)$ whenever dimensions match.</li>
+            <li><b>Verify PSD ($\Sigma \succeq 0$):</b> A symmetric matrix is PSD iff $x^\top \Sigma x \ge 0\; \forall x$ iff all eigenvalues $\lambda_i \ge 0$ iff $\Sigma = B^\top B$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Invertibility chain:</b> For $n \times n$ matrices, $\text{Ker}(A)=\{0\} \iff \text{rank}(A)=n \iff \det(A) \ne 0 \iff \text{all } \lambda_i \ne 0$.</li>
+            <li><b>Rank-nullity theorem:</b> $\dim(\text{Im}(A)) + \dim(\text{Ker}(A)) = p$ for $A \in \mathbb{R}^{n \times p}$.</li>
+          </ul>
+          <div class="callout"><b>From Week 4 PSD proof:</b> If $\Sigma = U\Lambda U^\top$ is positive semidefinite, $\det(\Sigma) = \det(U)\det(\Lambda)\det(U^\top) = \prod_{i=1}^n \lambda_i \ge 0$.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>A covariance matrix is guaranteed positive semidefinite because $\text{Var}(c^\top X) = c^\top \Sigma c \ge 0$ for every linear combination $c$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Subspace Span & Orthogonal Projection Geometry</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Rotate subspace angle $\theta$ and move $y$:</b> Watch $\hat{y}$ stay locked inside $\text{Im}(X)$ while the residual $e$ meets it orthogonally.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="colspace-proj"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Rank, Null Space Ker(A) & Eigen-Decomposition</span><span class="tag">Leong Week 1–4</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>A &lt;- cbind(c(1, 2, 1), c(2, 5, 3), c(1, 1, 0))
+qr(A)$rank                  # Rank = 2 (&lt; 3 =&gt; Ker(A) != {0})
+A %*% c(-3, 1, 1)           # Zero vector =&gt; in Ker(A)
+
+# PSD symmetric covariance eigendecomposition Sigma = U %*% Lambda %*% t(U)
+Sigma &lt;- matrix(c(2, 1, 1, 2), 2, 2)
+eig &lt;- eigen(Sigma)
+all(eig$values &gt;= 0)        # TRUE =&gt; PSD</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice kernel derivations and PSD eigenvalue proofs from Oscar Leong's Week 1–4 notes.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 1.1: Finding Ker(A) and Proving det(Σ) ≥ 0</h4>
+          <p class="goal"><b>Goal:</b> Compute null spaces and apply spectral decomposition.</p>
+          <ol class="parts">
+<li>For $A = \begin{bmatrix} 1 &amp; 2 &amp; 1 \\ 2 &amp; 5 &amp; 3 \\ 1 &amp; 1 &amp; 0 \end{bmatrix}$, verify that $3a_1 - a_2 = a_3$ and write $\text{Ker}(A)$.</li>
+<li>Prove that if $\Sigma \in \mathbb{R}^{n \times n}$ is symmetric PSD, then $\det(\Sigma) \ge 0$.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $3a_1 - a_2 - a_3 = 0$, and the first two columns are independent, so $\dim(\text{Im}(A)) = 2$ and $\text{Ker}(A) = \text{Span}\{(3, -1, -1)^\top\}$.</p><p><b>(b)</b> Write $\Sigma = U\Lambda U^\top$ with $U^\top U = I$ and $\lambda_i \ge 0$. Since $\det(U)\det(U^\top) = \det(I) = 1$, $\det(\Sigma) = \det(\Lambda) = \prod_{i=1}^n \lambda_i \ge 0$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-mvn-covariance.html">Module 2: Covariance Matrices & Multivariate Normal →</a>
+  </nav>
+</body>
+</html>

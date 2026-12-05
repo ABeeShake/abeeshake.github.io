@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 6: Cross-Validation, Ridge & LASSO — Stats 102B (Michael Tsiang)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B (Michael Tsiang) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 6 of 6: Cross-Validation, Ridge & LASSO</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>6. Cross-Validation, Ridge ($L_2$) & LASSO ($L_1$) Regression</h1>
+      <p class="lede">Penalizing coefficient size trades small deliberate bias for massive variance reduction, while coordinate descent soft-thresholding solves non-differentiable $L_1$ LASSO penalties cleanly.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Uniting optimization with model selection, we compare $K$-fold CV error curves, derive Ridge's closed-form inverse $(X^\top X + \lambda I)^{-1}X^\top y$, and implement LASSO soft-thresholding coordinate descent.</p>
+          <div class="eq">$$\hat{\beta}_{\text{Ridge}} = (X^\top X + \lambda I)^{-1}X^\top y, \qquad S_\lambda(z) = \text{sign}(z)\max(|z| - \lambda, 0)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Standardize $X$ &amp; center $y$:</b> Penalize slopes equally without punishing small-unit predictors; leave the intercept unpenalized.</li>
+            <li><b>Coordinate descent for LASSO:</b> Optimize each $\beta_j$ analytically via soft-thresholding $S_{\lambda}(r_j)$ on the partial residual.</li>
+            <li><b>Select $\lambda$ via $K$-fold CV:</b> Pick $\lambda_{\min}$ or $\lambda_{1\text{se}}$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Invertibility advantage of Ridge:</b> Adding $\lambda I$ ($\lambda &gt; 0$) makes $X^\top X + \lambda I$ strictly positive definite even when $p &gt; n$ or columns are collinear!</li>
+            <li><b>Never normalize inside test folds:</b> Compute predictor means/SDs strictly inside training folds during CV.</li>
+          </ul>
+          <div class="callout"><b>Geometry check:</b> LASSO's $L_1$ diamond puts sharp corners along coordinate axes—creating exact zeros—whereas Ridge's round $L_2$ ball shrinks coefficients proportionally toward zero.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Soft-thresholding acts as a dead-zone gate: correlations weaker than threshold $\lambda$ are snapped cleanly to zero; stronger ones shrink inward by $\lambda$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Ridge (L₂) vs. LASSO (L₁) Constraint Geometry</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Tighten budget $t$:</b> Observe where OLS contours kiss the orange $L_1$ diamond corner vs. the smooth indigo $L_2$ circle.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ridge-lasso"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Coordinate Descent LASSO Soft-Thresholding</span><span class="tag">102B Regularization</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>soft_thresh &lt;- function(z, lam) sign(z) * pmax(abs(z) - lam, 0)
+
+# One sweep of standardized LASSO coordinate descent
+X &lt;- scale(as.matrix(mtcars[, c(&quot;wt&quot;, &quot;hp&quot;, &quot;disp&quot;)]))
+y &lt;- mtcars$mpg - mean(mtcars$mpg)
+beta &lt;- rep(0, ncol(X)); lam &lt;- 5; n &lt;- nrow(X)
+for (it in 1:40) {
+  for (j in seq_along(beta)) {
+    r_j &lt;- y - X[, -j, drop = FALSE] %*% beta[-j]
+    beta[j] &lt;- soft_thresh(sum(X[, j] * r_j) / n, lam / n)
+  }
+}
+beta</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Solve soft-thresholding and Ridge conditioning exercises.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 6.1: Evaluating LASSO Soft-Thresholding</h4>
+          <p class="goal"><b>Goal:</b> Compute sparse updates when partial correlations fall below λ.</p>
+          <ol class="parts">
+<li>For orthonormal features ($X^\top X = nI$), compute the LASSO solution $\hat{\beta}_j$ when $\frac{1}{n}x_j^\top y = 0.8$ and penalty weight is $\lambda / n = 0.5$ vs. $\lambda / n = 1.1$.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> For $\lambda/n = 0.5$: $S_{0.5}(0.8) = 0.8 - 0.5 = 0.3$. For $\lambda/n = 1.1$: since $|0.8| &lt; 1.1$, $S_{1.1}(0.8) = 0$ (dropped from the model).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="05-pca-dimensionality.html">← Module 5: Principal Component Analysis (PCA) & SVD</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

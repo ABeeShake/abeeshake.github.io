@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Resampling, Subset Selection &amp; Shrinkage — Stats 101C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101C Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 5: Resampling, Subset Selection &amp; Shrinkage</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. Model Selection, Cross-Validation &amp; Regularization</h1>
+      <p class="lede">With many predictors, subset selection and penalized regression prevent overfitting by either dropping weak features or shrinking coefficients smoothly toward zero.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We compare best-subset ($2^p$ models), forward/backward stepwise selection, Ridge regression ($L_2$ penalty), and LASSO ($L_1$ penalty), tuned by $K$-fold cross-validation.</p>
+          <div class="eq">$$\min_{\beta}\; \sum_{i=1}^n (y_i - \beta_0 - x_i^\top \beta)^2 + \lambda \|\beta\|_1 \quad \text{(LASSO)}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Standardize $X$:</b> Always scale predictors to unit variance before applying Ridge or LASSO.</li>
+<li><b>Pick $\lambda$ by CV:</b> Use $\lambda_{\min}$ for minimum CV error or the more parsimonious $\lambda_{1\text{se}}$ rule.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Correlated features:</b> Ridge splits weight evenly across correlated predictors; LASSO tends to keep one and zero out the rest.</li>
+          </ul>
+          <div class="callout"><b>Geometry check:</b> LASSO's diamond boundary puts corners directly on the axes, producing exact zero coefficients for variable selection.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Shrinkage trades a tiny deliberate bias toward zero for a steep drop in coefficient variance when $p$ is large relative to $n$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Ridge (L₂) vs. LASSO (L₁) Constraint Geometry</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Tighten budget $t$:</b> Watch the OLS contour ellipse hit the orange diamond corners on the coordinate axis while touching the indigo circle off-axis.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ridge-lasso"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Cross-Validated Ridge &amp; LASSO Workflow</span><span class="tag">Shrinkage</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># With glmnet:
+# cv_fit &lt;- cv.glmnet(X, y, alpha = 1) # alpha = 1 LASSO, alpha = 0 Ridge
+# coef(cv_fit, s = &quot;lambda.1se&quot;)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Contrast Ridge, LASSO, and stepwise selection.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 3.1: Ridge vs. LASSO Feature Selection</h4>
+          <p class="goal"><b>Goal:</b> Predict which penalty yields sparse models.</p>
+          <ol class="parts"><li>Out of 50 predictors, only 4 truly affect $y$. Which penalty—Ridge or LASSO—is better suited for recovering a sparse subset of predictors, and why?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> <b>LASSO ($L_1$)</b>, because its diamond constraint geometry and soft-thresholding shrink weak coefficients strictly to $0$, whereas Ridge ($L_2$) shrinks coefficients toward $0$ without zeroing them out.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-classification.html">← Module 2: Classification: Logistic, LDA &amp; QDA</a>
+    <a href="04-trees-ensembles.html">Module 4: Decision Trees, Random Forests &amp; Boosting →</a>
+  </nav>
+</body>
+</html>

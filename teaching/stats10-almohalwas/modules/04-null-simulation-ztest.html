@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Null Simulation (rflip) vs. Normal Z-Test — Stats 10 (Akram Almohalwas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 (Akram Almohalwas) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 5: Null Simulation (rflip) vs. Normal Z-Test</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Simulation Null Distributions & Theoretical Normal $Z$-Tests</h1>
+      <p class="lede">How does coin-flipping 10,000 times under $H_0$ relate to the textbook Normal $Z$-formula? Lab 3 and DA 5 show that both produce nearly identical $p$-values whenever $np_0 \ge 10$ and $n(1-p_0) \ge 10$.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 3 (<code>mosaic::do(10000) * rflip(274, prob = 1/3)</code> and <code>2000birthsNew.csv</code>) alongside Discussion Activity 5 (18-month-olds preferring a helper toy, $n = 160$, $\hat{p} = 93/160 = 0.58125$ vs. $H_0: p = 0.5$), we compare simulated null tails directly against <code>pnorm(Z)</code>.</p>
+          <div class="eq">$$\text{SE}_0 = \sqrt{\frac{p_0(1-p_0)}{n}}, \qquad Z = \frac{\hat{p} - p_0}{\text{SE}_0}, \qquad p\text{-val}_{\text{sim}} \approx p\text{-val}_{\text{Normal}}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Simulate the null directly:</b> Run <code>output &lt;- do(10000) * rflip(n, prob = p0)</code> and plot <code>output$prop</code>.</li>
+            <li><b>Compare simulated vs. theoretical SE:</b> Check <code>sd(output$prop)</code> against $\sqrt{p_0(1-p_0)/n}$.</li>
+            <li><b>Compute empirical &amp; Normal $p$-values:</b> Compare <code>mean(output$prop &lt; p_hat)</code> with <code>pnorm(Z)</code> (or <code>1 - pnorm(Z)</code> for upper tails).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>CLT validity check (DA 5):</b> For $n = 160, p_0 = 0.5$, both $np_0 = 80 \ge 10$ and $n(1-p_0) = 80 \ge 10$, so Normal theory applies cleanly.</li>
+            <li><b>One-sided vs. two-sided tails:</b> Always match the shaded tail direction to $H_a$.</li>
+          </ul>
+          <div class="callout"><b>Lab 3 takeaway:</b> Simulation and Normal formulas are two routes to the same sampling distribution—simulation simply builds the histogram empirically before you even need calculus or $z$-tables!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Under $H_0: p = 1/3$, tossing a $1/3$-weighted coin 274 times mimics pure chance variation. Seeing how rarely pure chance lands as low as $73/274 = 0.2664$ IS the $p$-value.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Central Limit Theorem & Null Sampling Simulator</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Set $p = 0.33, n = 274$ (or lower $n$):</b> Watch the simulated proportion distribution line up with the orange theoretical Normal curve.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="clt-sampling"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — mosaic::rflip() Null Simulation vs. pnorm(Z)</span><span class="tag">SS24 Lab 3</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(12345)
+library(mosaic)
+p &lt;- 1/3; n &lt;- 274; p_hat &lt;- 73 / 274
+
+output &lt;- do(10000) * rflip(n, prob = p)
+SE_sim    &lt;- sd(output$prop)
+SE_theory &lt;- sqrt(p * (1 - p) / n)
+
+Z &lt;- (p_hat - p) / SE_theory
+c(p_val_sim = mean(output$prop &lt; p_hat), p_val_norm = pnorm(Z))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Solve DA 5 and Lab 3 proportion tests using both simulation and Normal Z-scores.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 4.1: Helper Toy Hypothesis Test (DA 5)</h4>
+          <p class="goal"><b>Goal:</b> Verify CLT conditions and compute a right-tailed Normal p-value.</p>
+          <ol class="parts">
+<li>Out of $n = 160$ babies, $93$ chose the helper toy ($\hat{p} = 0.58125$). Test $H_0: p = 0.50$ vs. $H_a: p &gt; 0.50$ at $\alpha = 0.05$.</li>
+<li>Check both CLT conditions and compute $Z$.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a–b)</b> $np_0 = 80 \ge 10$ and $n(1-p_0) = 80 \ge 10$ (CLT applies). $\text{SE}_0 = \sqrt{0.5(0.5)/160} \approx 0.03953$. Then $Z = (0.58125 - 0.50)/0.03953 \approx 2.055$, giving $p\text{-value} = 1 - \Phi(2.055) \approx 0.0199 &lt; 0.05$. Reject $H_0$: strong evidence babies prefer the helper toy above $50\%$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-probability-sampling.html">← Module 3: Probability Rules & Sampling Without Replacement</a>
+    <a href="05-two-way-permutation.html">Module 5: Two-Way Tables & Permutation Tests →</a>
+  </nav>
+</body>
+</html>

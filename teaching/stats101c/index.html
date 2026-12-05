@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 101C Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 101C</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Introduction to Statistical Models and Data Mining — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 101C Interactive Study Guide</h1>
+      <p class="lede">Interactive companion covering the core UCLA Stats 101C statistical learning and data mining curriculum (Summer 2025): bias–variance tradeoff &amp; KNN, classification (logistic, LDA/QDA), resampling &amp; shrinkage (Ridge/LASSO), and tree-based ensembles.</p>
+      <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Miles Chen (Summer 2025) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <div class="mod-grid">
+        
+        <a class="mod-card" href="modules/01-bias-variance-knn.html">
+          <div>
+            <div class="mnum">Module 01 · Statistical Learning · Bias–Variance</div>
+            <h3>Statistical Learning &amp; Bias–Variance</h3>
+            <p>Training vs. test MSE, reducible vs. irreducible error, KNN regression/classification, and the U-shaped test-error curve.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/02-classification.html">
+          <div>
+            <div class="mnum">Module 02 · Classification · Logistic, LDA, QDA</div>
+            <h3>Classification: Logistic, LDA &amp; QDA</h3>
+            <p>Bayes optimal classifier, logistic regression log-odds, LDA shared-covariance boundaries, and QDA quadratic boundaries.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/03-shrinkage-selection.html">
+          <div>
+            <div class="mnum">Module 03 · Model Selection · CV, Ridge &amp; LASSO</div>
+            <h3>Resampling, Subset Selection &amp; Shrinkage</h3>
+            <p>K-fold CV, stepwise vs. best-subset selection, Ridge L₂ shrinkage, and LASSO L₁ sparsity.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/04-trees-ensembles.html">
+          <div>
+            <div class="mnum">Module 04 · Trees · Bagging, RF, Boosting</div>
+            <h3>Decision Trees, Random Forests &amp; Boosting</h3>
+            <p>Gini/entropy & RSS recursive splitting, cost-complexity pruning, bagging, Random Forest mtry decorrelation, and boosting.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+
+        <a class="mod-card" href="modules/05-tidymodels-stacks.html">
+          <div>
+            <div class="mnum">Module 05 · Week 4 &amp; 5 Tutorial · tidymodels &amp; stacks</div>
+            <h3>Classification Metrics, tidymodels &amp; stacks</h3>
+            <p>TPR, TNR, Precision &amp; harmonic F₁ (Week 4), parsnip/workflow/recipe pipelines, and stacking tuned candidates with stacks.</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>KNN &amp; Flexibility</b></td><td>Distance metric, standardized predictors</td><td>Non-parametric; captures nonlinear boundaries</td><td>Curse of dimensionality; low $k$ overfits noise</td></tr>
+<tr><td><b>Logistic, LDA &amp; QDA</b></td><td>Linear vs. quadratic class boundaries</td><td>Calibrated posterior probabilities $P(Y=k \mid X)$</td><td>QDA estimates $O(Kp^2)$ covariances on small $n$</td></tr>
+<tr><td><b>CV, Ridge &amp; LASSO</b></td><td>Cross-validated penalty $\lambda$</td><td>Controls variance; LASSO performs variable selection</td><td>Scaling predictors is mandatory before penalizing</td></tr>
+<tr><td><b>Trees, RF &amp; Boosting</b></td><td>Gini/Entropy or RSS splits; tuned depth &amp; $B$</td><td>Handles interactions &amp; nonlinearities automatically</td><td>Single trees have high variance; unpruned/unstopped boosting overfits</td></tr>
+<tr><td><b>Metrics, <code>tidymodels</code> &amp; <code>stacks</code></b></td><td><code>save_pred = TRUE</code> &amp; <code>save_workflow = TRUE</code></td><td>No-leakage workflows &amp; blended out-of-fold ensembles</td><td>Using raw accuracy on imbalanced data instead of Precision/Recall/$F_1$</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

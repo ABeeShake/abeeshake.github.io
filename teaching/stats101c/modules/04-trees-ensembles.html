@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 4: Decision Trees, Random Forests &amp; Boosting — Stats 101C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101C Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 4 of 5: Decision Trees, Random Forests &amp; Boosting</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>4. Decision Trees, Random Forests &amp; Gradient Boosting</h1>
+      <p class="lede">Recursive binary splitting carves predictor space into axis-aligned boxes; ensembles turn high-variance trees into top-performing predictors via decorrelated averaging (Random Forests) or sequential residual learning (Boosting).</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We examine how trees pick greedy split thresholds to minimize Gini impurity or RSS, why single trees have high variance, how Random Forests average decorrelated bootstrap trees (<code>mtry</code>), and how Boosting fits small slow trees sequentially to residuals.</p>
+          <div class="eq">$$G = \sum_{k=1}^K \hat{p}_{mk}(1 - \hat{p}_{mk}) \quad \text{(Gini)}, \qquad \hat{f}_{\text{boost}}(x) = \sum_{b=1}^B \lambda\, \hat{f}^{(b)}(x)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Greedy split:</b> Test every feature $j$ and cutpoint $t$, picking $(j, t)$ that minimizes weighted child impurity (Gini, cross-entropy, or RSS).</li>
+<li><b>Random Forests:</b> Draw $B$ bootstrap samples and restrict each split to a random subset of $m \approx \sqrt{p}$ (or $p/3$) predictors so trees don't all look identical.</li>
+<li><b>Boosting:</b> Grow small shallow trees sequentially on the current residuals with shrinkage $\lambda \in (0, 0.1]$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Boosting can overfit if $B$ is too large:</b> Unlike Random Forests (where larger $B$ just stabilizes the average), Boosting keeps fitting residuals—tune $B$, depth, and $\lambda$ with CV!</li>
+          </ul>
+          <div class="callout"><b>Why <code>mtry &lt; p</code> makes Random Forests beat Bagging:</b> When one strong predictor dominates, bagged trees all split on it at the root and become highly correlated; restricting <code>mtry</code> lets other predictors surface and cuts ensemble variance $\rho \sigma^2 + \frac{1-\rho}{B}\sigma^2$.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Bagging/Random Forests average many noisy experts in parallel to cancel variance; Boosting builds a relay team where each small learner fixes the mistakes left by the previous ones.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Interactive Decision Tree Split &amp; Gini Impurity Explorer</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide split threshold $t$:</b> Watch the weighted Gini impurity curve dip to its minimum where left and right regions become purest.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="tree-splits"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Greedy Classification Split Search in Base R</span><span class="tag">Tree Splitting</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>gini &lt;- function(y) { p &lt;- mean(y); 2 * p * (1 - p) }
+best_split &lt;- function(x, y) {
+  cuts &lt;- sort(unique(x))[-length(unique(x))]
+  wg &lt;- sapply(cuts, function(t) {
+    L &lt;- y[x &lt;= t]; R &lt;- y[x &gt; t]
+    (length(L) * gini(L) + length(R) * gini(R)) / length(y)
+  })
+  list(cut = cuts[which.min(wg)], weighted_gini = min(wg))
+}</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice computing Gini impurity and contrasting RF vs. Boosting.</p>
+      <div class="probs">
+        
+        <div class="prob">
+          <h4>Problem 4.1: Gini Impurity &amp; Random Forest Decorrelation</h4>
+          <p class="goal"><b>Goal:</b> Compute node impurity and explain the role of mtry.</p>
+          <ol class="parts"><li>A tree node contains 8 Class-1 and 2 Class-0 observations. Compute its Gini impurity $2p(1-p)$.</li>
+<li>Why does increasing the number of trees $B$ eventually risk overfitting in Gradient Boosting, but not in Random Forests?</li></ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $p = 0.8 \implies 2(0.8)(0.2) = 0.32$.</p>
+<p><b>(b)</b> Random Forests average independent/identically distributed trees, so increasing $B$ only reduces variance toward $\rho\sigma^2$. Boosting adds sequential learners chasing remaining residuals, which eventually memorizes noise if $B$ is excessive.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="03-shrinkage-selection.html">← Module 3: Resampling, Subset Selection &amp; Shrinkage</a>
+    <a href="05-tidymodels-stacks.html">Module 5: Classification Metrics, tidymodels &amp; stacks →</a>
+  </nav>
+</body>
+</html>

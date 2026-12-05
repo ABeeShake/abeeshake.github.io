@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5: Nested Models, ANOVA & General Linear F-Test — Stats 100C (Oscar Leong)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Oscar Leong) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 5 of 5: Nested Models, ANOVA & General Linear F-Test</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>5. Nested Subspaces, ANOVA & General Linear Hypothesis $F$-Tests</h1>
+      <p class="lede">Testing $q$ linear restrictions $C\beta = d$ compares nested projection subspaces $M_2 \subset M_1 \subset M$ and reduces every hypothesis to an exact $F_{q, n-p-1}$ variance ratio.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Following Week 8 and the Final Study Guide, we express parameter constraints in matrix form $C\beta = d$, inspect orthogonal geometry between $e_{M_1}$ and $\hat{\mu}_{M_2}$, build ANOVA tables ($\text{SST} = \text{SSR} + \text{SSE}$), and run partial $F$-tests.</p>
+          <div class="eq">$$F = \frac{(\text{SSE}_0 - \text{SSE}_1)/q}{\text{SSE}_1 / (n - p - 1)} = \frac{(C\hat{\beta} - d)^\top [C(X^\top X)^{-1}C^\top]^{-1}(C\hat{\beta} - d)}{q\, s^2} \sim F_{q,\, n-p-1}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Formulate $H_0: C\beta = d$:</b> Encode each linear restriction as a row of $C$ ($q$ independent rows).</li>
+            <li><b>Nested subspace geometry:</b> If $M_2 \subset M_1$, then $\text{Im}(X_2) \subset \text{Im}(X_1)$, so $e_{M_1} \perp \text{Im}(X_1) \supset \text{Im}(X_2) \implies e_{M_1} \perp \hat{\mu}_{M_2}$ always! Moreover, $R^2(M_2) \le R^2(M_1)$.</li>
+            <li><b>Compute $F$-statistic:</b> Compare extra residual sum of squares per dropped degree of freedom against full-model $s^2$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Asymmetry of nested orthogonality (Final Study Guide Q2b):</b> While $e_{M_1} \perp \hat{\mu}_{M_2}$ MUST hold when $M_2 \subset M_1$, the reverse ($e_{M_2} \perp \hat{\mu}_{M_1}$) generally does NOT hold!</li>
+            <li><b>Adding predictors never lowers $R^2$:</b> Wait to check Adjusted $R^2$ or $F$-test before keeping extra covariates.</li>
+          </ul>
+          <div class="callout"><b>Two-way check:</b> Computing $F$ via nested RSS gap $(\text{SSE}_0 - \text{SSE}_1)/q$ divided by $s^2$ gives the exact same number as the quadratic form $(C\hat{\beta}-d)^\top [C(X^\top X)^{-1}C^\top]^{-1}(C\hat{\beta}-d)/(qs^2)$.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Dropping variables shrinks the subspace where fitted values are allowed to live; if the true $\beta$ obeys $C\beta=d$, the extra residual distance per dimension matches noise variance $\sigma^2$.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Partial F-Test Tail Probability Explorer</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Vary numerator constraints $q$ and residual df:</b> Track how observed $F$ shifts tail $p$-values under $F_{q, n-p-1}$.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="ftest-linear"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Partial F-Test via anova() & Contrast Matrix C</span><span class="tag">Leong Week 8</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>full &lt;- lm(mpg ~ wt + hp + disp + drat, data = mtcars)
+red  &lt;- lm(mpg ~ wt + hp, data = mtcars)
+anova(red, full)
+
+# Same F via contrast matrix C * beta = 0 on disp &amp; drat
+C &lt;- rbind(c(0,0,0,1,0), c(0,0,0,0,1))
+b &lt;- coef(full); V &lt;- vcov(full)
+drop(t(C %*% b) %*% solve(C %*% V %*% t(C)) %*% (C %*% b) / nrow(C))</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Solve nested geometry and contrast matrix problems from Leong Week 8 & Final Study Guide.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 5.1: Nested Orthogonality & R² Ordering (Final Study Guide)</h4>
+          <p class="goal"><b>Goal:</b> Determine which cross-model inner products vanish when M₂ ⊂ M₁.</p>
+          <ol class="parts">
+<li>Suppose $M_2 \subset M_1$ are nested linear models fit to the same response $y$. Is $e_{M_1} \perp \hat{\mu}_{M_2}$ guaranteed? What about $e_{M_2} \perp \hat{\mu}_{M_1}$?</li>
+<li>Why is $R^2(M_2) \le R^2(M_1)$ always true?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Yes, $e_{M_1} \perp \hat{\mu}_{M_2}$ is ALWAYS true because $\hat{\mu}_{M_2} \in \text{Im}(X_2) \subset \text{Im}(X_1)$ and $e_{M_1} \perp \text{Im}(X_1)$. No, $e_{M_2} \perp \hat{\mu}_{M_1}$ is NOT guaranteed because $\hat{\mu}_{M_1}$ generally has components outside $\text{Im}(X_2)$.</p><p><b>(b)</b> Because $\text{Im}(X_2) \subset \text{Im}(X_1)$, the closest point in $M_1$ cannot be farther from $y$ than the closest point in $M_2$: $\text{SSE}(M_1) \le \text{SSE}(M_2)$, so $R^2 = 1 - \text{SSE}/\text{SST}$ cannot decrease.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="04-gauss-markov.html">← Module 4: Gauss–Markov (BLUE), Distributions & VIF</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

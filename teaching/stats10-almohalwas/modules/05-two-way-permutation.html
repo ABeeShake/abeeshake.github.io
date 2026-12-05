@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5: Two-Way Tables & Permutation Tests — Stats 10 (Akram Almohalwas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 (Akram Almohalwas) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 5 of 5: Two-Way Tables & Permutation Tests</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>5. Two-Proportion Contingency Tables & Permutation Tests</h1>
+      <p class="lede">When comparing two proportions in an observational or experimental dataset, shuffling group labels inside a <code>for</code> loop tests $H_0: p_1 - p_2 = 0$ without formulas—while study design dictates causation vs. generalizability.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Lab 4 (<code>CDC-New.csv</code> comparing <code>hlth_good</code> across <code>exerany</code> exercise groups) and Week 6 Discussion Activity (<code>DA 6</code> on the 2004 General Social Survey), we build conditional contingency tables, visualize proportions with <code>geom_bar(position = "fill")</code>, permute labels 1,000 times, and draw valid scope-of-inference conclusions.</p>
+          <div class="eq">$$\hat{d}_{\text{obs}} = \hat{p}_{\text{exer}} - \hat{p}_{\text{no}}, \qquad p\text{-value} = \frac{1}{B}\sum_{i=1}^B \mathbb{I}\!\left(\hat{d}_{\text{shuf}}^{(i)} &gt; \hat{d}_{\text{obs}}\right)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Summarize 2-way association:</b> Build <code>table(cdc$hlth_good, cdc$exerany)</code> and normalize columns with <code>prop.table(..., 2)</code>.</li>
+            <li><b>Visualize proportions:</b> Plot stacked proportions via <code>geom_bar(position = "fill")</code>.</li>
+            <li><b>Permute under $H_0: d = 0$:</b> Repeatedly run <code>sample(cdc$exerany)</code> without replacement and recompute conditional difference in proportions.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Scope of inference (DA 6):</b> Random sampling supports <i>generalizability</i> to the population; random assignment is required for <i>causation</i>.</li>
+            <li><b>Confidence interval:</b> Center $\hat{d}_{\text{obs}} \pm z^* \cdot \text{SD}(\text{diff})$ using <code>1.96</code> for 95% confidence.</li>
+          </ul>
+          <div class="callout"><b>DA 6 four pillars:</b> Always evaluate every study separately on (1) significance, (2) estimation (CI), (3) generalizability (random sample?), and (4) causation (randomized experiment?).</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Under the null hypothesis that exercise has zero relationship to good health, the <code>exerany</code> tags are interchangeable labels. Shuffling them shows how wide $\hat{p}_1 - \hat{p}_2$ fluctuates by pure chance alone.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Two-Sample Permutation & Bootstrap Explorer</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide true difference &amp; click Run B resamples:</b> Watch how the observed difference moves out into the tail of the shuffled null distribution.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="perm-boot"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Two-Way Permutation Test on CDC-New.csv</span><span class="tag">SS24 Lab 4</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>cdc &lt;- read.csv(&quot;CDC-New.csv&quot;)
+cdc$exerany &lt;- as.factor(cdc$exerany)
+obs_tab &lt;- prop.table(table(cdc$hlth_good, cdc$exerany), 2)
+obs_diff &lt;- obs_tab[2, 2] - obs_tab[2, 1]
+
+diff_props &lt;- numeric(1000)
+set.seed(97531)
+for (i in seq_len(1000)) {
+  shuf &lt;- sample(cdc$exerany)   # permute group tags
+  cond_i &lt;- prop.table(table(cdc$hlth_good, shuf), 2)
+  diff_props[i] &lt;- cond_i[2, 2] - cond_i[2, 1]
+}
+mean(diff_props &gt; obs_diff)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice permutation p-values and scope-of-inference reasoning from SS24 Lab 4 & DA 6.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 5.1: Generalizability vs. Causation (DA 6 & Lab 4)</h4>
+          <p class="goal"><b>Goal:</b> Distinguish random sampling from random assignment.</p>
+          <ol class="parts">
+<li>In <code>CDC-New.csv</code>, respondents self-report whether they exercised in the past month (<code>exerany</code>) and whether they have good health. If a permutation test gives $p\text{-value} &lt; 0.001$, can we conclude exercising <i>causes</i> good health?</li>
+<li>How do random sampling (GSS survey, DA 6) and randomized experiments differ in the conclusions they support?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> No! Because respondents chose whether to exercise (observational data, not randomized assignment), confounding variables like age or chronic illness prevent a strict causal claim despite high statistical significance.</p><p><b>(b)</b> Random sampling allows generalizing estimates/CIs to the wider target population, whereas random assignment is what eliminates confounding to justify causal conclusions.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="04-null-simulation-ztest.html">← Module 4: Null Simulation (rflip) vs. Normal Z-Test</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

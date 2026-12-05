@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2: Covariance Matrices & Multivariate Normal — Stats 100C (Oscar Leong)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Oscar Leong) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 2 of 5: Covariance Matrices & Multivariate Normal</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>2. Covariance Algebra & Multivariate Normal Distributions</h1>
+      <p class="lede">Random vectors propagate covariances linearly via $\text{Cov}(Ax + b) = A\Sigma A^\top$, and the Multivariate Normal closes under affine maps, marginalization, and conditioning.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Based on Week 3–4 discussions and Oscar Leong's Midterm Study Guide, we compute $\text{Cov}(X)$, verify when linear combinations $a^\top X$ and $b^\top X$ are independent, and derive conditional MVN means and variances.</p>
+          <div class="eq">$$X \sim \mathcal{N}(\mu, \Sigma) \implies AX + b \sim \mathcal{N}(A\mu + b,\; A\Sigma A^\top)$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Affine transformation of MVN:</b> Linearity of expectation gives $A\mu + b$; bilinearity of covariance gives $A\Sigma A^\top$.</li>
+            <li><b>Check independence of linear forms:</b> Under MVN, $U = a^\top X$ and $V = b^\top X$ are independent $\iff \text{Cov}(U, V) = a^\top \Sigma b = 0$.</li>
+            <li><b>Conditional MVN distribution:</b> For partitioned $(X_1, X_2)$, $X_1 \mid X_2 = \hat{x}_2 \sim \mathcal{N}(\mu_1 + \Sigma_{12}\Sigma_{22}^{-1}(\hat{x}_2 - \mu_2),\; \Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21})$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>General random vectors vs. MVN:</b> For arbitrary distributions, $\text{Cov}(X_1, X_2) = 0$ does NOT imply independence! Uncorrelated $\iff$ independent holds specifically for jointly Multivariate Normal variables.</li>
+            <li><b>Joint vs. marginal normality:</b> Marginals of an MVN are always Normal, but individually Normal marginals need not form a joint MVN!</li>
+          </ul>
+          <div class="callout"><b>Midterm True/False classic:</b> If $a = (0, \dots, 0)^\top$, then $a^\top X = 0$ is degenerate Normal $\mathcal{N}(0, 0)$ (variance $0$). Also remember: subtracting conditional information never increases variance ($\Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21} \preceq \Sigma_{11}$).</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>An MVN density's contours are ellipsoids shaped by $\Sigma$. Diagonalizing $\Sigma = U\Lambda U^\top$ rotates those tilted ellipsoids back into independent orthogonal principal axes.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Covariance Matrix Axes & Principal Variance Explorer</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Adjust correlation $\rho$ and rotate direction $u(\theta)$:</b> Observe how correlated variables stretch the ellipsoid diagonally and how eigenvector axes diagonalize variance.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="pca-proj"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Checking Affine Covariances & MVN Conditionals</span><span class="tag">Leong Midterm Prep</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># Linear combinations of MVN vectors
+mu &lt;- c(1, 0, -2)
+Sigma &lt;- matrix(c(4, 1, 0,
+                  1, 2, -1,
+                  0, -1, 3), 3, 3, byrow = TRUE)
+a &lt;- c(1, 0, 0); b &lt;- c(0, 1, 2)
+# Check Cov(a^T X, b^T X) = a^T Sigma b
+drop(t(a) %*% Sigma %*% b)   # Nonzero =&gt; dependent if jointly MVN
+
+# Conditional variance Var(X1 | X2, X3) = Sigma_11 - Sigma_12 Sigma_22^-1 Sigma_21
+S11 &lt;- Sigma[1, 1]; S12 &lt;- Sigma[1, 2:3, drop = FALSE]; S22 &lt;- Sigma[2:3, 2:3]
+S11 - S12 %*% solve(S22) %*% t(S12)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Solve MVN independence and conditional variance problems from the Fall 2025 Midterm Study Guide.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 2.1: Uncorrelated Linear Forms & Conditioning</h4>
+          <p class="goal"><b>Goal:</b> Use aᵀΣb = 0 and Schur complement formulas.</p>
+          <ol class="parts">
+<li>Let $X \sim \mathcal{N}_3(0, \Sigma)$ with $\Sigma = \text{diag}(4, 1, 2)$. Are $X_1 + 2X_2$ and $X_1 - 2X_2$ independent?</li>
+<li>Why is $\text{Cov}(X, Y) = 0$ insufficient for independence if $(X, Y)$ is NOT jointly MVN?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $a = (1, 2, 0)^\top$, $b = (1, -2, 0)^\top$. $\text{Cov}(a^\top X, b^\top X) = a^\top \Sigma b = 1(4)(1) + 2(1)(-2) = 4 - 4 = 0$. Since both are linear combinations of a joint MVN, zero covariance implies <b>independence</b>!</p><p><b>(b)</b> Counterexample: $X \sim \mathcal{N}(0, 1)$ and $Y = X^2$. By symmetry $\text{Cov}(X, X^2) = E[X^3] = 0$, yet $Y$ is completely determined by $X$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="01-linear-algebra.html">← Module 1: Vector Spaces, Im(A), Ker(A) & PSD</a>
+    <a href="03-projections-ols.html">Module 3: Orthogonal Projections, Hat Matrix & MLE →</a>
+  </nav>
+</body>
+</html>

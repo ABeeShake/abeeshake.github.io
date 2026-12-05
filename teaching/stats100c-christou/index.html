@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 100C (Nicolas Christou) Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 100C · Nicolas Christou</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Linear Models (Nicolas Christou) — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 100C (Nicolas Christou) Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 100C (Nicolas Christou, Summer 2025 &amp; Spring 2026). Covers summation &amp; Lagrange multiplier BLUE derivations, residual covariances &amp; SLR ANOVA, matrix centering &amp; quadratic forms, omitted variable bias, and Restricted / Generalized Least Squares.</p>
+      <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Nicolas Christou (Summer 2025 &amp; Spring 2026) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <div class="mod-grid">
+        <a class="mod-card" href="modules/01-summation-slr-blue.html">
+          <div>
+            <div class="mnum">Module 01 · Summer Wk 1 & Spring Wk 1–2 · Lagrange BLUE</div>
+            <h3>Summation Algebra & Scalar BLUE Derivation</h3>
+            <p>Summation identities ∑(xᵢ−x̄)=0, SLR OLS normal equations, and deriving BLUE weights aᵢ explicitly via Lagrange multipliers.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/02-residuals-anova-slr.html">
+          <div>
+            <div class="mnum">Module 02 · Summer Wk 2–3 & Spring Wk 3–4</div>
+            <h3>Residual Covariance, t/F Pivots & SLR ANOVA</h3>
+            <p>Proving Cov(eᵢ, eⱼ), Cov(Ŷᵢ, eⱼ) = 0, Normal sampling distributions of β̂₀ & β̂₁, S² = SSE/(n−2), and F = (R²/(1−R²))(n−2).</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/03-matrix-ols-quadratic.html">
+          <div>
+            <div class="mnum">Module 03 · Summer Wk 4 & Spring Wk 6, 8</div>
+            <h3>Matrix OLS, Centering & Quadratic Forms</h3>
+            <p>Converting SLR (XᵀX)⁻¹ into matrix form, centering matrix (I − 1/n·11ᵀ), chi-square quadratic forms yᵀ(I − H)y/σ², and nested F-tests.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/04-omitted-variable-bias.html">
+          <div>
+            <div class="mnum">Module 04 · Spring Wk 7 · Omitted Variables</div>
+            <h3>Omitted Variable Bias & Covariance Decomposition</h3>
+            <p>Deriving E[β̂_red] = β₁ + (XᵀX)⁻¹XᵀZβ₂, proving Var(β̂_full) = σ²[(XᵀX)⁻¹ + LMLᵀ], and analyzing the bias–variance tradeoff.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/05-restricted-gls.html">
+          <div>
+            <div class="mnum">Module 05 · Summer Wk 6 & Spring Wk 9–10 · RLS & GLS</div>
+            <h3>Restricted Least Squares & Generalized LS</h3>
+            <p>Constrained estimation (Cβ = γ) via Lagrange multipliers, weighted & generalized least squares (Cov(ε) = σ²V), and Aitken's Theorem.</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Scalar Lagrange BLUE</b></td><td>$E[\sum a_i Y_i]$ unbiased, $\text{Cov}(\varepsilon)=\sigma^2 I$</td><td>Explicitly constructs optimal weights $k_i = (x_i-\bar{x})/S_{xx}$</td><td>Treating covariates $x_i$ as random in expectations</td></tr>
+            <tr><td><b>Residuals &amp; SLR ANOVA</b></td><td>Zero-mean uncorrelated Normal errors</td><td>$\text{Cov}(\bar{Y}, \hat{\beta}_1)=0$ &amp; $F = \frac{R^2}{1-R^2}(n-2)$</td><td>Assuming residuals $e_i, e_j$ are independent</td></tr>
+            <tr><td><b>Centering &amp; Quadratic Forms</b></td><td>Symmetric idempotent matrix $A$ of rank $r$</td><td>$\text{SST} = y^\top(I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top)y$, $\chi^2_r$ laws</td><td>Forgetting non-centrality when $A\mu \ne 0$</td></tr>
+            <tr><td><b>Omitted Variable Bias</b></td><td>True $y = X\beta_1 + Z\beta_2 + \varepsilon$</td><td>Quantifies bias $(X^\top X)^{-1}X^\top Z\beta_2$ vs variance drop</td><td>Ignoring bias when reduced SE looks narrower</td></tr>
+            <tr><td><b>RLS &amp; GLS / WLS</b></td><td>$C\beta = \gamma$ or known $\text{Cov}(\varepsilon) = \sigma^2 V$</td><td>Recovers BLUE under heteroskedastic/correlated errors</td><td>Using plain OLS SEs when $V \ne I$</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

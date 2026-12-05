@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats 100C (Oscar Leong) Interactive Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../assets/study-guide.css">
+  <script src="../assets/study-guide.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Course">
+    <div class="topbar-links">
+      <a href="../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <span style="color:var(--ind)">Stats 100C · Oscar Leong</span>
+      <span style="color:var(--soft)">·</span>
+      <span>Linear Models (Oscar Leong) — Discussion Study Guide</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>Stats 100C (Oscar Leong) Interactive Study Guide</h1>
+      <p class="lede">Interactive companion to UCLA Stats 100C (Oscar Leong, Spring 2024 &amp; Fall 2025). Bridges linear algebra geometry—column space, null space, PSD matrices, and MVN covariance—with orthogonal projection hat matrices, Gauss–Markov BLUE theory, and nested linear hypothesis F-tests.</p>
+      <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Oscar Leong (Spring 2024 &amp; Fall 2025) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <div class="mod-grid">
+        <a class="mod-card" href="modules/01-linear-algebra.html">
+          <div>
+            <div class="mnum">Module 01 · Week 1–2 · Im(A), Ker(A), PSD Matrices</div>
+            <h3>Vector Spaces, Im(A), Ker(A) & PSD</h3>
+            <p>Column space Im(A), null space Ker(A), rank/trace/determinant, orthogonal diagonalization UΛUᵀ, and positive semidefinite matrices.</p>
+          </div>
+          <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/02-mvn-covariance.html">
+          <div>
+            <div class="mnum">Module 02 · Week 3–4 · Midterm Study Guide</div>
+            <h3>Covariance Matrices & Multivariate Normal</h3>
+            <p>Random vectors, Cov(Ax + b) = AΣAᵀ, MVN density, marginals, conditionals, and why Cov(Xᵢ, Xⱼ) = 0 guarantees independence only for MVN.</p>
+          </div>
+          <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/03-projections-ols.html">
+          <div>
+            <div class="mnum">Module 03 · Week 2, 5, 7 · Hat Matrix H & MLE</div>
+            <h3>Orthogonal Projections, Hat Matrix & MLE</h3>
+            <p>Normal equations Xᵀ(y − Xβ̂) = 0, hat matrix H = X(XᵀX)⁻¹Xᵀ, idempotence, Pythagorean decomposition, and OLS = Gaussian MLE.</p>
+          </div>
+          <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/04-gauss-markov.html">
+          <div>
+            <div class="mnum">Module 04 · Week 7, 9 · Final Study Guide</div>
+            <h3>Gauss–Markov (BLUE), Distributions & VIF</h3>
+            <p>Gauss–Markov Theorem (and BLUE for cᵀβ̂), χ² and t-distribution theory, unbiasedness of s² = RSS/(n-p-1), and multicollinearity/VIF.</p>
+          </div>
+          <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
+        </a>
+        <a class="mod-card" href="modules/05-general-linear-ftest.html">
+          <div>
+            <div class="mnum">Module 05 · Week 8 · Nested Models & ANOVA</div>
+            <h3>Nested Models, ANOVA & General Linear F-Test</h3>
+            <p>Testing Cβ = d, geometry of nested models M₂ ⊂ M₁ ⊂ M (e_{M₁} ⊥ μ̂_{M₂}), ANOVA tables (SST, SSR, SSE), and R².</p>
+          </div>
+          <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
+      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
+      <div class="card" style="margin-top:16px;overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Method / Concept</th>
+              <th>Required Conditions</th>
+              <th>Main Strength</th>
+              <th>Common Pitfall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Vector Spaces &amp; PSD</b></td><td>$\text{Ker}(X)=\{0\}$, $\Sigma = U\Lambda U^\top$</td><td>Guarantees unique $\hat{\beta}$ &amp; $\lambda_i \ge 0$</td><td>Confusing column rank with number of rows</td></tr>
+            <tr><td><b>MVN &amp; Covariance</b></td><td>Jointly Multivariate Normal $X \sim \mathcal{N}(\mu, \Sigma)$</td><td>Uncorrelated $\iff$ independent under MVN</td><td>Assuming $\text{Cov}(X,Y)=0 \implies$ indep for non-MVN</td></tr>
+            <tr><td><b>Projection $H$ &amp; MLE</b></td><td>Full column rank $X$; symmetric $H^2=H$</td><td>Clean Pythagorean RSS split; OLS = MLE for $\beta$</td><td>Forgetting $\hat{\sigma}^2_{\text{MLE}} = \text{RSS}/n$ is biased</td></tr>
+            <tr><td><b>Gauss–Markov &amp; VIF</b></td><td>$E[\varepsilon]=0,\; \text{Cov}(\varepsilon)=\sigma^2 I$</td><td>Minimum variance among linear unbiased rules</td><td>Thinking BLUE requires Normal errors (it doesn't!)</td></tr>
+            <tr><td><b>Nested $F$-Tests ($C\beta=d$)</b></td><td>Nested subspaces $M_2 \subset M_1$; Normal $\varepsilon$</td><td>$e_{M_1} \perp \hat{\mu}_{M_2}$ always; exact $F_{q,n-p-1}$</td><td>Assuming $e_{M_2} \perp \hat{\mu}_{M_1}$ in reverse</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

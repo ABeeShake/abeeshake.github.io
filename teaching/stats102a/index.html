@@ -28,6 +28,7 @@
     <div class="wrap">
       <h1>Stats 102A Interactive Study Guide</h1>
       <p class="lede">Interactive companion to UCLA Stats 102A discussions and homeworks (Winter 2026). Covers R data types, coercion &amp; scoping, tidyverse/web-scraping &amp; regex, IEEE floating-point arithmetic, root-finding algorithms, numerical optimization, and randomization/bootstrap inference.</p>
+      <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Miles Chen (Winter 2026) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
       <div class="mod-grid">
         
         <a class="mod-card" href="modules/01-types-scoping.html">
@@ -74,6 +75,15 @@
           </div>
           <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
         </a>
+
+        <a class="mod-card" href="modules/06-oop-monopoly.html">
+          <div>
+            <div class="mnum">Module 06 · Week 5 &amp; 6 · S3/R6 OOP &amp; Monopoly</div>
+            <h3>S3 / R6 Object-Oriented R &amp; Monopoly</h3>
+            <p>S3 attributes, UseMethod() dispatch &amp; custom print methods (Week 5), plus R6 mutable state &amp; Monopoly simulation (Week 6).</p>
+          </div>
+          <div class="mfoot">Open Module 6 &amp; Practice Problems →</div>
+        </a>
       </div>
     </div>
   </header>
@@ -99,6 +109,7 @@
 <tr><td><b>Floating-Point Bits</b></td><td>Sign (1) + biased exponent + mantissa</td><td>Represents huge &amp; tiny scales in fixed bits</td><td>Catastrophic cancellation or expecting exact <code>0.1 + 0.2 == 0.3</code></td></tr>
 <tr><td><b>Root Finding</b></td><td>Continuous $f$ (and $f'$ for Newton)</td><td>Newton converges quadratically near simple roots</td><td>Division by $f'(x_n)=0$ or poor starting $x_0$</td></tr>
 <tr><td><b>Randomization vs. Bootstrap</b></td><td>Exchangeable labels vs. representative sample</td><td>Distribution-free $p$-values and intervals</td><td>Resampling without replacement for bootstrap</td></tr>
+<tr><td><b>S3 &amp; R6 OOP / Simulation</b></td><td><code>UseMethod()</code> dispatch or <code>R6Class</code> state</td><td>Clean polymorphic generics &amp; mutable game/RNG state</td><td>Trying copy-on-modify S3 updates without reassigning objects</td></tr>
           </tbody>
         </table>
       </div>

@@ -1253,7 +1253,7 @@
     const right = el('div', { class: 'card' });
     let algo = 'gd';
     const tabs = el('div', { class: 'tabs' });
-    const aBtns = [['gd', 'Gradient Descent'], ['newton', 'Newton'], ['coord', 'Coordinate Descent']].map(([k, l]) => {
+    const aBtns = [['gd', 'Gradient Descent'], ['cg', 'Conjugate Gradient'], ['newton', 'Newton'], ['coord', 'Coordinate Descent']].map(([k, l]) => {
       const b = el('button', { type: 'button', class: k === algo ? 'active' : '' }, l);
       b.addEventListener('click', () => { algo = k; aBtns.forEach((x) => x.classList.toggle('active', x === b)); draw(); });
       tabs.appendChild(b);
@@ -1280,17 +1280,35 @@
       const f = (x, y) => 0.5 * (x * x + kap * y * y);
       const path = [[-3.5, 2.2]];
       let [x, y] = path[0];
-      for (let k = 0; k < 20; k++) {
-        if (algo === 'gd') {
-          x = x - eta * x;
-          y = y - eta * kap * y;
-        } else if (algo === 'newton') {
-          x = 0; y = 0;
-        } else {
-          if (k % 2 === 0) x = 0; else y = 0;
+      if (algo === 'cg') {
+        let gx = x, gy = kap * y;
+        let px = -gx, py = -gy;
+        for (let k = 0; k < 2; k++) {
+          const gg = gx * gx + gy * gy;
+          if (gg < 1e-12) break;
+          const denom = px * px + kap * py * py;
+          const a = gg / denom;
+          x += a * px; y += a * py;
+          path.push([x, y]);
+          const ngx = x, ngy = kap * y;
+          const beta = (ngx * ngx + ngy * ngy) / gg;
+          px = -ngx + beta * px;
+          py = -ngy + beta * py;
+          gx = ngx; gy = ngy;
         }
-        path.push([x, y]);
-        if (Math.abs(x) > 12 || Math.abs(y) > 12) break;
+      } else {
+        for (let k = 0; k < 20; k++) {
+          if (algo === 'gd') {
+            x = x - eta * x;
+            y = y - eta * kap * y;
+          } else if (algo === 'newton') {
+            x = 0; y = 0;
+          } else {
+            if (k % 2 === 0) x = 0; else y = 0;
+          }
+          path.push([x, y]);
+          if (Math.abs(x) > 12 || Math.abs(y) > 12) break;
+        }
       }
       const fin = f(x, y);
       out.f.textContent = fin > 1e3 ? '> 1000' : fin.toExponential(2);
@@ -1313,9 +1331,11 @@
       verdict.className = `verdict ${div ? 'bad' : 'good'}`;
       verdict.textContent = algo === 'gd'
         ? (div ? `Step size α = ${eta.toFixed(2)} exceeds 2/κ = ${(2 / kap).toFixed(2)} along the steep axis — gradient descent explodes!` : `Notice zig-zagging when κ = ${kap} is large; steepest safe step is bounded by 2/κ = ${(2 / kap).toFixed(2)}.`)
-        : algo === 'newton'
-          ? 'Newton rescales by the inverse Hessian H⁻¹ and jumps straight to the quadratic minimum in 1 step.'
-          : 'Coordinate descent optimizes one coordinate at a time (each move is axis-aligned).';
+        : algo === 'cg'
+          ? `Conjugate Gradient builds A-conjugate directions (uᵀAv = 0) and reaches the 2D quadratic exact minimum in at most n = 2 steps without inverting H!`
+          : algo === 'newton'
+            ? 'Newton rescales by the inverse Hessian H⁻¹ and jumps straight to the quadratic minimum in 1 step.'
+            : 'Coordinate descent optimizes one coordinate at a time (each move is axis-aligned).';
     }
     [sEta.inp, sCond.inp].forEach((i) => i.addEventListener('input', draw));
     draw();
@@ -1446,6 +1466,485 @@
     draw();
   }
 
+  /* 20. KNN Bias-Variance Tradeoff (Stats 101C Mod 1) */
+  function mountKnnBiasVar(root) {
+    root.innerHTML = '';
+    const left = el('div', { class: 'card' });
+    const right = el('div', { class: 'card' });
+    const sK = slider('knnK', 'Neighborhood size k (smaller = more flexible)', 1, 25, 1, 5, (v) => v);
+    const btn = el('button', { type: 'button' }, 'Resample train & test sets');
+    const btns = el('div', { class: 'btns' }); btns.appendChild(btn);
+    const verdict = el('div', { class: 'verdict' });
+    left.append(sK.wrap, btns, verdict);
+
+    const { box, out } = statCards([
+      ['k', 'k (flexibility 1/k)', 'var(--ind)'],
+      ['tr', 'Train MSE', 'var(--ok)'],
+      ['te', 'Test MSE', 'var(--org)'],
+    ]);
+    const fig1 = el('div', { class: 'fig short' }, '<svg></svg>');
+    const fig2 = el('div', { class: 'fig short', style: 'margin-top:10px' }, '<svg></svg>');
+    right.append(box, fig1, fig2, el('div', { class: 'key' }, '<span style="color:var(--ok)">Green: Train MSE</span><span style="color:var(--org)">Orange: Test MSE (U-curve)</span>'));
+    root.append(left, right);
+
+    const fTrue = (x) => 1.6 * Math.sin(1.4 * x) + 0.15 * x;
+    let tr = [], te = [];
+    function genData() {
+      tr = Array.from({ length: 35 }, (_, i) => {
+        const x = (i / 34) * 5;
+        return [x, fTrue(x) + rn() * 0.55];
+      });
+      te = Array.from({ length: 35 }, (_, i) => {
+        const x = 0.07 + (i / 34) * 4.86;
+        return [x, fTrue(x) + rn() * 0.55];
+      });
+    }
+    genData();
+
+    function knnPred(xq, k) {
+      const dists = tr.map(([x, y]) => [Math.abs(x - xq), y]).sort((a, b) => a[0] - b[0]);
+      let s = 0;
+      for (let i = 0; i < k; i++) s += dists[i][1];
+      return s / k;
+    }
+
+    function draw() {
+      const k = parseInt(sK.inp.value, 10);
+      sK.out.textContent = String(k);
+      const mse = (arr, kk) => mean(arr.map(([x, y]) => (y - knnPred(x, kk)) ** 2));
+      const trM = mse(tr, k), teM = mse(te, k);
+      out.k.textContent = `${k} (${(1 / k).toFixed(2)})`;
+      out.tr.textContent = trM.toFixed(3);
+      out.te.textContent = teM.toFixed(3);
+
+      const fitCurve = [], trueCurve = [];
+      for (let i = 0; i <= 70; i++) {
+        const x = (i / 70) * 5;
+        fitCurve.push([x, knnPred(x, k)]);
+        trueCurve.push([x, fTrue(x)]);
+      }
+      plot(fig1, {
+        x: [0, 5], y: [-3.2, 3.6], xt: [0, 1, 2, 3, 4, 5], yt: [-2, 0, 2],
+        xl: `KNN regression fit (k = ${k}) vs. true signal`,
+        series: [
+          { pts: trueCurve, c: 'var(--soft)', dash: true, w: 1.8 },
+          { pts: fitCurve, c: 'var(--ind)', w: 2.5 },
+          { pts: tr, dots: true, line: false, c: 'var(--ok)', r: 3.3 },
+        ],
+      });
+
+      const trCurve = [], teCurve = [];
+      for (let kk = 1; kk <= 25; kk++) {
+        trCurve.push([kk, mse(tr, kk)]);
+        teCurve.push([kk, mse(te, kk)]);
+      }
+      const ymax = Math.max(0.8, ...teCurve.map((p) => p[1])) * 1.1;
+      plot(fig2, {
+        x: [1, 25], y: [0, ymax], xt: [1, 5, 10, 15, 20, 25], yt: [0, +(ymax / 2).toFixed(2), +ymax.toFixed(2)],
+        xl: 'Neighborhood size k (left = high variance, right = high bias)',
+        series: [
+          { pts: trCurve, c: 'var(--ok)', w: 2.2 },
+          { pts: teCurve, c: 'var(--org)', w: 2.5 },
+          { vline: k, c: 'var(--ind)', solid: true },
+        ],
+      });
+      verdict.textContent = k <= 2
+        ? `Low k = ${k} memorizes training noise (low bias, high variance): Train MSE is tiny (${trM.toFixed(2)}), Test MSE climbs (${teM.toFixed(2)}).`
+        : k >= 18
+          ? `Large k = ${k} oversmooths peaks and valleys (high bias, low variance).`
+          : `Moderate k = ${k} balances bias and variance near the bottom of the test-error U-curve.`;
+    }
+    sK.inp.addEventListener('input', draw);
+    btn.addEventListener('click', () => { genData(); draw(); });
+    draw();
+  }
+
+  /* 21. Decision Tree Impurity & Split Threshold (Stats 101C Mod 4) */
+  function mountTreeSplits(root) {
+    root.innerHTML = '';
+    const left = el('div', { class: 'card' });
+    const right = el('div', { class: 'card' });
+    const sCut = slider('trCut', 'Candidate split threshold x ≤ t', 0.5, 9.5, 0.25, 5.0, (v) => Number(v).toFixed(2));
+    const verdict = el('div', { class: 'verdict' });
+    left.append(sCut.wrap, verdict);
+
+    const { box, out } = statCards([
+      ['giniL', 'Left Gini', 'var(--ind)'],
+      ['giniR', 'Right Gini', 'var(--org)'],
+      ['wgini', 'Weighted Gini', 'var(--ok)'],
+    ]);
+    const fig = el('div', { class: 'fig' }, '<svg></svg>');
+    right.append(box, fig, el('div', { class: 'key' }, '<span style="color:var(--ok)">Green dots: Class 1</span><span style="color:var(--org)">Orange dots: Class 0</span>'));
+    root.append(left, right);
+
+    const pts = [
+      [1.0, 0], [1.4, 0], [1.9, 0], [2.2, 0], [2.8, 1], [3.1, 0], [3.6, 0], [4.1, 0], [4.5, 0],
+      [5.2, 1], [5.7, 1], [6.1, 1], [6.4, 0], [6.9, 1], [7.4, 1], [7.9, 1], [8.5, 1], [9.1, 1],
+    ];
+    const gini = (arr) => {
+      if (!arr.length) return 0;
+      const p = mean(arr.map((a) => a[1]));
+      return 2 * p * (1 - p);
+    };
+
+    function draw() {
+      const t = parseFloat(sCut.inp.value);
+      sCut.out.textContent = t.toFixed(2);
+      const wg = (cut) => {
+        const L = pts.filter((p) => p[0] <= cut), R = pts.filter((p) => p[0] > cut);
+        return (L.length * gini(L) + R.length * gini(R)) / pts.length;
+      };
+      const L = pts.filter((p) => p[0] <= t), R = pts.filter((p) => p[0] > t);
+      const gL = gini(L), gR = gini(R), wG = wg(t);
+      out.giniL.textContent = gL.toFixed(3);
+      out.giniR.textContent = gR.toFixed(3);
+      out.wgini.textContent = wG.toFixed(3);
+
+      const curve = [];
+      let bestT = 0.5, bestG = 99;
+      for (let c = 0.5; c <= 9.5; c += 0.25) {
+        const val = wg(c);
+        curve.push([c, val]);
+        if (val < bestG) { bestG = val; bestT = c; }
+      }
+      plot(fig, {
+        x: [0, 10], y: [-0.08, 0.56], xt: [0, 2.5, 5, 7.5, 10], yt: [0, 0.25, 0.5],
+        xl: 'Split threshold t vs. weighted Gini impurity',
+        series: [
+          { pts: curve, c: 'var(--ind)', w: 2.5 },
+          { vline: t, c: 'var(--org)', solid: true },
+          { pts: pts.map(([x, y]) => [x, y === 1 ? 0.51 : -0.04, 4.5, y ? 'var(--ok)' : 'var(--org)']), dots: true, line: false, c: 'var(--ink)' },
+        ],
+      });
+      verdict.className = `verdict ${Math.abs(t - bestT) <= 0.3 ? 'good' : ''}`;
+      verdict.textContent = `Weighted Gini = ${wG.toFixed(3)} at t = ${t.toFixed(2)} (lowest impurity near t = ${bestT.toFixed(2)} with Gini = ${bestG.toFixed(3)}).`;
+    }
+    sCut.inp.addEventListener('input', draw);
+    draw();
+  }
+
+  /* 22. PCA Variance Maximization & Eigenvector Direction (Stats 102B Mod 4) */
+  function mountPCA(root) {
+    root.innerHTML = '';
+    const left = el('div', { class: 'card' });
+    const right = el('div', { class: 'card' });
+    const sTh = slider('pcaTh', 'Projection direction θ (degrees)', 0, 180, 2, 20, (v) => `${v}°`);
+    const sRho = slider('pcaRho', 'Predictor correlation ρ', -0.9, 0.9, 0.05, 0.8, (v) => Number(v).toFixed(2));
+    const verdict = el('div', { class: 'verdict' });
+    left.append(sTh.wrap, sRho.wrap, verdict);
+
+    const { box, out } = statCards([
+      ['pvar', 'Projected Var uᵀSu', 'var(--ind)'],
+      ['lam1', 'Max λ₁ (PC1)', 'var(--ok)'],
+      ['pct', '% Variance Kept', 'var(--org)'],
+    ]);
+    const fig = el('div', { class: 'fig' }, '<svg></svg>');
+    right.append(box, fig, el('div', { class: 'key' }, '<span style="color:var(--ind)">Indigo line: unit vector u(θ)</span><span style="color:var(--org)">Orange dashed: optimal PC1 eigenvector u₁</span>'));
+    root.append(left, right);
+
+    const base = Array.from({ length: 40 }, () => [rn(), rn()]);
+    function draw() {
+      const th = (parseFloat(sTh.inp.value) * Math.PI) / 180;
+      const rho = parseFloat(sRho.inp.value);
+      sTh.out.textContent = `${sTh.inp.value}°`; sRho.out.textContent = rho.toFixed(2);
+      const pts = base.map(([z1, z2]) => [1.3 * z1, 0.9 * (rho * z1 + Math.sqrt(Math.max(0.01, 1 - rho * rho)) * z2)]);
+      const mx = mean(pts.map((p) => p[0])), my = mean(pts.map((p) => p[1]));
+      const cpts = pts.map(([x, y]) => [x - mx, y - my]);
+      const n = cpts.length - 1;
+      const s11 = cpts.reduce((a, p) => a + p[0] * p[0], 0) / n;
+      const s22 = cpts.reduce((a, p) => a + p[1] * p[1], 0) / n;
+      const s12 = cpts.reduce((a, p) => a + p[0] * p[1], 0) / n;
+      const tr = s11 + s22, det = s11 * s22 - s12 * s12;
+      const disc = Math.sqrt(Math.max(0, 0.25 * tr * tr - det));
+      const lam1 = 0.5 * tr + disc;
+      const th1 = Math.atan2(lam1 - s11, s12);
+      const ux = Math.cos(th), uy = Math.sin(th);
+      const pvar = ux * ux * s11 + 2 * ux * uy * s12 + uy * uy * s22;
+      out.pvar.textContent = pvar.toFixed(3);
+      out.lam1.textContent = lam1.toFixed(3);
+      out.pct.textContent = `${((100 * pvar) / tr).toFixed(1)}%`;
+
+      const segs = cpts.slice(0, 20).map(([x, y]) => {
+        const pr = x * ux + y * uy;
+        return [x, y, pr * ux, pr * uy];
+      });
+      plot(fig, {
+        x: [-4, 4], y: [-4, 4], xt: [-3, 0, 3], yt: [-3, 0, 3],
+        xl: 'Maximize uᵀSu subject to ‖u‖² = 1 → Su = λ₁u',
+        series: [
+          { segs, c: 'var(--soft)', w: 1, dash: true, op: 0.45 },
+          { segs: [[-4 * Math.cos(th1), -4 * Math.sin(th1), 4 * Math.cos(th1), 4 * Math.sin(th1)]], c: 'var(--org)', w: 2, dash: true },
+          { segs: [[-4 * ux, -4 * uy, 4 * ux, 4 * uy]], c: 'var(--ind)', w: 2.8 },
+          { pts: cpts.map(([x, y]) => [x, y, 3.6, 'var(--ink)']), dots: true, line: false, c: 'var(--ink)' },
+        ],
+      });
+      const deg1 = ((th1 * 180) / Math.PI + 180) % 180;
+      verdict.className = `verdict ${Math.abs(((parseFloat(sTh.inp.value) - deg1 + 270) % 180) - 90) > 80 ? 'good' : ''}`;
+      verdict.textContent = `uᵀSu = ${pvar.toFixed(3)} out of total variance ${tr.toFixed(3)}; PC1 eigenvector points near ${deg1.toFixed(0)}° (λ₁ = ${lam1.toFixed(3)}).`;
+    }
+    [sTh.inp, sRho.inp].forEach((i) => i.addEventListener('input', draw));
+    draw();
+  }
+
+  /* 23. Omitted Variable Bias vs. Variance Tradeoff (Christou 100C Mod 4) */
+  function mountOVB(root) {
+    root.innerHTML = '';
+    const left = el('div', { class: 'card' });
+    const right = el('div', { class: 'card' });
+    const sRho = slider('ovbRho', 'Corr(x₁, z) between kept & omitted', -0.9, 0.9, 0.05, 0.7, (v) => Number(v).toFixed(2));
+    const sB2 = slider('ovbB2', 'Omitted true coefficient β₂', -2.5, 2.5, 0.25, 1.5, (v) => Number(v).toFixed(2));
+    const verdict = el('div', { class: 'verdict' });
+    left.append(sRho.wrap, sB2.wrap, verdict);
+
+    const { box, out } = statCards([
+      ['bias', 'OVB Bias (ρ·β₂)', 'var(--org)'],
+      ['sdFull', 'SE(β̂₁ full)', 'var(--ind)'],
+      ['sdRed', 'SE(β̂₁ reduced)', 'var(--ok)'],
+    ]);
+    const fig = el('div', { class: 'fig' }, '<svg></svg>');
+    right.append(box, fig, el('div', { class: 'key' }, '<span style="color:var(--ind)">Indigo: Unbiased full-model β̂₁</span><span style="color:var(--org)">Orange: Reduced-model β̂₁ (narrower, shifted by OVB)</span>'));
+    root.append(left, right);
+
+    function draw() {
+      const rho = parseFloat(sRho.inp.value), b2 = parseFloat(sB2.inp.value);
+      sRho.out.textContent = rho.toFixed(2); sB2.out.textContent = b2.toFixed(2);
+      const b1True = 2.0, n = 40, sig = 1.6;
+      const bias = rho * b2;
+      const seRed = sig / Math.sqrt(n);
+      const seFull = sig / Math.sqrt(n * Math.max(0.05, 1 - rho * rho));
+      out.bias.textContent = (bias >= 0 ? '+' : '') + bias.toFixed(2);
+      out.sdFull.textContent = seFull.toFixed(3);
+      out.sdRed.textContent = seRed.toFixed(3);
+
+      const cFull = [], cRed = [];
+      for (let i = 0; i <= 140; i++) {
+        const x = -1.5 + (i / 140) * 7.0;
+        cFull.push([x, normPDF((x - b1True) / seFull) / seFull]);
+        cRed.push([x, normPDF((x - (b1True + bias)) / seRed) / seRed]);
+      }
+      const ym = Math.max(2.0, ...cFull.map((p) => p[1]), ...cRed.map((p) => p[1])) * 1.12;
+      plot(fig, {
+        x: [-1.5, 5.5], y: [0, ym], xt: [-1, 0, 2, 4], yt: [0, 1, 2],
+        xl: 'Sampling distribution of β̂₁ around true β₁ = 2.0',
+        series: [
+          { pts: cFull, area: true, c: 'var(--ind)', op: 0.18 },
+          { pts: cRed, area: true, c: 'var(--org)', op: 0.18 },
+          { pts: cFull, c: 'var(--ind)', w: 2.5 },
+          { pts: cRed, c: 'var(--org)', w: 2.5 },
+          { vline: b1True, c: 'var(--ok)', solid: true },
+        ],
+      });
+      verdict.className = `verdict ${Math.abs(bias) > 0.25 ? 'bad' : 'good'}`;
+      verdict.textContent = `E[β̂_red] = ${(b1True + bias).toFixed(2)} (true β₁ = 2.00). Variance drops (${(seRed ** 2).toFixed(3)} vs ${(seFull ** 2).toFixed(3)}), at the cost of ${Math.abs(bias).toFixed(2)} bias!`;
+    }
+    [sRho.inp, sB2.inp].forEach((i) => i.addEventListener('input', draw));
+    draw();
+  }
+
+  /* 24. OLS vs. Weighted Least Squares / GLS (Christou 100C Mod 5) */
+  function mountWLS(root) {
+    root.innerHTML = '';
+    const left = el('div', { class: 'card' });
+    const right = el('div', { class: 'card' });
+    const sPow = slider('wlsPow', 'Heteroskedasticity Var(εᵢ) ∝ xᵢ^γ', 0, 3, 0.5, 2.0, (v) => `x^${Number(v).toFixed(1)}`);
+    const btn = el('button', { type: 'button' }, 'Resample data');
+    const verdict = el('div', { class: 'verdict' });
+    left.append(sPow.wrap, btn, verdict);
+
+    const { box, out } = statCards([
+      ['bOls', 'OLS slope b₁', 'var(--org)'],
+      ['bWls', 'WLS slope b̂₁', 'var(--ind)'],
+      ['seRatio', 'SE(WLS)/SE(OLS)', 'var(--ok)'],
+    ]);
+    const fig = el('div', { class: 'fig' }, '<svg></svg>');
+    right.append(box, fig, el('div', { class: 'key' }, '<span style="color:var(--ind)">Indigo: WLS/GLS (weights 1/σᵢ²)</span><span style="color:var(--org)">Orange dashed: unweighted OLS</span>'));
+    root.append(left, right);
+
+    const xs = Array.from({ length: 28 }, (_, i) => 0.8 + i * 0.32);
+    let zs = xs.map(() => rn());
+    function draw() {
+      const gam = parseFloat(sPow.inp.value);
+      sPow.out.textContent = `x^${gam.toFixed(1)}`;
+      const vars = xs.map((x) => Math.pow(x, gam));
+      const ws = vars.map((v) => 1 / v);
+      const ys = xs.map((x, i) => 2.0 + 1.2 * x + 0.55 * Math.sqrt(vars[i]) * zs[i]);
+
+      // OLS
+      const mx = mean(xs), my = mean(ys);
+      const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+      const b1Ols = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / sxx;
+      const b0Ols = my - b1Ols * mx;
+      // WLS
+      const sw = ws.reduce((a, w) => a + w, 0);
+      const mwx = ws.reduce((a, w, i) => a + w * xs[i], 0) / sw;
+      const mwy = ws.reduce((a, w, i) => a + w * ys[i], 0) / sw;
+      const wsxx = ws.reduce((a, w, i) => a + w * (xs[i] - mwx) ** 2, 0);
+      const b1Wls = ws.reduce((a, w, i) => a + w * (xs[i] - mwx) * (ys[i] - mwy), 0) / wsxx;
+      const b0Wls = mwy - b1Wls * mwx;
+
+      // Exact theoretical Var(b1_OLS) / Var(b1_WLS) ratio
+      const varOls = xs.reduce((a, x, i) => a + ((x - mx) ** 2) * vars[i], 0) / (sxx * sxx);
+      const varWls = 1 / wsxx;
+      out.bOls.textContent = b1Ols.toFixed(3);
+      out.bWls.textContent = b1Wls.toFixed(3);
+      out.seRatio.textContent = Math.sqrt(varWls / varOls).toFixed(2);
+
+      const x0 = 0.5, x1 = 10.0;
+      plot(fig, {
+        x: [0, 10.5], y: [-5, 22], xt: [0, 3, 6, 9], yt: [-5, 5, 15],
+        xl: 'x (noise fans out as x^(γ/2); true slope = 1.20)',
+        series: [
+          { pts: xs.map((x, i) => [x, ys[i], 4, 'var(--ink)']), dots: true, line: false, c: 'var(--ink)' },
+          { pts: [[x0, b0Ols + b1Ols * x0], [x1, b0Ols + b1Ols * x1]], c: 'var(--org)', w: 2.2, dash: true },
+          { pts: [[x0, b0Wls + b1Wls * x0], [x1, b0Wls + b1Wls * x1]], c: 'var(--ind)', w: 2.8 },
+        ],
+      });
+      verdict.className = 'verdict good';
+      verdict.textContent = gam === 0
+        ? 'When γ = 0 (homoskedastic), V = I so OLS and GLS are identical.'
+        : `Under Cov(ε) = σ²V, GLS weights points by 1/x^${gam.toFixed(1)}, reducing slope SD by ${((1 - Math.sqrt(varWls / varOls)) * 100).toFixed(0)}%.`;
+    }
+    sPow.inp.addEventListener('input', draw);
+    btn.addEventListener('click', () => { zs = xs.map(() => rn()); draw(); });
+    draw();
+  }
+
+  /* 25. Classification Threshold, TPR/FPR & F1 Explorer (Stats 101C Week 4 / Mod 5) */
+  function mountConfMetrics(root) {
+    root.innerHTML = '';
+    const left = el('div', { class: 'card' });
+    const right = el('div', { class: 'card' });
+    const sTau = slider('cmTau', 'Decision threshold τ (predict + if score ≥ τ)', -1.5, 2.5, 0.1, 0.5, (v) => Number(v).toFixed(1));
+    const sSep = slider('cmSep', 'Class separation (mean shift μ₊)', 0.5, 3.0, 0.2, 1.6, (v) => Number(v).toFixed(1));
+    const verdict = el('div', { class: 'verdict' });
+    left.append(sTau.wrap, sSep.wrap, verdict);
+
+    const { box, out } = statCards([
+      ['tpr', 'Recall / TPR', 'var(--ind)'],
+      ['prec', 'Precision', 'var(--ok)'],
+      ['f1', 'F₁ Score', 'var(--org)'],
+    ]);
+    const fig = el('div', { class: 'fig' }, '<svg></svg>');
+    right.append(box, fig, el('div', { class: 'key' }, '<span style="color:var(--soft)">Gray: Class 0 score N(0,1)</span><span style="color:var(--ind)">Indigo: Class 1 score N(μ₊, 1)</span>'));
+    root.append(left, right);
+
+    function draw() {
+      const tau = parseFloat(sTau.inp.value), sep = parseFloat(sSep.inp.value);
+      sTau.out.textContent = tau.toFixed(1); sSep.out.textContent = sep.toFixed(1);
+      const prev = 0.3;
+      const tpr = 1 - normCDF(tau - sep);
+      const fpr = 1 - normCDF(tau);
+      const tp = prev * tpr, fn = prev * (1 - tpr), fp = (1 - prev) * fpr;
+      const prec = tp / Math.max(1e-9, tp + fp);
+      const f1 = (2 * prec * tpr) / Math.max(1e-9, prec + tpr);
+      out.tpr.textContent = tpr.toFixed(3);
+      out.prec.textContent = prec.toFixed(3);
+      out.f1.textContent = f1.toFixed(3);
+
+      const c0 = [], c1 = [], shTp = [];
+      for (let i = 0; i <= 140; i++) {
+        const x = -3.0 + (i / 140) * 7.5;
+        const y0 = normPDF(x), y1 = normPDF(x - sep);
+        c0.push([x, y0]); c1.push([x, y1]);
+        if (x >= tau) shTp.push([x, y1]);
+      }
+      plot(fig, {
+        x: [-3, 4.5], y: [0, 0.45], xt: [-2, 0, 2, 4], yt: [0, 0.2, 0.4],
+        xl: 'Model score vs. classification cutoff τ (30% positive base rate)',
+        series: [
+          { pts: shTp, area: true, c: 'var(--ind)', op: 0.25 },
+          { pts: c0, c: 'var(--soft)', w: 2, dash: true },
+          { pts: c1, c: 'var(--ind)', w: 2.5 },
+          { vline: tau, c: 'var(--org)', solid: true },
+        ],
+      });
+      verdict.className = 'verdict good';
+      verdict.textContent = `At τ = ${tau.toFixed(1)}: Specificity = ${(1 - fpr).toFixed(3)}, FPR = ${fpr.toFixed(3)}, Harmonic F₁ = ${f1.toFixed(3)}.`;
+    }
+    [sTau.inp, sSep.inp].forEach((i) => i.addEventListener('input', draw));
+    draw();
+  }
+
+  /* 26. Monopoly Board Simulation & Stateful Markov Visits (Stats 102A Mod 6) */
+  function mountMonopolySim(root) {
+    root.innerHTML = '';
+    const left = el('div', { class: 'card' });
+    const right = el('div', { class: 'card' });
+    const sTurns = slider('mnTurns', 'Simulated turns', 500, 10000, 500, 3000, (v) => v);
+    let jailRule = true;
+    const btnJail = el('button', { type: 'button', class: 'active' }, 'Jail Rule: ON (space 31 → 11)');
+    const btnRun = el('button', { type: 'button' }, 'Re-simulate Monopoly');
+    const btns = el('div', { class: 'btns' }, '');
+    btns.append(btnJail, btnRun);
+    const verdict = el('div', { class: 'verdict' });
+    left.append(sTurns.wrap, btns, verdict);
+
+    const { box, out } = statCards([
+      ['jail', 'Jail (#11) %', 'var(--bad)'],
+      ['ill', 'Illinois Ave (#25) %', 'var(--ind)'],
+      ['go', 'Go (#1) %', 'var(--ok)'],
+    ]);
+    const fig = el('div', { class: 'fig' }, '<svg></svg>');
+    right.append(box, fig);
+    root.append(left, right);
+
+    function draw() {
+      const N = parseInt(sTurns.inp.value, 10);
+      sTurns.out.textContent = String(N);
+      const cnt = new Array(40).fill(0);
+      let pos = 0, dblStreak = 0; // 0-indexed: 0=Go, 10=Jail, 24=Illinois, 30=GoToJail, 39=Boardwalk
+      const chancePos = new Set([7, 22, 36]);
+      for (let t = 0; t < N; t++) {
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        dblStreak = (d1 === d2) ? dblStreak + 1 : 0;
+        if (jailRule && dblStreak === 3) {
+          pos = 10; dblStreak = 0;
+        } else {
+          pos = (pos + d1 + d2) % 40;
+          if (jailRule && pos === 30) pos = 10;
+          else if (jailRule && chancePos.has(pos)) {
+            const c = Math.floor(Math.random() * 15);
+            if (c === 0) pos = 0; // Go
+            else if (c === 1) pos = 24; // Illinois
+            else if (c === 2) pos = 11; // St Charles
+            else if (c === 3) pos = 39; // Boardwalk
+            else if (c === 4) pos = 5; // Reading RR
+            else if (c === 5) pos = 10; // Jail
+          }
+        }
+        cnt[pos]++;
+      }
+      const pct = cnt.map((c) => (100 * c) / N);
+      out.jail.textContent = `${pct[10].toFixed(2)}%`;
+      out.ill.textContent = `${pct[24].toFixed(2)}%`;
+      out.go.textContent = `${pct[0].toFixed(2)}%`;
+      const bars = pct.map((v, i) => [i + 1, v]);
+      const ym = Math.max(4.5, ...pct) * 1.12;
+      plot(fig, {
+        x: [0.5, 40.5], y: [0, ym], xt: [1, 11, 21, 25, 31, 40], yt: [0, 2, 4, 6],
+        xl: 'Monopoly space (1 = Go, 11 = Jail, 25 = Illinois, 31 = Go to Jail, 40 = Boardwalk)',
+        series: [
+          { pts: bars, bars: true, c: 'var(--ind)', op: 0.65 },
+          { hline: 2.5, c: 'var(--org)' },
+        ],
+      });
+      verdict.className = 'verdict good';
+      verdict.textContent = jailRule
+        ? `Notice Jail (#11) absorbs ${pct[10].toFixed(2)}% of landings (well above the uniform 2.50% orange line) via Go to Jail (#31), 3 doubles, and Chance.`
+        : 'With Go to Jail & Chance routing disabled, every space approaches the uniform 2.50% stationary probability.';
+    }
+    btnJail.addEventListener('click', () => {
+      jailRule = !jailRule;
+      btnJail.classList.toggle('active', jailRule);
+      btnJail.textContent = jailRule ? 'Jail Rule: ON (space 31 → 11)' : 'Jail Rule: OFF (pure cycle)';
+      draw();
+    });
+    sTurns.inp.addEventListener('input', draw);
+    btnRun.addEventListener('click', draw);
+    draw();
+  }
+
   const REGISTRY = {
     'skew-center': mountSkewCenter,
     'ols-residuals': (r) => mountOls(r, 'ci-pi'),
@@ -1467,6 +1966,13 @@
     'optim-contour': mountOptim,
     'em-gmm': mountEM,
     'ridge-lasso': mountRidgeLasso,
+    'knn-biasvar': mountKnnBiasVar,
+    'tree-splits': mountTreeSplits,
+    'pca-proj': mountPCA,
+    'ovb-bias': mountOVB,
+    'gls-wls': mountWLS,
+    'conf-metrics': mountConfMetrics,
+    'monopoly-sim': mountMonopolySim,
   };
 
   document.addEventListener('DOMContentLoaded', () => {

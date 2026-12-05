@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5: Classification Metrics, tidymodels & stacks — Stats 101C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 101C Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 5 of 5: Classification Metrics, tidymodels & stacks</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>5. Confusion Metrics, <code>tidymodels</code> &amp; Model Stacking (<code>stacks</code>)</h1>
+      <p class="lede">Wrapping up Miles Chen's Stats 101C curriculum (Week 4 metrics &amp; Week 5 Tutorials), we evaluate binary classifiers using Precision/Recall/$F_1$ and combine diverse candidate models cleanly via <code>tidymodels</code> + <code>stacks</code>.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Drawing directly from Week 4 discussion notes (Sensitivity/TPR, Specificity/TNR, Precision, and harmonic mean $F_1$) alongside our <code>tidymodels_tutorial.Rmd</code> and <code>Week5_tutorial.Rmd</code> (<code>tree_frogs</code> latency stacking with KNN &amp; linear models), we connect modular preprocessing recipes to stacked ensembles.</p>
+          <div class="eq">$$\text{TPR (Recall)} = \frac{TP}{TP + FN}, \qquad \text{Precision} = \frac{TP}{TP + FP}, \qquad F_1 = \frac{2 \cdot \text{Prec} \cdot \text{Rec}}{\text{Prec} + \text{Rec}}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Track class-imbalance metrics (Week 4):</b> Raw accuracy misleads when one class dominates; compute TPR (Sensitivity), TNR (Specificity), Precision, and harmonic mean $F_1$.</li>
+            <li><b>Build <code>tidymodels</code> pipeline:</b> Split with <code>initial_split()</code>, normalize/one-hot inside <code>recipe()</code> (no test leakage!), pair with a <code>parsnip</code> model inside <code>workflow()</code>.</li>
+            <li><b>Stack candidates via <code>stacks</code> (Week 5 Tutorial):</b> Tune candidates with <code>control_stack_grid()</code> / <code>control_stack_resamples()</code> (`save_pred = TRUE`), then call <code>stacks() %&gt;% add_candidates() %&gt;% blend_predictions() %&gt;% fit_members()</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Resampling settings mandatory for <code>stacks</code>:</b> Both <code>save_pred = TRUE</code> and <code>save_workflow = TRUE</code> (bundled in <code>control_stack_grid()</code>) are required so the meta-learner has out-of-fold predictions.</li>
+            <li><b>Extract underlying engine:</b> Calling <code>summary()</code> on a <code>parsnip</code> fit shows metadata—use <code>extract_fit_engine(fit)</code> for traditional <code>lm()</code> coefficients and p-values (HW 2)!</li>
+          </ul>
+          <div class="callout"><b>Why stacking uses regularized meta-learners:</b> <code>blend_predictions()</code> fits a non-negative LASSO over candidate out-of-fold predictions—dropping redundant models and keeping diverse contributors.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Instead of betting everything on the single lowest-CV model, stacking learns weighted trust coefficients across distinct model families (e.g., linear + KNN) based strictly on out-of-fold validation accuracy.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Threshold Cutoff, Sensitivity/Precision & F₁ Score</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide decision threshold $\tau$:</b> Observe the fundamental Precision–Recall tradeoff and watch the harmonic mean $F_1$ peak near the optimal balance.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="conf-metrics"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — tidymodels + stacks Ensemble Pipeline (Week 5 Tutorial)</span><span class="tag">101C Week 5 Tutorial</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>library(tidymodels); library(stacks)
+data(&quot;tree_frogs&quot;)
+tf &lt;- subset(tree_frogs, !is.na(latency), select = -c(clutch, hatched))
+
+set.seed(123)
+tf_split &lt;- initial_split(tf); tf_folds &lt;- vfold_cv(training(tf_split), v = 5)
+tf_rec &lt;- recipe(latency ~ ., data = training(tf_split)) %&gt;%
+  step_dummy(all_nominal_predictors()) %&gt;%
+  step_zv(all_predictors()) %&gt;%
+  step_normalize(all_numeric_predictors())
+
+knn_res &lt;- workflow(tf_rec, nearest_neighbor(mode = &quot;regression&quot;, neighbors = tune(&quot;k&quot;))) %&gt;%
+  tune_grid(resamples = tf_folds, grid = 4, control = control_stack_grid())
+lm_res  &lt;- workflow(tf_rec, linear_reg()) %&gt;%
+  fit_resamples(resamples = tf_folds, control = control_stack_resamples())
+
+ens &lt;- stacks() %&gt;% add_candidates(knn_res) %&gt;% add_candidates(lm_res) %&gt;%
+  blend_predictions() %&gt;% fit_members()</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice confusion matrix rates and tidymodels workflow debugging from 101C Week 4 & Week 5.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 5.1: Precision, Recall, F₁ & tidymodels Saving Controls</h4>
+          <p class="goal"><b>Goal:</b> Compute F₁ from confusion matrix counts and debug stacks pipelines.</p>
+          <ol class="parts">
+<li>A binary disease classifier outputs $TP = 40$, $FP = 10$, $FN = 20$, $TN = 930$. Compute Sensitivity (TPR), Specificity (TNR), Precision, and $F_1$. Why is $F_1$ smaller than the arithmetic average of Precision and Recall?</li>
+<li>What fails if you pass default controls instead of <code>control_stack_grid()</code> to <code>tune_grid()</code> before <code>add_candidates()</code>?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $\text{TPR (Recall)} = 40/(40+20) = 2/3 \approx 0.667$; $\text{TNR} = 930/(930+10) = 93/94 \approx 0.989$; $\text{Prec} = 40/(40+10) = 0.80$; $F_1 = \frac{2(0.8)(2/3)}{0.8 + 2/3} \approx 0.727$. Because $F_1$ is the <i>harmonic</i> mean, it penalizes extreme imbalance between Precision and Recall more strictly than the arithmetic mean ($0.733$).</p><p><b>(b)</b> Without <code>save_pred = TRUE</code> and <code>save_workflow = TRUE</code>, <code>stacks</code> lacks out-of-fold predictions to train the blending weights and cannot refit surviving members.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="04-trees-ensembles.html">← Module 4: Decision Trees, Random Forests &amp; Boosting</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

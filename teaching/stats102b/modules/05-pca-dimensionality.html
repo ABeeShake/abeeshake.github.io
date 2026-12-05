@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5: Principal Component Analysis (PCA) & SVD — Stats 102B (Michael Tsiang)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B (Michael Tsiang) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 5 of 6: Principal Component Analysis (PCA) & SVD</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>5. Principal Component Analysis (PCA) & Eigen-Reduction</h1>
+      <p class="lede">Directly from Michael Tsiang's Discussion 10, PCA finds linear projections $W = Av$ that pack maximum statistical information (variance) into the fewest orthogonal coordinates by solving $Su = \lambda u$.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>From Discussions 10–11, we formulate variance maximization $\max_{\|u\|=1} u^\top S u$ for sample covariance $S = X^\top X$ (centered $X$), solve it with a single Lagrange multiplier to arrive at the eigenvector equation $Su = \lambda u$, and reduce high-dimensional features.</p>
+          <div class="eq">$$\mathcal{L}(u, \lambda) = u^\top S u - \lambda(u^\top u - 1) \implies \nabla_u \mathcal{L} = 2Su - 2\lambda u = 0 \implies Su = \lambda u$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Center data matrix $X$:</b> Subtract column means so covariance $S = \frac{1}{n-1}X^\top X$ (or $X^\top X$) is symmetric positive semidefinite.</li>
+            <li><b>Formulate Lagrangian (Disc 10):</b> Maximize $\text{Var}(Xu) = u^\top S u$ subject to unit norm $u^\top u = 1$.</li>
+            <li><b>Extract leading eigenvectors:</b> Since $u^\top S u = \lambda u^\top u = \lambda$, choosing $u_1$ as the eigenvector for the <i>largest</i> eigenvalue $\lambda_1$ captures the maximum possible 1D variance!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Standardize scales first:</b> Because PCA maximizes raw variance, a variable measured in millimeters vs. kilometers will dominate PC1 unless columns are scaled beforehand (<code>scale. = TRUE</code>).</li>
+            <li><b>Orthogonality of subsequent PCs:</b> Because $S$ is symmetric, eigenvectors for distinct eigenvalues are automatically perpendicular ($u_1^\top u_2 = 0$).</li>
+          </ul>
+          <div class="callout"><b>Discussion 10 core derivation:</b> Variance maximization under a unit-sphere constraint turns a statistical dimensionality-reduction goal into the exact linear-algebra eigenvalue problem $Su = \lambda u$!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Rotating a camera around a 3D cloud of points until the shadow looks as spread out as possible: the longest axis of that ellipsoid IS the first principal component.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: PCA Variance Maximization & Eigenvector Direction</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Rotate the indigo direction vector $u(\theta)$:</b> Watch projected variance $u^\top S u$ hit its maximum $\lambda_1$ precisely when $u(\theta)$ aligns with the dashed orange eigenvector $u_1$!</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="pca-proj"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — PCA via prcomp() vs. Eigen-Decomposition of S</span><span class="tag">102B Disc 10</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>X &lt;- scale(mtcars[, c(&quot;mpg&quot;, &quot;wt&quot;, &quot;hp&quot;, &quot;disp&quot;)], scale = FALSE)
+S &lt;- cov(X)
+eig &lt;- eigen(S)
+pc  &lt;- prcomp(X, center = FALSE)
+
+# Leading eigenvector &amp; explained variance match directly
+cbind(eigen_u1 = eig$vectors[, 1], prcomp_u1 = pc$rotation[, 1])
+c(lambda1 = eig$values[1], var_pc1 = pc$sdev[1]^2)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Derive the PCA eigenvalue condition via Lagrange multipliers from 102B Discussion 10.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 5.1: Proving PC1 Solves Su = λ₁u (Discussion 10)</h4>
+          <p class="goal"><b>Goal:</b> Maximize uᵀSu subject to ||u||² = 1.</p>
+          <ol class="parts">
+<li>Given centered data covariance $S = X^\top X \succeq 0$, write the Lagrangian for $\max_u u^\top S u$ subject to $u^\top u = 1$ and differentiate with respect to $u$.</li>
+<li>Why must we pick the <i>largest</i> eigenvalue $\lambda_1$ rather than any other eigenvalue?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $\mathcal{L}(u, \lambda) = u^\top S u - \lambda(u^\top u - 1)$. Using symmetric quadratic differentiation $\nabla_u(u^\top S u) = 2Su$, setting $\nabla_u \mathcal{L} = 2Su - 2\lambda u = 0$ yields $Su = \lambda u$.</p><p><b>(b)</b> Multiplying $Su = \lambda u$ on the left by $u^\top$ gives objective value $u^\top S u = \lambda u^\top u = \lambda$. Therefore maximizing projected variance requires selecting the maximum eigenvalue $\lambda_1$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="04-em-algorithm.html">← Module 4: Expectation–Maximization (EM)</a>
+    <a href="06-cv-regularization.html">Module 6: Cross-Validation, Ridge & LASSO →</a>
+  </nav>
+</body>
+</html>

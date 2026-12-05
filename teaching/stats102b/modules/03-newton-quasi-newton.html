@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3: Newton, IRLS & Quasi-Newton (BFGS) — Stats 102B (Michael Tsiang)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 102B (Michael Tsiang) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 3 of 6: Newton, IRLS & Quasi-Newton (BFGS)</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>3. Newton's Method, IRLS & Quasi-Newton (BFGS / L-BFGS)</h1>
+      <p class="lede">Full Newton steps enjoy quadratic convergence near the optimum but pay $O(d^3)$ to compute and invert the Hessian—motivating Quasi-Newton secant updates like BFGS and memory-frugal L-BFGS.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>Covering Discussion 7, Discussion 9, and GLM optimization, we contrast Newton's exact Hessian $H^{-1}\nabla f$, Fisher scoring/IRLS for logistic regression, diagonal Hessian approximations, and Quasi-Newton secant updates $H_k (\nabla f_k - \nabla f_{k-1}) = x_k - x_{k-1}$.</p>
+          <div class="eq">$$x_{k+1} = x_k - [\nabla^2 f(x_k)]^{-1}\nabla f(x_k), \qquad H_k (\nabla f(x_k) - \nabla f(x_{k-1})) = x_k - x_{k-1} \; \text{(Secant)}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Newton step:</b> Solve $H(x_k)\Delta x = -g(x_k)$ rather than explicitly inverting $H$; add backtracking line search for global damping.</li>
+            <li><b>Quasi-Newton secant equation (Disc 7):</b> Maintain a positive-definite Hessian inverse estimate $H_k$ updated each iteration from gradient differences $y_k = g_k - g_{k-1}$ and step $s_k = x_k - x_{k-1}$.</li>
+            <li><b>L-BFGS for large $n$ (Disc 9):</b> Stores only the last $m \approx 10$ vector pairs $(s_i, y_i)$ instead of an $n \times n$ matrix.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Hessian pitfalls (Disc 7):</b> True Hessians are expensive ($O(d^2)$ entries, $O(d^3)$ solve) and numerically unstable or non-PD in flat regions.</li>
+            <li><b>IRLS link:</b> For canonical-link GLMs, Fisher scoring updates match weighted least squares with weights $W = \text{diag}(p_i(1-p_i))$.</li>
+          </ul>
+          <div class="callout"><b>Superlinear sweet spot:</b> BFGS achieves superlinear convergence using ONLY first-order gradients—bridging slow linear GD and costly cubic Newton.</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Just as 1D Secant replaces $f'(x)$ with a finite slope between consecutive iterates, BFGS reconstructs multi-dimensional curvature iteratively from consecutive gradient differences.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Optimization Paths: GD vs. CG vs. Newton Step</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Select 'Newton' vs 'Gradient Descent':</b> Newton scales each axis by its exact inverse curvature and jumps straight to the minimum in 1 step on quadratics.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="optim-contour"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — BFGS via optim() & Logistic IRLS Step in R</span><span class="tag">102B Disc 7 & 9</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code># BFGS &amp; L-BFGS-B in base R optim()
+neg_loglik &lt;- function(b, X, y) {
+  eta &lt;- X %*% b; p &lt;- 1 / (1 + exp(-eta))
+  -sum(y * log(p + 1e-12) + (1 - y) * log(1 - p + 1e-12))
+}
+X &lt;- cbind(1, mtcars$wt); y &lt;- mtcars$am
+fit_bfgs &lt;- optim(c(0, 0), neg_loglik, X = X, y = y, method = &quot;BFGS&quot;)
+fit_bfgs$par   # Matches glm(am ~ wt, family = binomial)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Compare Newton, Diagonal Hessian, BFGS, and L-BFGS from 102B Discussions 7 & 9.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 3.1: Quasi-Newton Secant Condition & L-BFGS</h4>
+          <p class="goal"><b>Goal:</b> Contrast exact Hessians with secant approximations.</p>
+          <ol class="parts">
+<li>State the secant condition that every Quasi-Newton Hessian approximation $S_k$ (or inverse approximation $H_k$) must satisfy between step $x_k - x_{k-1}$ and gradient change $\nabla f(x_k) - \nabla f(x_{k-1})$.</li>
+<li>Why is BFGS preferred over exact Newton when $g(w)$ is smooth convex, non-quadratic, and moderate-to-high dimension?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $S_k(x_k - x_{k-1}) = \nabla f(x_k) - \nabla f(x_{k-1})$ (equivalently $H_k(\nabla f(x_k) - \nabla f(x_{k-1})) = x_k - x_{k-1}$).</p><p><b>(b)</b> Exact Hessians cost $O(n^2)$ storage and $O(n^3)$ solves per iteration and may lack positive definiteness far from the minimum; BFGS/L-BFGS use only gradient evaluations, guarantee positive-definite search directions, and converge superlinearly.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="02-gradient-conjugate.html">← Module 2: Gradient Descent & Conjugate Gradient</a>
+    <a href="04-em-algorithm.html">Module 4: Expectation–Maximization (EM) →</a>
+  </nav>
+</body>
+</html>

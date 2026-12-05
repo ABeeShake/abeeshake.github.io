@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5: Restricted Least Squares & Generalized LS — Stats 100C (Nicolas Christou)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 100C (Nicolas Christou) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 5 of 5: Restricted Least Squares & Generalized LS</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>5. Restricted Least Squares & Generalized Least Squares (WLS/GLS)</h1>
+      <p class="lede">Concluding Christou's curriculum from Spring Weeks 9–10 and Summer Week 6, we enforce linear coefficient constraints $C\beta = \gamma$ and generalize BLUE when errors have unequal variance or correlation $\text{Cov}(\varepsilon) = \sigma^2 V$.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>We derive the Restricted Least Squares (RLS) estimator $\hat{\beta}_{\text{RLS}}$ using Lagrangian multipliers (comparing full vs. constrained fits), and whiten $\text{Cov}(\varepsilon) = \sigma^2 V$ by $V^{-1/2}$ to obtain GLS/WLS: $\hat{\beta}_{\text{GLS}} = (X^\top V^{-1} X)^{-1} X^\top V^{-1} y$.</p>
+          <div class="eq">$$\hat{\beta}_{\text{RLS}} = \hat{\beta} - (X^\top X)^{-1} C^\top [C(X^\top X)^{-1}C^\top]^{-1}(C\hat{\beta} - \gamma), \qquad \hat{\beta}_{\text{GLS}} = (X^\top V^{-1} X)^{-1}X^\top V^{-1} y$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Restricted LS:</b> Minimize $(y - X\beta)^\top(y - X\beta)$ subject to $C\beta = \gamma$ via $\mathcal{L}(\beta, \lambda) = \|y - X\beta\|^2 + 2\lambda^\top(C\beta - \gamma)$.</li>
+            <li><b>Whiten heteroskedastic/correlated errors:</b> Factor $V = P P^\top$ (or diagonal weights $w_i = 1/v_i$) so transformed $V^{-1/2} y = (V^{-1/2}X)\beta + V^{-1/2}\varepsilon$ obeys homoskedastic errors $\text{Cov}(\tilde{\varepsilon}) = \sigma^2 I$.</li>
+            <li><b>Apply OLS to whitened model (Aitken's Theorem):</b> $\hat{\beta}_{\text{GLS}} = (X^\top V^{-1}X)^{-1}X^\top V^{-1}y$ with $\text{Var}(\hat{\beta}_{\text{GLS}}) = \sigma^2(X^\top V^{-1}X)^{-1}$.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>WLS inverse-variance weighting:</b> Notice in Spring Week 10: if observation $i$ has variance $\sigma^2 / a_i$ (e.g., group means of size $a_i$), then $V = \text{diag}(1/a_i)$ so $V^{-1} = \text{diag}(a_i)$ weights each point proportionally to $a_i$!</li>
+            <li><b>Unbiasedness vs. Efficiency of OLS under $V \ne I$:</b> Plain OLS remains unbiased ($E[\hat{\beta}_{\text{OLS}}] = \beta$), but loses efficiency to GLS unless $V = I$ or columns of $X$ are eigenvectors of $V$.</li>
+          </ul>
+          <div class="callout"><b>Scaling invariance check (Summer Wk 6):</b> Replacing $V$ by $cV$ for any positive constant $c &gt; 0$ leaves $\hat{\beta}_{\text{GLS}}$ completely invariant because $(c^{-1})$ cancels between $(X^\top V^{-1}X)^{-1}$ and $X^\top V^{-1}y$!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Noisy observations carry blurry information; dividing each equation by its error SD $\sqrt{v_i}$ equalizes the noise floor so OLS treats high-precision measurements with deservedly higher weight.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: OLS vs. Weighted / Generalized Least Squares Explorer</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Increase heteroskedasticity exponent $\gamma$:</b> Watch error variance fan out across $x$ and see how WLS ($w_i = 1/x_i^\gamma$) tracks the true slope with substantially smaller SE than unweighted OLS.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="gls-wls"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Computing GLS/WLS Weights & Variance in R</span><span class="tag">Christou Wk 10 & Sum Wk 6</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>set.seed(100)
+x &lt;- seq(1, 10, length.out = 30)
+w &lt;- 1 / (x^2)                   # Var(eps_i) prop x_i^2 =&gt; weight w_i = 1/x_i^2
+y &lt;- 2 + 1.5 * x + rnorm(30, sd = x)
+
+ols &lt;- lm(y ~ x)
+wls &lt;- lm(y ~ x, weights = w)
+summary(ols)$coefficients[, &quot;Std. Error&quot;]
+summary(wls)$coefficients[, &quot;Std. Error&quot;]</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Verify GLS scaling and covariance formulas from Christou Summer Week 6 & Spring Week 10.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 5.1: GLS Covariance Matrix & Scalar Scaling Invariance</h4>
+          <p class="goal"><b>Goal:</b> Derive Var(β̂_GLS) when Cov(ε) = σ²V.</p>
+          <ol class="parts">
+<li>Given $y = X\beta + \varepsilon$ with $\text{Cov}(\varepsilon) = \sigma^2 V$ ($V$ known SPD), compute $\text{Var}(\hat{\beta}_{\text{GLS}})$ explicitly from $(X^\top V^{-1}X)^{-1}X^\top V^{-1} y$.</li>
+<li>Suppose you replace $V$ with $cV$ for any $c &gt; 0$. Show that $\hat{\beta}_{\text{GLS}}$ does not change.</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Let $A = (X^\top V^{-1}X)^{-1}X^\top V^{-1}$. Then $\text{Var}(Ay) = A (\sigma^2 V) A^\top = \sigma^2 (X^\top V^{-1}X)^{-1} X^\top V^{-1} V V^{-1} X (X^\top V^{-1}X)^{-1} = \sigma^2 (X^\top V^{-1}X)^{-1}$.</p><p><b>(b)</b> $(X^\top (cV)^{-1} X)^{-1} X^\top (cV)^{-1} y = [c^{-1}(X^\top V^{-1}X)]^{-1} c^{-1} X^\top V^{-1} y = c (X^\top V^{-1}X)^{-1} c^{-1} X^\top V^{-1} y = \hat{\beta}_{\text{GLS}}$.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="04-omitted-variable-bias.html">← Module 4: Omitted Variable Bias & Covariance Decomposition</a>
+    <a href="../index.html">Back to All Modules →</a>
+  </nav>
+</body>
+</html>

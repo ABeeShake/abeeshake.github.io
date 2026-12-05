@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1: R Vectors, Coercion & mosaic EDA — Stats 10 (Maria Cha)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+  <link rel="stylesheet" href="../../assets/study-guide.css">
+  <script src="../../assets/study-guide.js"></script>
+  <script src="../../assets/labs.js"></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="Module">
+    <div class="topbar-links">
+      <a href="../../../teaching.html">← Teaching</a>
+      <span style="color:var(--soft)">·</span>
+      <a href="../index.html">All Stats 10 (Maria Cha) Modules</a>
+      <span style="color:var(--soft)">·</span>
+      <span>Module 1 of 4: R Vectors, Coercion & mosaic EDA</span>
+    </div>
+    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  </nav>
+
+  <header class="band" style="border-top:0">
+    <div class="wrap">
+      <h1>1. R Data Types, Coercion & Exploratory Visualization</h1>
+      <p class="lede">Every Lab 1 workflow starts by assembling vectors, guarding against implicit type coercion in matrices, converting units, and comparing distributions across groups with mosaic.</p>
+      <div class="method-grid">
+        <div class="card">
+          <div class="sec-label">Overview</div>
+          <h3>What Problem Are We Solving?</h3>
+          <p>In Maria Cha's Summer 2023 Lab 1, we load <code>births2022.csv</code> and <code>recent-grads.csv</code>, inspect atomic coercion when combining numbers with strings, convert birth weights from ounces to pounds, and explore conditional smoking proportions using <code>mosaic::tally(~Habit | Racemom)</code>.</p>
+          <div class="eq">$$\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i, \qquad s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}, \qquad \text{Bin width choice balances detail vs. shape}$$</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Algorithm &amp; Rules</div>
+          <h3>Core Steps &amp; Definitions</h3>
+          <ul class="steps">
+            <li><b>Atomic matrix coercion:</b> Calling <code>cbind(numeric_vec, char_vec)</code> creates a character matrix, turning numbers into text strings.</li>
+            <li><b>Conditional tables with <code>mosaic</code>:</b> Use <code>tally(~Habit | Racemom, data = NCbirths, "proportion")</code> to compare conditional proportions across categories.</li>
+            <li><b>Binning histograms:</b> Too few breaks (e.g., 5) hide shape; too many (100) show noisy spikes; intermediate choices (~20 breaks) reveal the overall distribution cleanly.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-label">Conditions</div>
+          <h3>Assumptions &amp; Watch-Outs</h3>
+          <ul class="steps">
+            <li><b>Check variable units:</b> Birth weights in <code>births2022.csv</code> are recorded in ounces—divide by <code>16</code> for pounds.</li>
+            <li><b>Subsetting cleanly:</b> Logical filters like <code>grads$Unemployment_rate &lt; 0.041</code> return logical masks for counting or slicing rows.</li>
+          </ul>
+          <div class="callout"><b>Lab 1 watch-out:</b> Always verify <code>class()</code> after <code>cbind()</code>—mixed atomic types silently coerce numbers to character strings!</div>
+        </div>
+        <div class="card">
+          <div class="sec-label">Intuition</div>
+          <h3>Geometric &amp; Conceptual Picture</h3>
+          <p>Conditional proportions <code>tally(~Y | X, "proportion")</code> normalize each column so groups of unequal size can be compared fairly on a 0–100% scale.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Interactive Lab: Skewness, Outliers & Summary Robustness</h2>
+      <div class="guide-card">
+        <div class="sec-label">Widget Guide</div>
+        <h3>How to Explore This Lab</h3>
+        <ul class="steps">
+          <li><b>Slide right-skewness upward:</b> Notice how the dashed indigo <b>Mean</b> tracks the right tail while the orange <b>Median</b> stays anchored in the bulk.</li>
+          <li><b>Add outliers:</b> Watch how standard deviation inflates much faster than IQR.</li>
+        </ul>
+      </div>
+      <div class="bench" data-lab="skew-center"></div>
+      <details class="rcard" open>
+        <summary><span>Sample R Code — Coercion, births2022 Subsetting & mosaic::tally()</span><span class="tag">SS23 Lab 1</span></summary>
+        <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>NCbirths &lt;- read.csv(&quot;births2022.csv&quot;)
+weights_lb &lt;- NCbirths$weight / 16
+
+library(mosaic)
+histogram(~weight | Premie, data = NCbirths, layout = c(1, 2))
+tally(~Habit | Racemom, data = NCbirths, &quot;proportion&quot;)
+
+# Coercion check: numeric + character -&gt; character matrix
+mixed_mat &lt;- cbind(c(66, 70, 69), c(&quot;Los Angeles&quot;, &quot;Pasadena&quot;, &quot;Fullerton&quot;))
+class(mixed_mat); typeof(mixed_mat)</code></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Practice Problems</h2>
+      <p class="lede">Practice R coercion, conditional proportions, and summary choices from SS23 Lab 1.</p>
+      <div class="probs">
+        <div class="prob">
+          <h4>Problem 1.1: Matrix Coercion & Logical Filtering</h4>
+          <p class="goal"><b>Goal:</b> Predict atomic coercion in cbind() and filter rows cleanly.</p>
+          <ol class="parts">
+<li>If <code>pinky &lt;- c(3.5, 4.1, 2.5)</code> and <code>cities &lt;- c("LA", "Pasadena", "Fullerton")</code>, what is <code>typeof(cbind(pinky, cities))</code> and why?</li>
+<li>How do you find the proportion of majors in <code>grads</code> with <code>Unemployment_rate &lt; 0.041</code> using one base R expression?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> <code>"character"</code>. Matrices in R can only hold one atomic type, so numeric values are coerced to character strings.</p><p><b>(b)</b> <code>mean(grads$Unemployment_rate &lt; 0.041, na.rm = TRUE)</code> converts <code>TRUE/FALSE</code> to <code>1/0</code> and averages them.</p><div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>mean(grads$Unemployment_rate &lt; 0.041, na.rm = TRUE)</code></pre></div></div></details>
+        </div>
+        <div class="prob">
+          <h4>Problem 1.2: Interpreting Conditional Proportions</h4>
+          <p class="goal"><b>Goal:</b> Diagnose association using mosaic conditional tables.</p>
+          <ol class="parts">
+<li>Suppose <code>tally(~Habit | BirthComp, data = NCbirths, "proportion")</code> shows 18% smokers when birth complications occurred vs. 9% when none occurred. Does this suggest an association?</li>
+          </ol>
+          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> Yes—the conditional smoking proportion differs noticeably across complication status, indicating an association in the observed sample (though observational data alone does not prove causation).</p></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Module navigation">
+    <a href="../index.html">← Course Overview</a>
+    <a href="02-slr-residuals.html">Module 2: Simple Linear Regression & Residuals →</a>
+  </nav>
+</body>
+</html>
