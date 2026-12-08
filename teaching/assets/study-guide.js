@@ -33,7 +33,8 @@
     window.typeset(document.body);
     const btn = document.getElementById('themeBtn');
     if (btn) btn.onclick = () => {
-      const cur = document.documentElement.getAttribute('data-theme');
+      const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const cur = document.documentElement.getAttribute('data-theme') || (sysDark ? 'dark' : 'light');
       const next = cur === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('study_guide_theme', next);
@@ -82,7 +83,11 @@
   window.sd = a => Math.sqrt(window.variance(a));
 
   const figs = new Map();
-  window.plot = function(fig, o) { figs.set(fig, o); drawFig(fig); };
+  window.plot = function(fig, o) {
+    if (!figs.has(fig)) ro.observe(fig);
+    figs.set(fig, o);
+    drawFig(fig);
+  };
   function drawFig(fig) {
     const o = figs.get(fig); if (!o) return;
     const s = fig.querySelector('svg'), W = fig.clientWidth, H = fig.clientHeight;
@@ -95,12 +100,12 @@
     let h = '';
     for (const t of o.yt) {
       h += `<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--grid);stroke-width:1"/>`;
-      h += `<text x="${L-7}" y="${Y(t)+4}" text-anchor="end" style="fill:var(--soft);font:12px Inter,Arial">${o.fy ? o.fy(t) : t}</text>`;
+      h += `<text x="${L-7}" y="${Y(t)+4}" text-anchor="end" style="fill:var(--soft);font:11px 'JetBrains Mono',monospace">${o.fy ? o.fy(t) : t}</text>`;
     }
     for (const t of o.xt.filter((_, i) => !narrow || i % 2 === 0)) {
-      h += `<text x="${X(t)}" y="${H-B+17}" text-anchor="middle" style="fill:var(--soft);font:12px Inter,Arial">${o.fx ? o.fx(t) : t}</text>`;
+      h += `<text x="${X(t)}" y="${H-B+17}" text-anchor="middle" style="fill:var(--soft);font:11px 'JetBrains Mono',monospace">${o.fx ? o.fx(t) : t}</text>`;
     }
-    if (o.xl) h += `<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--soft);font:12.5px Inter,Arial">${o.xl}</text>`;
+    if (o.xl) h += `<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--soft);font:12.5px 'Source Sans 3',Arial,sans-serif">${o.xl}</text>`;
     for (const sr of o.series) {
       if (sr.bars) {
         const bw = sr.bw || (W - L - R) / Math.max(1, sr.pts.length);

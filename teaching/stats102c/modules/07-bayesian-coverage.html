@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 7: Bayesian Statistics — Stats 102C</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/common.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
 <nav class="topbar" aria-label="Module">
-  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 7 of 8: Bayesian Statistics</span></div>
-  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  <div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 7 of 8: Bayesian Statistics</span></div>
+  <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 102C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
 </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
 <header class="band" style="border-top:0">
 <div class="wrap">
   <h1>7. Bayesian Statistics</h1>
   <p class="lede">Statistical inference asks how we estimate an unknown parameter $\theta$ from observed data $X$. Here we contrast the <b>Frequentist</b> framework (Confidence Intervals, abbreviated $\text{ConfI}$) with the <b>Bayesian</b> framework (Credible Intervals, abbreviated $\text{CredI}$), and walk through exact conjugate updating via Bayes' rule.</p>
 
+  <h2 class="sr-only">Core Theory and Methods</h2>
   <div class="method-grid">
     <div class="card">
       <div class="sec-label">Overview</div>
@@ -155,7 +155,7 @@ c(normal_cov = cov_check(lognorm = FALSE), lognormal_cov = cov_check(lognorm = T
   <p class="lede">Practice Normal-Normal conjugate derivations, $\text{CredI}$ comparisons, and separating skewness from heavy tails in $t$-$\text{ConfI}$ coverage.</p>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 7.1: Normal-Normal Conjugacy &amp; Uncertainty Shrinkage</h4>
+      <h3>Problem 7.1: Normal-Normal Conjugacy &amp; Uncertainty Shrinkage</h3>
       <p class="goal"><b>Overarching goal:</b> Prove that combining a Normal prior with Normal data always produces a Normal posterior with strictly smaller variance than both the prior and the sample mean alone.</p>
       <ol class="parts">
         <li>For $X_1, \dots, X_n \stackrel{\text{iid}}{\sim} N(\mu, \sigma^2)$ ($\sigma^2$ known) and prior $\mu \sim N(\mu_0, \sigma_0^2)$, write $\log p(\mu \mid \mathbf{x})$ up to constants by summing $-\frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2 - \frac{1}{2\sigma_0^2}(\mu - \mu_0)^2$.</li>
@@ -178,7 +178,7 @@ rbind(norm_post(x[1]), norm_post(x[1:10]), norm_post(x))</code></pre></div>
     </div>
 
     <div class="prob">
-      <h4>Problem 7.2: Equal-Tailed vs. Highest Posterior Density (HPD) Intervals</h4>
+      <h3>Problem 7.2: Equal-Tailed vs. Highest Posterior Density (HPD) Intervals</h3>
       <p class="goal"><b>Overarching goal:</b> Compare equal-tailed and HPD $95\%$ credible intervals on a skewed posterior $\text{Beta}(2, 10)$ to understand why credible intervals are non-unique.</p>
       <ol class="parts">
         <li>Define the $95\%$ equal-tailed interval vs. the $95\%$ HPD interval (the interval $[L, U]$ of posterior probability $0.95$ having minimum length $U - L$).</li>
@@ -199,7 +199,7 @@ rbind(equal_tailed = c(eq_credi, length = diff(eq_credi)), HPD = c(hpd_credi, le
     </div>
 
     <div class="prob">
-      <h4>Problem 7.3: Skewness vs. Heavy Tails in $t$-$\text{ConfI}$ Coverage</h4>
+      <h3>Problem 7.3: Skewness vs. Heavy Tails in $t$-$\text{ConfI}$ Coverage</h3>
       <p class="goal"><b>Overarching goal:</b> Test whether skewness (like Log-Normal in HW #6 Q1) or symmetric heavy tails ($t_3$) hurts the $95\%$ $t$-$\text{ConfI}$ coverage more at small and large $n$.</p>
       <ol class="parts">
         <li>Why does skewness make $\bar{X}$ and $s$ positively correlated in right-skewed distributions (causing the $t$-$\text{ConfI}$ to miss on the low side)?</li>

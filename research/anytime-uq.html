@@ -1,65 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prediction intervals you can stop on · Abhishek Devarajan</title>
-<meta name="description" content="An interactive explainer on anytime-valid prediction intervals for online forecasting: why coverage at a data-dependent stopping time differs from coverage at a fixed time.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="../assets/uq-lab.css">
-<script src="../assets/uq-core.js" defer></script>
-<script src="../assets/uq-lab.js" defer></script>
-<script src="../assets/uq-methods.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prediction intervals you can stop on · Abhishek Devarajan</title>
+  <meta name="description" content="An interactive explainer on anytime-valid prediction intervals for online forecasting: why coverage at a data-dependent stopping time differs from coverage at a fixed time.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/uq-lab.css">
+  <script src="../assets/stream-shader.js" defer></script>
+  <script src="../assets/stream-ui.js" defer></script>
+  <script src="../assets/uq-core.js" defer></script>
+  <script src="../assets/uq-lab.js" defer></script>
+  <script src="../assets/uq-methods.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap">
-    <a class="site-name" href="../index.html">Abhishek</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="../index.html">Home</a>
-      <a href="../research.html" aria-current="page">Research</a>
-      <a href="../teaching.html">Teaching</a>
-      <a href="../projects/index.html">Projects</a>
-      <!-- <a href="../music.html">Music</a> -->
-    </nav>
-  </div>
-</header>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Abhishek</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../index.html">Home</a>
+        <a href="../research.html" aria-current="page">Research</a>
+        <a href="../teaching.html">Teaching</a>
+        <!-- <a href="../projects/index.html">Projects</a> -->
+        <!-- <a href="../music.html">Music</a> -->
+        <span class="stream-clock" aria-hidden="true">STREAM t=0124</span>
+      </nav>
+    </div>
+  </header>
 
-<main>
-  <div class="wrap">
-    <p class="kicker"><a href="../research.html">← Research</a></p>
-    <h1>Prediction intervals you can stop on</h1>
-    <p class="lede">A forecasting system makes a prediction every few minutes and puts an interval around it that should contain the truth 90% of the time. But people don't check the interval at random moments. They act when something looks off.</p>
-    <p>Most guarantees for prediction intervals hold either at a time fixed in advance or on average over a long run. Neither tells you how often the interval is right at the moment someone decides to act, when that decision depends on what the data have been doing. In statistics, that moment is called a <em>stopping time</em>. My research asks how to build intervals that stay valid at any stopping time, wrap any black-box forecaster, and still adapt when the data change.</p>
+  <section class="canopy-stage" aria-label="Anytime UQ stream signature">
+    <div class="canopy-canvas-wrap compact">
+      <canvas class="canopy-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="canopy-labels">
+      <div class="chord-toggles" role="group" aria-label="Stream focus">
+        <button type="button" class="chord-btn" data-channel="madder" aria-pressed="true"><span class="swatch" style="background:var(--madder-raw)"></span>Madder · Anytime UQ</button>
+        <button type="button" class="chord-btn" data-channel="all" aria-pressed="false">All Chords</button>
+      </div>
+      <button type="button" class="chord-btn" data-pause aria-pressed="false">Pause stream</button>
+    </div>
+  </section>
 
-    <div class="uq-lab"></div>
+  <main id="main-content">
+    <div class="wrap">
+      <nav class="crumb-trail" aria-label="Breadcrumb">
+        <a href="../research.html">← Research</a>
+      </nav>
 
-    <h2>Why stopping times break standard guarantees</h2>
-    <p>The interactive simulation above isolates the core distinction between fixed-time coverage, long-run average coverage, and stopping-time validity (<i>P</i>(<i>Y<sub>τ</sub></i> ∉ PI<sub><i>τ</i></sub>) ≤ α for every stopping time <i>τ</i>):</p>
-    <ul class="entries">
-      <li><strong>Split conformal:</strong> uses the (1 − α) quantile of past errors with a finite-sample correction. Valid at any fixed time under exchangeability, but cannot adapt to volatility clustering or drift.</li>
-      <li><strong>Adaptive conformal inference (ACI):</strong> updates its target quantile after each hit or miss to control the long-run average miss fraction, which does not prevent high conditional miss rates immediately after large shocks.</li>
-      <li><strong>Time-uniform PAC:</strong> picks an order statistic with α-spending so all intervals simultaneously hold ≥ 1 − α population content with high probability when scores are i.i.d.—illustrating that time-uniformity without a dynamic model breaks under autocorrelation or non-stationarity.</li>
-    </ul>
+      <h1>Prediction intervals you can stop on</h1>
+      <p class="lede">
+        A forecasting system makes a prediction every few minutes and puts an interval around it that should contain the truth 90% of the time. But people don't check the interval at random moments. They act when
+        <button type="button" class="inline-term" data-trace="financial-risk" data-voice="madder">something looks off</button>.
+      </p>
+      <p>
+        Most guarantees for prediction intervals hold either at a time fixed in advance or on average over a long run. Neither tells you how often the interval is right at the moment someone decides to act, when that decision depends on what the data have been doing. In statistics, that moment is called a <em>stopping time</em>. My research asks how to build intervals that remain
+        <button type="button" class="inline-term" data-trace="anytime-valid" data-voice="madder">valid at any stopping time</button>,
+        wrap any black-box forecaster, and adapt under non-stationary volatility.
+      </p>
 
-    <h2>Method: e-process confidence sequences for volatile series</h2>
-    <p>To achieve stopping-time validity on dependent, heteroskedastic data without assuming exchangeability or stationarity, we model the series as a location–scale recursion <i>Y<sub>t</sub></i> = <i>m<sub>t</sub></i>(θ<sub>loc</sub>) + σ<sub><i>t</i></sub>(θ<sub>scale</sub>)<i>Z<sub>t</sub></i>, where σ<sub><i>t</i></sub><sup>2</sup> follows a forecast-error GARCH(1,1) recursion in observable residuals and <i>Z<sub>t</sub></i> is only assumed conditionally unimodal with mean 0, unit variance, and fourth moment at most <i>K</i>—with a conditional law allowed to change at every step.</p>
-    <ul class="entries">
-      <li><strong>Unimodal multiplier &amp; LP betting constants:</strong> By the Vysochanskij–Petunin inequality, any unimodal law yields a finite-sample interval multiplier <i>q</i>(α′) = √(4 / (9α′)). To eliminate candidate scale parameters that overstate volatility, we compute worst-case truncated second-moment constants <i>c<sub>U</sub></i>(<i>M</i>) = inf<sub><i>P</i>∈𝒰<sub><i>K</i></sub></sub> E<sub><i>P</i></sub>[min(<i>Z</i><sup>2</sup>, <i>M</i>)] once by linear programming over Khintchine mixtures.</li>
-      <li><strong>Decoupled location–scale construction:</strong> Because the GARCH recursion runs on the forecaster's predictable residuals rather than unobserved true residuals, scale certification is independent of location uncertainty, which enters only as a slack term on the current step.</li>
-      <li><strong>Predictable variance covariates:</strong> Exogenous signals such as realized variance or clinical event indicators enter as a predictable multiplicative index <i>v<sub>t</sub></i>, preserving stopping-time validity for any learner.</li>
-      <li><strong>Theoretical &amp; evaluation tools:</strong> Proofs pair nonnegative supermartingales and Ville's inequality with numeraire/KL rate-function duality to derive a cube-root width law under volatility drift; empirical pipelines evaluate stopping-time risk across volatility regimes, financial value-at-risk backtesting, and interleaved 30-minute glucose streams.</li>
-    </ul>
+      <div class="uq-lab" id="stopping-lab"></div>
 
-    <div class="uq-unimodal-viz"></div>
-    <div class="uq-box-viz"></div>
+      <h2>Why stopping times break standard guarantees</h2>
+      <p>The interactive simulation above isolates the core distinction between fixed-time coverage, long-run average coverage, and stopping-time validity (<i>P</i>(<i>Y<sub>τ</sub></i> ∉ PI<sub><i>τ</i></sub>) ≤ α for every stopping time <i>τ</i>):</p>
+      <ul class="entries">
+        <li><strong>Split conformal:</strong> uses the (1 − α) quantile of past errors with a finite-sample correction. Valid at any fixed time under exchangeability, but cannot adapt to volatility clustering or drift.</li>
+        <li><strong>Adaptive conformal inference (ACI):</strong> updates its target quantile after each hit or miss to control the long-run average miss fraction, which does not prevent high conditional miss rates immediately after large shocks.</li>
+        <li><strong>Time-uniform PAC:</strong> picks an order statistic with α-spending so all intervals simultaneously hold ≥ 1 − α population content with high probability when scores are i.i.d.—illustrating that time-uniformity without a dynamic model breaks under autocorrelation or non-stationarity.</li>
+      </ul>
 
-    <h3 style="margin-top:28px">Prediction Intervals Valid at Every Stopping Time for Volatile Time Series</h3>
-    <p class="meta-line"><strong>Abhishek Devarajan</strong>, Xiaowu Dai, Lawrence Dzhandzhugazov, Veninka Supara · Working paper</p>
-  </div>
-</main>
+      <h2>Method: e-process confidence sequences for volatile series</h2>
+      <p>To achieve stopping-time validity on dependent, heteroskedastic data without assuming exchangeability or stationarity, we model the series as a location–scale recursion <i>Y<sub>t</sub></i> = <i>m<sub>t</sub></i>(θ<sub>loc</sub>) + σ<sub><i>t</i></sub>(θ<sub>scale</sub>)<i>Z<sub>t</sub></i>, where σ<sub><i>t</i></sub><sup>2</sup> follows a forecast-error GARCH(1,1) recursion in observable residuals and <i>Z<sub>t</sub></i> is only assumed conditionally unimodal with mean 0, unit variance, and fourth moment at most <i>K</i>—with a conditional law allowed to change at every step.</p>
+      <ul class="entries">
+        <li><strong>Unimodal multiplier &amp; LP betting constants:</strong> By the Vysochanskij–Petunin inequality, any unimodal law yields a finite-sample interval multiplier <i>q</i>(α′) = √(4 / (9α′)). To eliminate candidate scale parameters that overstate volatility, we compute worst-case truncated second-moment constants <i>c<sub>U</sub></i>(<i>M</i>) = inf<sub><i>P</i>∈𝒰<sub><i>K</i></sub></sub> E<sub><i>P</i></sub>[min(<i>Z</i><sup>2</sup>, <i>M</i>)] once by linear programming over Khintchine mixtures.</li>
+        <li><strong>Decoupled location–scale construction:</strong> Because the GARCH recursion runs on the forecaster's predictable residuals rather than unobserved true residuals, scale certification is independent of location uncertainty, which enters only as a slack term on the current step.</li>
+        <li><strong>Predictable variance covariates:</strong> Exogenous signals such as realized variance or clinical event indicators enter as a predictable multiplicative index <i>v<sub>t</sub></i>, preserving stopping-time validity for any learner.</li>
+        <li><strong>Theoretical &amp; evaluation tools:</strong> Proofs pair nonnegative supermartingales and Ville's inequality with numeraire/KL rate-function duality to derive a cube-root width law under volatility drift; empirical pipelines evaluate stopping-time risk across volatility regimes, financial value-at-risk backtesting, and interleaved 30-minute glucose streams.</li>
+      </ul>
 
-<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div></footer>
+      <div class="uq-unimodal-viz" id="interval-explorer"></div>
+      <div class="uq-box-viz" id="parameter-explorer"></div>
+
+      <h3 style="margin-top:28px">Prediction Intervals Valid at Every Stopping Time for Volatile Time Series</h3>
+      <p class="meta-line"><strong>Abhishek Devarajan</strong>, Xiaowu Dai, Lawrence Dzhandzhugazov, Veninka Supara · Working paper</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© 2026 Abhishek Devarajan · Last updated December 2026</span>
+      <a href="../research.html">← Back to Research</a>
+    </div>
+  </footer>
 </body>
 </html>

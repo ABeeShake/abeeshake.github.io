@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 2: Classification: Logistic, LDA &amp; QDA — Stats 101C</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 101C Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 2 of 5: Classification: Logistic, LDA &amp; QDA</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 101C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>2. Classification: Logistic Regression, LDA &amp; QDA</h1>
       <p class="lede">Predicting discrete classes cleanly combines posterior class probabilities $P(Y = k \mid X = x)$ with linear (Logistic, LDA) or curved (QDA) decision boundaries.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -90,7 +90,7 @@ table(Predicted = pred, Actual = mtcars$am)</code></pre></div>
       <div class="probs">
         
         <div class="prob">
-          <h4>Problem 2.1: Choosing Between LDA and QDA</h4>
+          <h3>Problem 2.1: Choosing Between LDA and QDA</h3>
           <p class="goal"><b>Goal:</b> Balance variance against boundary flexibility.</p>
           <ol class="parts"><li>You have $n = 80$ observations and $p = 15$ predictors across $K = 3$ classes. Why might LDA outperform QDA even if true class covariances differ slightly?</li></ol>
           <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> QDA must estimate $3 \times \frac{15 \times 16}{2} = 360$ covariance entries from only $80$ points, causing massive estimation variance; LDA shares one matrix ($120$ entries) and typically wins on test error.</p></div></details>

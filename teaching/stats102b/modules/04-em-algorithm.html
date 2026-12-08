@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 4: Expectation–Maximization (EM) — Stats 102B (Michael Tsiang)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 102B (Michael Tsiang) Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 4 of 6: Expectation–Maximization (EM)</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 102B · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>4. Expectation–Maximization for Latent Variable Models</h1>
       <p class="lede">When missing data or hidden cluster labels make $\log\sum_z p(x, z \mid \theta)$ intractable directly, EM alternates computing posterior responsibilities (E-step) and maximizing the expected complete-data log-likelihood (M-step).</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -99,7 +99,7 @@
       <p class="lede">Verify responsibility weights and monotonic likelihood guarantees.</p>
       <div class="probs">
         <div class="prob">
-          <h4>Problem 4.1: Computing E-Step Responsibilities by Hand</h4>
+          <h3>Problem 4.1: Computing E-Step Responsibilities by Hand</h3>
           <p class="goal"><b>Goal:</b> Evaluate Bayes' rule inside a Gaussian mixture.</p>
           <ol class="parts">
 <li>For $\pi_1 = \pi_2 = 0.5$, $\mu_1 = 0$, $\mu_2 = 2$, and $\sigma_1 = \sigma_2 = 1$, find the E-step responsibility $\gamma_1$ at observation $x = 1$.</li>

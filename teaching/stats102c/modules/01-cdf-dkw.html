@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 1: CDFs, Densities &amp; Quantile Functions — Stats 102C</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/common.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
 <nav class="topbar" aria-label="Module">
-  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 1 of 8: CDFs, Densities &amp; Quantiles</span></div>
-  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  <div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 1 of 8: CDFs, Densities &amp; Quantiles</span></div>
+  <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 102C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
 </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
 <header class="band" style="border-top:0">
 <div class="wrap">
   <h1>1. CDFs, PDF/PMFs &amp; Quantile Functions</h1>
   <p class="lede">Every sampling algorithm in this course starts from how a distribution's density or mass function ($f_X$ or $p_X$) builds its cumulative distribution function $F_X(x) = P(X \le x)$, and how inverting $F_X$ gives the quantile function $Q(q) = F_X^{-1}(q)$.</p>
 
+  <h2 class="sr-only">Core Theory and Methods</h2>
   <div class="method-grid">
     <div class="card">
       <div class="sec-label">Overview</div>
@@ -129,7 +129,7 @@ lines(q_grid, qnorm(q_grid), col = "tomato", lwd = 2)</code></pre></div>
   <p class="lede">Build intuition for how density shapes map to CDF/quantile curves and how $F_X$ and $Q$ invert one another.</p>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 1.1: Matching CDF Features to Density Shapes</h4>
+      <h3>Problem 1.1: Matching CDF Features to Density Shapes</h3>
       <p class="goal"><b>Overarching goal:</b> Connect geometric features of a CDF $F_X(x)$ directly to the underlying PDF $f_X(x)$ and quantile curve $Q(q)$.</p>
       <ol class="parts">
         <li>For a continuous RV, write $f_X(x)$ in terms of $F_X(x)$. What does a very steep segment on $F_X(x)$ tell you about $f_X(x)$, and what does that same region look like on the quantile curve $Q(q)$?</li>
@@ -153,7 +153,7 @@ plot(q, sort(x), type = "l", main = "Jump at q = 0.5 in Quantile")</code></pre><
     </div>
 
     <div class="prob">
-      <h4>Problem 1.2: Inverting CDF &amp; Quantile Functions (Piecewise Density)</h4>
+      <h3>Problem 1.2: Inverting CDF &amp; Quantile Functions (Piecewise Density)</h3>
       <p class="goal"><b>Overarching goal:</b> Compute $F_X(x)$ and its inverse $Q(q)$ for a triangular density $f_X(x) = 2x$ on $[0, 1]$, and verify the inverse relationship empirically.</p>
       <ol class="parts">
         <li>Integrate $f_X(t) = 2t$ from $0$ to $x$ to find $F_X(x)$ on $[0, 1]$ (plus $x &lt; 0$ and $x &gt; 1$).</li>
@@ -174,7 +174,7 @@ rbind(sample_q = quantile(x, probs), exact_Q = sqrt(probs))</code></pre></div>
     </div>
 
     <div class="prob">
-      <h4>Problem 1.3: Discrete CDF Jumps &amp; Generalized Quantiles</h4>
+      <h3>Problem 1.3: Discrete CDF Jumps &amp; Generalized Quantiles</h3>
       <p class="goal"><b>Overarching goal:</b> Understand how discrete PMFs create flat-and-stepped CDFs and how the quantile function $Q(q) = \min\{k : F_X(k) \ge q\}$ inverts a step function.</p>
       <ol class="parts">
         <li>Suppose $X \in \{1, 2, 3, 4\}$ has PMF $p(1) = 0.1, p(2) = 0.4, p(3) = 0.3, p(4) = 0.2$. Write out $F_X(x)$ across all intervals $(-\infty, 1), [1, 2), [2, 3), [3, 4), [4, \infty)$.</li>

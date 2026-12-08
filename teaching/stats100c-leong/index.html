@@ -4,100 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stats 100C (Oscar Leong) Interactive Study Guide</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../assets/study-guide.css">
+  <link rel="stylesheet" href="../assets/least-squares.css">
+  <link rel="stylesheet" href="../assets/stats100c.css">
   <script src="../assets/study-guide.js"></script>
+  <script defer src="../../assets/stream-shader.js"></script>
 </head>
-<body>
+<body data-voice="madder">
   <nav class="topbar" aria-label="Course">
     <div class="topbar-links">
-      <a href="../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../index.html">Abhishek</a><span aria-hidden="true">/</span>
+      <a href="../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <span style="color:var(--ind)">Stats 100C · Oscar Leong</span>
       <span style="color:var(--soft)">·</span>
       <span>Linear Models (Oscar Leong) — Discussion Study Guide</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta">
+      <span class="stream-clock" aria-hidden="true">STREAM t=0124</span>
+      <button id="themeBtn" type="button">Toggle theme</button>
+    </div>
   </nav>
+  <section class="canopy-stage" data-default-channel="madder" aria-label="Interactive time-series silk shader banner">
+    <div class="canopy-canvas-wrap">
+      <canvas class="canopy-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="canopy-labels">
+      <div class="chord-toggles" role="group" aria-label="Accent chord stream filter">
+        <button type="button" class="chord-btn" data-channel="all" aria-pressed="false">All Chords</button>
+        <button type="button" class="chord-btn" data-channel="indigo" aria-pressed="false"><span class="swatch" style="background:var(--indigo)"></span>Indigo</button>
+        <button type="button" class="chord-btn" data-channel="madder" aria-pressed="true"><span class="swatch" style="background:var(--madder-raw)"></span>Madder</button>
+        <button type="button" class="chord-btn" data-channel="saffron" aria-pressed="false"><span class="swatch" style="background:var(--saffron-raw)"></span>Saffron</button>
+        <button type="button" class="chord-btn" data-pause="true" aria-pressed="false">Pause stream</button>
+      </div>
+      <div class="stream-meta">Linear Models & Regression · Chord II</div>
+    </div>
+  </section>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>Stats 100C (Oscar Leong) Interactive Study Guide</h1>
       <p class="lede">Interactive companion to UCLA Stats 100C (Oscar Leong, Spring 2024 &amp; Fall 2025). Bridges linear algebra geometry—column space, null space, PSD matrices, and MVN covariance—with orthogonal projection hat matrices, Gauss–Markov BLUE theory, and nested linear hypothesis F-tests.</p>
+      <aside class="shared-core-link" aria-label="Start the Stats 100C sequence"><a href="../stats100c-core/least-squares.html">Start with shared least squares →</a><p>Then follow Modules 1–5 in order. Each module states its prerequisites, defines its notation, and develops two larger practice questions with hints and worked reasoning.</p></aside>
       <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Oscar Leong (Spring 2024 &amp; Fall 2025) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <h2 class="sr-only">Course Modules</h2>
       <div class="mod-grid">
         <a class="mod-card" href="modules/01-linear-algebra.html">
           <div>
-            <div class="mnum">Module 01 · Week 1–2 · Im(A), Ker(A), PSD Matrices</div>
-            <h3>Vector Spaces, Im(A), Ker(A) & PSD</h3>
-            <p>Column space Im(A), null space Ker(A), rank/trace/determinant, orthogonal diagonalization UΛUᵀ, and positive semidefinite matrices.</p>
-          </div>
+<h3>Linear algebra for identifiable predictions</h3>
+            <p>A matrix turns coefficient choices into vectors of predictions. Learn which outputs it can produce, which coefficient changes it cannot detect, and why covariance matrices have nonnegative eigenvalues.</p>
+<div class="mnum">Module 01 · Week 1–2 · Im(A), Ker(A), PSD Matrices</div>
+</div>
           <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/02-mvn-covariance.html">
           <div>
-            <div class="mnum">Module 02 · Week 3–4 · Midterm Study Guide</div>
-            <h3>Covariance Matrices & Multivariate Normal</h3>
-            <p>Random vectors, Cov(Ax + b) = AΣAᵀ, MVN density, marginals, conditionals, and why Cov(Xᵢ, Xⱼ) = 0 guarantees independence only for MVN.</p>
-          </div>
+<h3>Covariance transformations and joint Gaussian structure</h3>
+            <p>A covariance matrix predicts the variability of every linear combination. Joint normality adds distributional conclusions, including independence and simple conditional laws, that covariance alone cannot provide.</p>
+<div class="mnum">Module 02 · Week 3–4 · Midterm Study Guide</div>
+</div>
           <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/03-projections-ols.html">
           <div>
-            <div class="mnum">Module 03 · Week 2, 5, 7 · Hat Matrix H & MLE</div>
-            <h3>Orthogonal Projections, Hat Matrix & MLE</h3>
-            <p>Normal equations Xᵀ(y − Xβ̂) = 0, hat matrix H = X(XᵀX)⁻¹Xᵀ, idempotence, Pythagorean decomposition, and OLS = Gaussian MLE.</p>
-          </div>
+<h3>Orthogonal projection, the hat matrix, and likelihood</h3>
+            <p>Derive the least-squares inverse formula from perpendicular residuals. Then see why a spherical Gaussian likelihood chooses exactly the same coefficient vector.</p>
+<div class="mnum">Module 03 · Week 2, 5, 7 · Hat Matrix H & MLE</div>
+</div>
           <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/04-gauss-markov.html">
           <div>
-            <div class="mnum">Module 04 · Week 7, 9 · Final Study Guide</div>
-            <h3>Gauss–Markov (BLUE), Distributions & VIF</h3>
-            <p>Gauss–Markov Theorem (and BLUE for cᵀβ̂), χ² and t-distribution theory, unbiasedness of s² = RSS/(n-p-1), and multicollinearity/VIF.</p>
-          </div>
+<h3>Gauss–Markov optimality and the limits of precision</h3>
+            <p>Why is OLS the best linear unbiased estimator, and why can its coefficients still be unstable? Prove the covariance comparison, then add Gaussian assumptions only where exact inference needs them.</p>
+<div class="mnum">Module 04 · Week 7, 9 · Final Study Guide</div>
+</div>
           <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/05-general-linear-ftest.html">
           <div>
-            <div class="mnum">Module 05 · Week 8 · Nested Models & ANOVA</div>
-            <h3>Nested Models, ANOVA & General Linear F-Test</h3>
-            <p>Testing Cβ = d, geometry of nested models M₂ ⊂ M₁ ⊂ M (e_{M₁} ⊥ μ̂_{M₂}), ANOVA tables (SST, SSR, SSE), and R².</p>
-          </div>
+<h3>Nested models and general linear F-tests</h3>
+            <p>A larger model can always fit at least as well. Determine whether its extra fit is large relative to residual noise, and express the same comparison as a test of linear coefficient restrictions.</p>
+<div class="mnum">Module 05 · Week 8 · Nested Models & ANOVA</div>
+</div>
           <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
         </a>
       </div>
     </div>
   </header>
 
-  <section class="band">
-    <div class="wrap">
-      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
-      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
-      <div class="card" style="margin-top:16px;overflow-x:auto">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>Method / Concept</th>
-              <th>Required Conditions</th>
-              <th>Main Strength</th>
-              <th>Common Pitfall</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><b>Vector Spaces &amp; PSD</b></td><td>$\text{Ker}(X)=\{0\}$, $\Sigma = U\Lambda U^\top$</td><td>Guarantees unique $\hat{\beta}$ &amp; $\lambda_i \ge 0$</td><td>Confusing column rank with number of rows</td></tr>
-            <tr><td><b>MVN &amp; Covariance</b></td><td>Jointly Multivariate Normal $X \sim \mathcal{N}(\mu, \Sigma)$</td><td>Uncorrelated $\iff$ independent under MVN</td><td>Assuming $\text{Cov}(X,Y)=0 \implies$ indep for non-MVN</td></tr>
-            <tr><td><b>Projection $H$ &amp; MLE</b></td><td>Full column rank $X$; symmetric $H^2=H$</td><td>Clean Pythagorean RSS split; OLS = MLE for $\beta$</td><td>Forgetting $\hat{\sigma}^2_{\text{MLE}} = \text{RSS}/n$ is biased</td></tr>
-            <tr><td><b>Gauss–Markov &amp; VIF</b></td><td>$E[\varepsilon]=0,\; \text{Cov}(\varepsilon)=\sigma^2 I$</td><td>Minimum variance among linear unbiased rules</td><td>Thinking BLUE requires Normal errors (it doesn't!)</td></tr>
-            <tr><td><b>Nested $F$-Tests ($C\beta=d$)</b></td><td>Nested subspaces $M_2 \subset M_1$; Normal $\varepsilon$</td><td>$e_{M_1} \perp \hat{\mu}_{M_2}$ always; exact $F_{q,n-p-1}$</td><td>Assuming $e_{M_2} \perp \hat{\mu}_{M_1}$ in reverse</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+  <section class="band course-recap"><div class="wrap"><h2>After the modules: check the assumptions</h2><p class="lede">Use this recap after working through the sequence. In these modules, p counts all design columns, including an intercept when present, so residual degrees of freedom are n−p.</p><div class="card" style="margin-top:16px;overflow-x:auto"><table class="tbl"><thead><tr><th>Module</th><th>Required conditions</th><th>Main conclusion</th><th>Boundary to remember</th></tr></thead><tbody><tr><th scope="row"><a href="modules/01-linear-algebra.html#ideas">Linear algebra for identifiable predictions</a></th><td data-label="Required conditions">Matrix dimensions must match; positive semidefiniteness must hold in every direction.</td><td data-label="Main conclusion">The kernel identifies invisible coefficient changes.</td><td data-label="Boundary to remember">A nonnegative determinant alone does not establish positive semidefiniteness.</td></tr><tr><th scope="row"><a href="modules/02-mvn-covariance.html#ideas">Covariance transformations and joint Gaussian structure</a></th><td data-label="Required conditions">Finite second moments for covariance algebra; joint normality for Gaussian independence and conditioning.</td><td data-label="Main conclusion">Affine transformations propagate covariance; conditioning removes explained variation.</td><td data-label="Boundary to remember">Normal marginals alone do not imply a joint normal distribution.</td></tr><tr><th scope="row"><a href="modules/03-projections-ols.html#ideas">Orthogonal projection, the hat matrix, and likelihood</a></th><td data-label="Required conditions">Full column rank for the inverse; spherical Gaussian errors for the likelihood equivalence.</td><td data-label="Main conclusion">OLS is an orthogonal projection and the Gaussian mean MLE.</td><td data-label="Boundary to remember">A zero minimum RSS gives an unbounded positive-variance likelihood, rather than an interior variance MLE.</td></tr><tr><th scope="row"><a href="modules/04-gauss-markov.html#ideas">Gauss–Markov optimality and the limits of precision</a></th><td data-label="Required conditions">Zero-mean spherical error covariance for BLUE; Gaussian errors for exact chi-square and t laws.</td><td data-label="Main conclusion">OLS has the smallest covariance in its comparison class.</td><td data-label="Boundary to remember">Optimal coefficients can still be imprecise under near collinearity.</td></tr><tr><th scope="row"><a href="modules/05-general-linear-ftest.html#ideas">Nested models and general linear F-tests</a></th><td data-label="Required conditions">Nested fits on the same observations; independent restrictions and Gaussian errors for an exact null F law.</td><td data-label="Main conclusion">The extra RSS and coefficient-restriction calculations agree.</td><td data-label="Boundary to remember">Nonzero restrictions define an affine set, and cross-model orthogonality is directional.</td></tr></tbody></table></div></div></section>
 </body>
 </html>

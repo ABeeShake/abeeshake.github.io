@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 2: Linear Regression &amp; Residuals — Stats 10 (Bingling Wang)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 10 (Bingling Wang) Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 2 of 5: Linear Regression &amp; Residuals</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 10 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>2. Simple Linear Regression &amp; Residual Diagnostics</h1>
       <p class="lede">Modeling a linear relationship $\hat{y} = b_0 + b_1 x$ allows prediction and slope interpretation, provided residual plots confirm linearity, symmetry, and equal variance.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -98,7 +98,7 @@ abline(h = 0, lty = 2)</code></pre></div>
       <div class="probs">
         
         <div class="prob">
-          <h4>Problem 2.1: Interpreting Slope &amp; Difference Predictions</h4>
+          <h3>Problem 2.1: Interpreting Slope &amp; Difference Predictions</h3>
           <p class="goal"><b>Goal:</b> Use a fitted regression equation to predict differences without needing the intercept.</p>
           <ol class="parts"><li>Suppose $\widehat{\text{lead}} = 16.58 + 0.2913 \times \text{zinc}$ with $R^2 = 0.912$. Predict lead concentration when zinc is 1000 ppm.</li>
 <li>Site A has 100 ppm higher zinc than Site B. How much higher do we predict Site A's lead concentration to be?</li></ol>
@@ -107,7 +107,7 @@ abline(h = 0, lty = 2)</code></pre></div>
         </div>
 
         <div class="prob">
-          <h4>Problem 2.2: Diagnosing Heteroskedasticity</h4>
+          <h3>Problem 2.2: Diagnosing Heteroskedasticity</h3>
           <p class="goal"><b>Goal:</b> Distinguish high $R^2$ from equal variance.</p>
           <ol class="parts"><li>In a residual plot, points on the left cluster tightly within $\pm 5$ while points on the right spread across $\pm 40$, even though $R^2 = 0.91$. Which assumption is violated and why does $R^2$ not catch it?</li></ol>
           <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>Equal variance (homoskedasticity)</b> is violated because residual spread grows with $x$. $R^2$ measures overall variance explained on average and does not check whether error spread is uniform across $x$.</p></div></details>

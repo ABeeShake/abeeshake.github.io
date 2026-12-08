@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 3: Rejection Sampling &amp; Optimal M — Stats 102C</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/common.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
 <nav class="topbar" aria-label="Module">
-  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 3 of 8: Rejection Sampling &amp; Optimal $M$</span></div>
-  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  <div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 3 of 8: Rejection Sampling &amp; Optimal $M$</span></div>
+  <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 102C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
 </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
 <header class="band" style="border-top:0">
 <div class="wrap">
   <h1>3. Rejection Sampling &amp; Optimal Bounding Constant $M$</h1>
   <p class="lede">When we cannot invert $F_X$ directly, we draw candidates $x_i \sim g$ from an easier proposal distribution and accept each candidate with probability $p(x_i) = \frac{f(x_i)}{Mg(x_i)}$. We need our scaled proposal $M g(x)$ to upper-bound the target density $f(x)$ everywhere.</p>
 
+  <h2 class="sr-only">Core Theory and Methods</h2>
   <div class="method-grid">
     <div class="card">
       <div class="sec-label">Overview</div>
@@ -182,7 +182,7 @@ c(acceptance_rate = n / n_prop, mean = mean(accepted), sd = sd(accepted))</code>
   <p class="lede">Practice checking support/tail bounds, finding optimal $M^*$, and comparing proposal efficiency across three different targets.</p>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 3.1: Rejection Drill 1 — Bounded Polynomial Target $\text{Beta}(2, 2)$</h4>
+      <h3>Problem 3.1: Rejection Drill 1 — Bounded Polynomial Target $\text{Beta}(2, 2)$</h3>
       <p class="goal"><b>Overarching goal:</b> Sample from $f(x) = 6x(1 - x)$ on $[0, 1]$ using a $\text{Unif}(0, 1)$ proposal $g(x) = 1$, and determine the algorithm's efficiency.</p>
       <ol class="parts">
         <li>Verify the support condition $\text{Supp}(f) \subseteq \text{Supp}(g)$.</li>
@@ -207,7 +207,7 @@ c(emp_acc = n / prop, theo_acc = 1 / M, mean = mean(acc), var = var(acc))</code>
     </div>
 
     <div class="prob">
-      <h4>Problem 3.2: Rejection Drill 2 — Tail-Bound Failure (Cauchy vs. Normal)</h4>
+      <h3>Problem 3.2: Rejection Drill 2 — Tail-Bound Failure (Cauchy vs. Normal)</h3>
       <p class="goal"><b>Overarching goal:</b> Determine why full support $\text{Supp}(g) = \mathbb{R}$ is <i>not</i> enough for rejection sampling by swapping Cauchy and Normal roles.</p>
       <ol class="parts">
         <li>Attempt to sample from standard <b>Cauchy</b> $f(x) = \frac{1}{\pi(1+x^2)}$ using a standard <b>Normal</b> proposal $g(x) = \phi(x)$. Compute $\lim_{|x|\to\infty} \frac{f(x)}{g(x)}$ to show why no finite $M$ exists.</li>
@@ -231,7 +231,7 @@ c(emp_acc = n / prop, theo_acc = 1 / M_nc, mean = mean(acc), sd = sd(acc))</code
     </div>
 
     <div class="prob">
-      <h4>Problem 3.3: Rejection Drill 3 — Unnormalized Targets &amp; Discrete Envelopes</h4>
+      <h3>Problem 3.3: Rejection Drill 3 — Unnormalized Targets &amp; Discrete Envelopes</h3>
       <p class="goal"><b>Overarching goal:</b> Extend rejection sampling to targets with unknown normalizing constants and see how proposal shape impacts discrete efficiency.</p>
       <ol class="parts">
         <li>Suppose $f(x) = \tilde{f}(x)/Z_f$ and $g(x) = \tilde{g}(x)/Z_g$ have unknown normalizing constants $Z_f, Z_g$. If we choose $\tilde{M} \ge \sup_x \tilde{f}(x)/\tilde{g}(x)$ and accept $X \sim g$ with probability $\frac{\tilde{f}(X)}{\tilde{M}\tilde{g}(X)}$, find the implied $M$ in $f(x) \le M g(x)$.</li>

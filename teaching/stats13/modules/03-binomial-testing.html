@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 3: Binomial &amp; Hypothesis Testing — Stats 13</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 13 Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 3 of 5: Binomial &amp; Hypothesis Testing</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 13 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>3. Probability Distributions &amp; Hypothesis Testing Logic</h1>
       <p class="lede">Moving from Bernoulli/Binomial probability models to formal hypothesis testing: computing exact $p$-values under $H_0$ and stating conclusions carefully.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -94,7 +94,7 @@ mean(abs(null_x - 12.5) &gt;= abs(x_obs - 12.5))</code></pre></div>
       <div class="probs">
         
         <div class="prob">
-          <h4>Problem 3.1: Interpreting a p-Value Correctly</h4>
+          <h3>Problem 3.1: Interpreting a p-Value Correctly</h3>
           <p class="goal"><b>Goal:</b> Spot classic p-value misconceptions.</p>
           <ol class="parts"><li>A student gets $p\text{-value} = 0.032$ at $\alpha = 0.05$ and writes: 'There is a 3.2% probability that $H_0$ is true.' Explain why this is wrong and rewrite it accurately.</li></ol>
           <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $H_0$ is either true or false—a $p$-value is computed <i>assuming $H_0$ is true</i>. Correct phrasing: 'Assuming $H_0$ is true, there is a 3.2% chance of observing a test statistic at least as extreme as ours. Since $0.032 \le 0.05$, we reject $H_0$.'</p></div></details>

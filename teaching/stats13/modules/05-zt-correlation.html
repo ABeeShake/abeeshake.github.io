@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 5: Normal z/t Inference & Correlation — Stats 13</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 13 Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 5 of 5: Normal z/t Inference & Correlation</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 13 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>5. Normal $z$/$t$-Tests for Means &amp; Bivariate Correlation</h1>
       <p class="lede">Completing Dale Kim's Stats 13 curriculum across Homework 6–8 and Final Practice, we select between $z$-tests ($\sigma$ known) and $t$-tests ($\sigma$ unknown, SE $= s/\sqrt{n}$), and summarize linear pairs with $S_{xy}$ and $r_{xy}$.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -93,7 +93,7 @@ cov(x, y); cor(x, y)</code></pre></div>
       <p class="lede">Solve critical value and covariance exercises from Stats 13 HW 6–8 & Finals Practice.</p>
       <div class="probs">
         <div class="prob">
-          <h4>Problem 5.1: Known-σ z-Test & Covariance r_xy (HW 6 & Finals Practice)</h4>
+          <h3>Problem 5.1: Known-σ z-Test & Covariance r_xy (HW 6 & Finals Practice)</h3>
           <p class="goal"><b>Goal:</b> Compute z-test decisions and Pearson correlation.</p>
           <ol class="parts">
 <li>Suppose $X_i \sim \mathcal{N}(\mu, 64)$ with $n = 10$, $\bar{x} = -12$, and we test $H_0: \mu = -15$ vs. $H_a: \mu &gt; -15$ at $\alpha = 0.05$ ($z_{\text{crit}} = 1.645$). Compute $z_{\text{obs}}$ and state your decision.</li>

@@ -14,15 +14,15 @@
     const cs = getComputedStyle(document.documentElement);
     const v = (n, d) => cs.getPropertyValue(n).trim() || d;
     return {
-      ind: v('--ind', '#4C4FD8'),
-      org: v('--org', '#C8601B'),
+      ind: v('--ind', '#2B2F7F'),
+      org: v('--org', '#9E2B54'),
       ok: v('--ok', '#15805A'),
       bad: v('--bad', '#B83B2A'),
-      ink: v('--ink', '#15192B'),
-      soft: v('--soft', '#4A5064'),
-      grid: v('--grid', '#E4E0D6'),
+      ink: v('--ink', '#151822'),
+      soft: v('--soft', '#43485C'),
+      grid: v('--grid', '#E2DED4'),
       panel: v('--panel', '#FFFFFF'),
-      track: v('--track', '#E8E5DD'),
+      track: v('--track', '#EAE7DF'),
     };
   }
 
@@ -228,10 +228,10 @@
 
       if (showBands && !isLev) {
         const ciBand = [], piBand = [];
+        const tcrit = window.Stats100C ? window.Stats100C.tCritical(n - 2) : 2.02;
         for (let i = 0; i <= 30; i++) {
           const x = 0.8 + (i / 30) * 8.4;
           const yh = b0 + b1 * x;
-          const tcrit = 2.02;
           const seCI = s * Math.sqrt(1 / n + ((x - mx) ** 2) / sxx);
           const sePI = s * Math.sqrt(1 + 1 / n + ((x - mx) ** 2) / sxx);
           ciBand.push([x, yh - tcrit * seCI, yh + tcrit * seCI]);
@@ -893,13 +893,22 @@
     const sD1 = slider('ftD1', 'Numerator df₁ = q (constraints)', 1, 10, 1, 3, (v) => v);
     const sD2 = slider('ftD2', 'Denominator df₂ = n − p − 1', 5, 60, 1, 20, (v) => v);
     const sF = slider('ftF', 'Observed F-statistic', 0.2, 8.0, 0.1, 3.2, (v) => Number(v).toFixed(1));
+    if (window.Stats100C) {
+      sD1.inp.value = '1';
+      sD2.inp.min = '1';
+      sD2.inp.value = '1';
+      sF.inp.min = '0';
+      sF.inp.max = '12';
+      sF.inp.step = '0.001';
+      sF.inp.value = String(25 / 3);
+    }
     const verdict = el('div', { class: 'verdict' });
     left.append(sD1.wrap, sD2.wrap, sF.wrap, verdict);
 
     const { box, out } = statCards([
       ['fobs', 'Observed F', 'var(--org)'],
       ['pval', 'Tail p-value', 'var(--ind)'],
-      ['meanF', 'Null mean d₂/(d₂−2)', 'var(--ok)'],
+      ['meanF', 'Null mean (finite for df₂ > 2)', 'var(--ok)'],
     ]);
     const fig = el('div', { class: 'fig' }, '<svg></svg>');
     right.append(box, fig);
@@ -921,7 +930,8 @@
 
     function draw() {
       const d1 = parseInt(sD1.inp.value, 10), d2 = parseInt(sD2.inp.value, 10), F = parseFloat(sF.inp.value);
-      sD1.out.textContent = String(d1); sD2.out.textContent = String(d2); sF.out.textContent = F.toFixed(1);
+      const digits = window.Stats100C ? 3 : 1;
+      sD1.out.textContent = String(d1); sD2.out.textContent = String(d2); sF.out.textContent = F.toFixed(digits);
       // Numeric upper-tail integration
       const xmax = 12, steps = 400, dx = xmax / steps;
       const curve = [], tail = [];
@@ -932,9 +942,10 @@
         if (x <= 8.5) curve.push([x, y]);
         if (x >= F) { pval += y * dx; if (x <= 8.5) tail.push([x, y]); }
       }
-      out.fobs.textContent = F.toFixed(1);
+      if (window.Stats100C) pval = window.Stats100C.fTail(F, d1, d2);
+      out.fobs.textContent = F.toFixed(digits);
       out.pval.textContent = pval < 0.001 ? '< 0.001' : pval.toFixed(4);
-      out.meanF.textContent = (d2 / (d2 - 2)).toFixed(2);
+      out.meanF.textContent = d2 > 2 ? (d2 / (d2 - 2)).toFixed(2) : '∞';
       plot(fig, {
         x: [0, 8.5], y: [0, Math.min(1.5, ymax * 1.12)],
         xt: [0, 2, 4, 6, 8], yt: [0, 0.4, 0.8],
@@ -947,8 +958,8 @@
       });
       verdict.className = `verdict ${pval <= 0.05 ? 'bad' : 'good'}`;
       verdict.textContent = pval <= 0.05
-        ? `p = ${pval.toFixed(4)} ≤ 0.05: the full model reduces RSS significantly over the reduced model.`
-        : `p = ${pval.toFixed(4)} > 0.05: the simpler reduced model cannot be rejected.`;
+        ? `p = ${pval.toFixed(4)} ≤ 0.05: reject H₀ at the 5% level under the stated null model.`
+        : `p = ${pval.toFixed(4)} > 0.05: do not reject H₀ at the 5% level. This does not establish that H₀ is true.`;
     }
     [sD1.inp, sD2.inp, sF.inp].forEach((i) => i.addEventListener('input', draw));
     draw();

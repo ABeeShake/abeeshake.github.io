@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 2: Simple Linear Regression & Residuals — Stats 10 (Maria Cha)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 10 (Maria Cha) Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 2 of 4: Simple Linear Regression & Residuals</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 10 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>2. Simple Linear Regression, $R^2$ & Residual Fanning</h1>
       <p class="lede">Fitting a regression line in R takes one call to <code>lm(y ~ x)</code>, but checking residuals against $x$ is what separates a trustworthy linear trend from severe heteroskedasticity.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -98,7 +98,7 @@ abline(h = 0, col = &quot;red&quot;, lwd = 2)</code></pre></div>
       <p class="lede">Practice interpreting slope, R², and residual patterns from SS23 Lab 2 & Practice Exam 1.</p>
       <div class="probs">
         <div class="prob">
-          <h4>Problem 2.1: Slope Interpretation & $R^2$</h4>
+          <h3>Problem 2.1: Slope Interpretation & $R^2$</h3>
           <p class="goal"><b>Goal:</b> Translate linear coefficients and variance explained into plain English.</p>
           <ol class="parts">
 <li>In a model regressing life expectancy (years) on GDP per capita (USD), suppose $\hat{y} = 68.2 + 0.00025 x$ and $R^2 = 0.365$. Interpret the slope, $b_0$, and $R^2$.</li>

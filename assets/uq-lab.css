@@ -14,11 +14,11 @@
   }
 }
 .uq-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.uq-field { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--uq-surface); min-width: 0; }
-.uq-field legend { padding: 0 6px; margin-left: -6px; font: 700 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--uq-muted); }
+.uq-field { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--uq-surface); min-width: 0; }
+.uq-field legend { padding: 0 6px; margin-left: -6px; font: 600 13px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--uq-muted); }
 .uq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .uq-lab button {
-  font: 600 13px/1.2 Inter, system-ui, sans-serif; color: var(--uq-ink); background: transparent;
+  font: 600 13px/1.2 var(--font-body); color: var(--uq-ink); background: transparent;
   border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer;
 }
 .uq-lab button:hover { border-color: var(--accent); }
@@ -26,7 +26,7 @@
 .uq-lab button:disabled { opacity: 0.5; cursor: progress; }
 .uq-blurb { margin: 10px 0 0; font-size: 14px; color: var(--uq-soft); min-height: 2.6em; }
 
-.uq-panel { background: var(--uq-surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; min-width: 0; }
+.uq-panel { background: var(--uq-surface); border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; min-width: 0; }
 .uq-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
 .uq-panel h3 { margin: 0; font-size: 18px; }
 .uq-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--uq-soft); margin-bottom: 6px; }
@@ -80,7 +80,7 @@
   }
 }
 .uq-unimodal-viz button, .uq-box-viz button {
-  font: 600 13px/1.2 Inter, system-ui, sans-serif; color: var(--uq-ink); background: transparent;
+  font: 600 13px/1.2 var(--font-body); color: var(--uq-ink); background: transparent;
   border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer;
 }
 .uq-unimodal-viz button:hover, .uq-box-viz button:hover { border-color: var(--accent); }

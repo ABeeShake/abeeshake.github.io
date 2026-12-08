@@ -15,7 +15,17 @@ assets/style.css                   Shared styles
 
 ## Fill in your details
 
-Search every `.html` file for square brackets, `[`, and replace each placeholder: your name, title, university, advisor, email, links, papers and courses. To add a photo, save it as `assets/photo.jpg` and swap the placeholder `div` on the home page for the `img` tag in the comment above it. To link a CV, save it as `assets/cv.pdf`.
+The research, teaching guides, portrait, email, and GitHub links are populated. Before publishing, add your CV at `assets/cv.pdf` and replace `[id]` in the homepage Google Scholar URL. Music and Projects navigation remain hidden until ready.
+
+## Local preview and motion
+
+Run `python3 -m http.server 8000` from this folder and open http://localhost:8000/.
+
+The shared stream renderer (`assets/stream-shader.js`) drifts slowly, previews topics on hover or keyboard focus, and falls back to Canvas 2D when WebGL is unavailable or compilation fails. The pause button freezes stream time. Reduced-motion preferences start the artwork still and apply immediately when changed; rendering also stops while the stream is off screen or the page is hidden.
+
+On the homepage, `assets/content-threads.js` draws broad, translucent ribbons through the page background toward the related content. Their changing widths and thin darker center lines evoke adaptive prediction intervals; they are navigation artwork, not plots of research results. Topic links jump to the matching section. Hover or focus emphasizes a stream, speeds up its downstream pulse, and adds a small moving fluctuation to the center line. Matching entries brighten. Pause streams and reduced-motion settings stop the animation; inactive center lines request no animation frames. Geometry is measured again when fonts or page dimensions change.
+
+Underlined concepts open definitions and suggested interactions in the actual research widgets, with direct links to stable widget anchors. Hover, focus, or tap opens an explanation; Tab reaches its lab link; Escape, the close control, or a second tap dismisses it. Relative destinations work from both top-level and nested research pages. The shared navigation marker follows hover/focus and returns to the current page.
 
 ## Publish on GitHub Pages
 
@@ -27,6 +37,14 @@ Search every `.html` file for square brackets, `[`, and replace each placeholder
 ## Adding a project
 
 Create a folder under `projects/` containing an `index.html`, then add a card for it in `projects/index.html`.
+
+## Teaching
+
+The teaching index presents a single **Courses taught** list with subject filters and a study-guide link for each professor-specific offering. Course summaries are grounded in the discussion notes and R/Quarto materials in the PhD-year folders; the development source map is `.impeccable/review/teaching-content/course-evidence.json`.
+
+The Stats 100C guides start with `teaching/stats100c-core/least-squares.html`, then branch into five ordered modules per instructor. Each module states its prerequisites, defines its notation, develops a concrete example and diagram, and includes a targeted widget plus two substantial multipart questions with hints and worked reasoning. The shared lesson adds three widgets and three questions. All examples, diagrams, and solutions remain readable without JavaScript. Module math uses static HTML rather than an external renderer.
+
+Author the ten instructor modules in `tools/stats100c-content.cjs`, then run `node tools/build-stats100c.cjs` to refresh their checked-in HTML and index summaries. The command preserves each page’s existing R example. Hosting still serves plain static files with no build step. Shared module interactions live in `teaching/assets/stats100c.js`; the core lesson uses `least-squares.js`. Run `node tools/test-stats100c.cjs` (requires Rscript for independent probability references), `Rscript tools/test-stats100c.R`, and `node tools/test-least-squares.cjs` to verify the calculations.
 
 ## Music visualizer
 

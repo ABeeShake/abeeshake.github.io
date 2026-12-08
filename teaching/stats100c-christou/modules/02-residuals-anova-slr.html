@@ -1,112 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Module 2: Residual Covariance, t/F Pivots & SLR ANOVA — Stats 100C (Nicolas Christou)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
-  <link rel="stylesheet" href="../../assets/study-guide.css">
-  <script src="../../assets/study-guide.js"></script>
-  <script src="../../assets/labs.js"></script>
-</head>
-<body>
-  <nav class="topbar" aria-label="Module">
-    <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
-      <span style="color:var(--soft)">·</span>
-      <a href="../index.html">All Stats 100C (Nicolas Christou) Modules</a>
-      <span style="color:var(--soft)">·</span>
-      <span>Module 2 of 5: Residual Covariance, t/F Pivots & SLR ANOVA</span>
-    </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
-  </nav>
-
-  <header class="band" style="border-top:0">
-    <div class="wrap">
-      <h1>2. Residual Covariances, $t$-Pivots & Simple Regression ANOVA</h1>
-      <p class="lede">Even though true disturbances $\varepsilon_i$ are independent, fitted residuals $e_i = Y_i - \hat{Y}_i$ are negatively correlated—while remaining completely uncorrelated with every fitted value $\hat{Y}_j$.</p>
-      <div class="method-grid">
-        <div class="card">
-          <div class="sec-label">Overview</div>
-          <h3>What Problem Are We Solving?</h3>
-          <p>Covering Summer Weeks 2–3 and Spring Weeks 3–4, we compute $\text{Cov}(e_i, e_j)$ algebraically from weights $\frac{1}{n} + \frac{(x_i - \bar{x})(x_j - \bar{x})}{S_{xx}}$, prove $\text{Cov}(\hat{Y}_i, e_j) = 0$, derive $t_{n-2}$ pivots for slope/intercept, and connect $R^2$ directly to the ANOVA $F$-statistic.</p>
-          <div class="eq">$$\text{Cov}(e_i, e_j) = \sigma^2\!\left(\delta_{ij} - \frac{1}{n} - \frac{(x_i-\bar{x})(x_j-\bar{x})}{S_{xx}}\right), \qquad F = \frac{R^2}{1 - R^2}(n - 2) \sim F_{1, n-2}$$</div>
-        </div>
-        <div class="card">
-          <div class="sec-label">Algorithm &amp; Rules</div>
-          <h3>Core Steps &amp; Definitions</h3>
-          <ul class="steps">
-            <li><b>Express $e_i$ as a linear combination of $Y$:</b> Write $e_i = Y_i - \bar{Y} - \hat{\beta}_1(x_i - \bar{x})$ so $\text{Cov}(e_i, e_j)$ evaluates from $\text{Var}(\bar{Y})$, $\text{Var}(\hat{\beta}_1)$, and $\text{Cov}(\bar{Y}, \hat{\beta}_1) = 0$.</li>
-            <li><b>Verify $\text{Cov}(\bar{Y}, \hat{\beta}_1) = 0$:</b> Since $\bar{Y} = \sum \frac{1}{n} Y_i$ and $\hat{\beta}_1 = \sum k_i Y_i$, $\text{Cov}(\bar{Y}, \hat{\beta}_1) = \frac{\sigma^2}{n}\sum k_i = 0$!</li>
-            <li><b>SLR $R^2$ to $F$ identity:</b> Using $\text{SSR} = R^2 \text{SST}$ and $\text{SSE} = (1-R^2)\text{SST}$, $F = \frac{\text{SSR}/1}{\text{SSE}/(n-2)} = \frac{R^2}{1-R^2}(n - 2) = t_{\hat{\beta}_1}^2$.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="sec-label">Conditions</div>
-          <h3>Assumptions &amp; Watch-Outs</h3>
-          <ul class="steps">
-            <li><b>Normality enters here:</b> $\hat{\beta}_1 \sim \mathcal{N}(\beta_1, \sigma^2/S_{xx})$ and $(n-2)S^2/\sigma^2 \sim \chi^2_{n-2}$ require Gaussian errors $\varepsilon_i \stackrel{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2)$.</li>
-            <li><b>Zero intercept warning:</b> The formula $F = \frac{R^2}{1-R^2}(n-2)$ holds specifically for SLR WITH an intercept.</li>
-          </ul>
-          <div class="callout"><b>Christou Summer Week 3 key identity:</b> Because $\bar{Y}$ and $\hat{\beta}_1$ are independent Normals, $\text{Var}(\hat{\beta}_0) = \text{Var}(\bar{Y} - \hat{\beta}_1 \bar{x}) = \sigma^2\left(\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}}\right)$ directly by adding their variances!</div>
-        </div>
-        <div class="card">
-          <div class="sec-label">Intuition</div>
-          <h3>Geometric &amp; Conceptual Picture</h3>
-          <p>Because fitted residuals must satisfy two linear constraints ($\sum e_i = 0$ and $\sum x_i e_i = 0$), forcing $n$ residuals through two equations slightly correlates them and drops degrees of freedom from $n$ to $n - 2$.</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <section class="band">
-    <div class="wrap">
-      <h2>Interactive Lab: F-Distribution Tail & Degrees of Freedom Explorer</h2>
-      <div class="guide-card">
-        <div class="sec-label">Widget Guide</div>
-        <h3>How to Explore This Lab</h3>
-        <ul class="steps">
-          <li><b>Set $df_1 = 1$ (SLR slope test) and adjust $df_2 = n - 2$:</b> Inspect how critical $F$ aligns with $t_{n-2}^2$.</li>
-        </ul>
-      </div>
-      <div class="bench" data-lab="ftest-linear"></div>
-      <details class="rcard" open>
-        <summary><span>Sample R Code — Checking Cov(e) and F = R²/(1−R²)*(n−2) in R</span><span class="tag">Christou Wk 3–4</span></summary>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residual dependence, uncertainty, and regression ANOVA · Stats 100C (Nicolas Christou)</title>
+<meta name="description" content="Independent errors do not produce independent fitted residuals. Work out the covariance created by fitting, then distinguish algebraic decompositions from Gaussian sampling results.">
+<link rel="stylesheet" href="../../assets/study-guide.css"><link rel="stylesheet" href="../../assets/least-squares.css"><link rel="stylesheet" href="../../assets/stats100c.css">
+<script src="../../assets/study-guide.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/stats100c.js" defer></script>
+</head><body class="ls-lesson module-lesson" data-voice="madder">
+<a class="ls-skip" href="#lesson-content">Skip to lesson</a>
+<nav class="topbar" aria-label="Course"><div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><a href="../../../teaching.html">Teaching</a><a href="../index.html">Nicolas Christou guide</a><a href="../../stats100c-core/least-squares.html">Shared core</a></div><div class="topbar-meta"><button type="button" id="themeBtn">Toggle theme</button></div></nav>
+<main id="lesson-content">
+<header class="band lesson-hero"><div class="wrap"><h1>Residual dependence, uncertainty, and regression ANOVA</h1><p class="lede">Independent errors do not produce independent fitted residuals. Work out the covariance created by fitting, then distinguish algebraic decompositions from Gaussian sampling results.</p><p class="lesson-meta">Stats 100C · Nicolas Christou · Module 2 of 5</p><nav class="lesson-nav" aria-label="In this module"><a href="#notation">Notation</a><a href="#example">Worked example</a><a href="#ideas">Derivation</a><a href="#explore">Explore</a><a href="#practice">Practice</a><a href="#reference">R and further exploration</a></nav><div class="prerequisites"><strong>Before you begin</strong><p>Use <a href="01-summation-slr-blue.html">Module 1</a> for the fixed-design model, slope weights, and mean-response variance. We define the sampling distributions used below before applying them.</p></div><noscript><p class="lesson-note">The explanations, static diagrams, and worked solutions are available without JavaScript. Enable JavaScript to move the example controls, run additional simulations, and check numerical answers.</p></noscript></div></header>
+<section class="band reading-section" id="notation"><div class="wrap"><h2>Notation and assumptions</h2><dl class="lesson-definition"><dt>Fitted responses and residuals</dt><dd>Write Ŷᵢ = β̂₀ + β̂₁xᵢ and eᵢ = Yᵢ−Ŷᵢ. Define hᵢⱼ = 1/n +(xᵢ−x̄)(xⱼ−x̄)/Sₓₓ, so Ŷᵢ = ∑ⱼhᵢⱼYⱼ. The symbol δᵢⱼ equals one if i = j and zero otherwise.</dd><dt>Three sums of squares</dt><dd>SST = ∑(Yᵢ−Ȳ)², SSR = ∑(Ŷᵢ−Ȳ)², and SSE = ∑eᵢ². SSE is also called RSS, the residual sum of squares. If SST &gt; 0, define R² = 1−SSE/SST.</dd><dt>Sampling reference distributions</dt><dd>A χ²ν variable is the sum of squares of ν independent standard normal variables. A tν variable is Z/√(W/ν), with Z standard normal and W ∼ χ²ν independent. An Fᵣ,ν variable is (U/r)/(W/ν), for independent U ∼ χ²r and W ∼ χ²ν.</dd></dl></div></section>
+<section class="band reading-section" id="example"><div class="wrap"><h2>A concrete starting point</h2><p>With three predictor values (−1,0,1), the fitted residuals obey e₁+e₂+e₃ = 0 and −e₁+e₃ = 0. Thus they must have the form (t,−2t,t) for some random scalar t. Knowing one residual determines the others, even if the original errors were independent.</p><figure class="module-diagram"><div class="vector-equation"><span>e = t</span><span class="vector-column"><span>1</span><span>−2</span><span>1</span></span><span class="annotation">∑eᵢ = 0<br>∑xᵢeᵢ = 0</span></div><figcaption>For this design, the first and third residuals move together. Fitting can induce positive as well as negative pairwise residual covariance.</figcaption></figure><p>Here t = (Y₁−2Y₂+Y₃)/6, so under the equal-variance error assumptions Var(t) = σ²(1+4+1)/36 = σ²/6. Therefore Cov(e₁,e₃) = σ²/6 is positive, while Cov(e₁,e₂) = −σ²/3 is negative. “Residuals are correlated” is accurate; “all residuals are negatively correlated” is not.</p><p>For observed y = (1,2,6), the fit is (0.5,3,5.5) and the residuals are (0.5,−1,0.5). This one realized residual vector does not itself estimate a covariance matrix; covariance describes variation across repeated response samples at the same fixed design.</p></div></section>
+<section class="band reading-section" id="ideas"><div class="wrap"><h2>Build the argument</h2><h3>Compute covariance before assuming a distribution</h3><p>Use the weights hᵢⱼ to express fitted values as linear combinations of the responses. They satisfy ∑ₖhᵢₖhⱼₖ = hᵢⱼ. Expanding the covariance of Yᵢ−∑ₖhᵢₖYₖ with Yⱼ−∑ₖhⱼₖYₖ gives</p><div class="lesson-eq math">Cov(eᵢ,eⱼ) = σ²(δᵢⱼ−hᵢⱼ).<br>Cov(Ŷᵢ,eⱼ) = 0, and Var(eᵢ) = σ²(1−hᵢᵢ).</div><p>These statements require zero-mean, uncorrelated errors of common variance. Zero covariance becomes independence of fitted values and residuals when the errors are jointly Gaussian; it does not imply independence in general.</p><h3>Decompose variation around the sample mean</h3><p>Because the model includes an intercept, the centered response equals (Ŷᵢ−Ȳ)+eᵢ, and ∑(Ŷᵢ−Ȳ)eᵢ = 0. Expanding the squared norm yields SST = SSR+SSE. The two fitted coefficients leave ν = n−2 residual degrees of freedom. For n &gt; 2 define s² = SSE/(n−2).</p><h3>Add Gaussian errors for exact inference</h3><p>Now additionally assume independent εᵢ ∼ N(0,σ²), with σ² &gt; 0. The fitted coefficients are normal, SSE/σ² ∼ χ²ν, and SSE is independent of them. A unit direction has squared norm one; orthonormal directions are unit directions with pairwise zero dot products. One way to justify the chi-square statement is to choose ν orthonormal residual directions: the Gaussian error coordinates in those directions are independent N(0,σ²), and SSE is their squared sum. Hence</p><div class="lesson-eq math">T = (β̂₁−β₁)/(s/√Sₓₓ) ∼ tν.<br>F = (SSR/1)/(SSE/ν) = [R²/(1−R²)]ν = T₀² under H₀: β₁ = 0.</div><p>Here T₀ uses zero in the slope numerator; for the F identity assume SSE &gt; 0. The intercept standard error is s√(1/n + x̄²/Sₓₓ). A two-sided 95% coefficient interval is its estimate plus or minus tν,0.975 times its standard error, where tν,0.975 is the 97.5th percentile of tν. A p-value is the null probability of a statistic at least as extreme as the observed one.</p><h3>A fitted mean and a new response need different intervals</h3><p>At x₀ define h₀ = 1/n +(x₀−x̄)²/Sₓₓ. The standard error for the fitted mean μ̂₀ is s√h₀. For an independent new response at x₀, the prediction-error standard error is s√(1+h₀). Multiplying each by tν,0.975 gives, respectively, a confidence interval (CI) for the fixed mean and a prediction interval (PI) for a new response. The PI includes new-observation noise. The lab below generates illustrative Gaussian samples and recomputes these intervals.</p></div></section>
+<section class="band" id="explore"><div class="wrap"><h2>Predict, then test the example</h2><div class="lesson-lab module-widget" data-stats100c="c2"><h3>Inspect residual covariances</h3><p>The first two predictor values are −1 and 0. Will moving the third make every residual covariance negative?</p><div class="lab-layout"><div><fieldset class="lab-controls" disabled><legend>Explore the stated finite example.</legend><label class="lab-field" for="c2-last"><span class="field-label"><span>Third predictor x₃</span><output for="c2-last">1.000</output></span><input id="c2-last" data-param="last" type="range" min="0.25" max="4" step="0.25" value="1"></label><div class="lab-buttons"><button class="ls-button" type="button" data-preset="0">Restore x = (−1, 0, 1)</button></div></fieldset><div data-stats><dl class="module-readouts"><div><dt>Var(e₁) / σ²</dt><dd><output data-value="Var(e₁) / σ²">0.167</output></dd></div><div><dt>Cov(e₁,e₂) / σ²</dt><dd><output data-value="Cov(e₁,e₂) / σ²">-0.333</output></dd></div><div><dt>Cov(e₁,e₃) / σ²</dt><dd><output data-value="Cov(e₁,e₃) / σ²">0.167</output></dd></div></dl></div><p class="lab-explanation" data-message aria-live="polite">The off-diagonal entries include a negative value and a positive value. Fitting creates dependence; it does not force every pair of residuals to be negatively correlated.</p></div><div><div data-graph><svg class="lesson-chart" viewBox="0 0 420 304" role="img" aria-label="Entries in covariance row 1 against Covariance / σ². Row 1 entries. Numerical values appear beside the chart."><path class="grid" d="M56 244H386"/><text x="48" y="248" text-anchor="end">-1</text><path class="grid" d="M56 190H386"/><text x="48" y="194" text-anchor="end">-0.5</text><path class="grid" d="M56 136H386"/><text x="48" y="140" text-anchor="end">0</text><path class="grid" d="M56 82H386"/><text x="48" y="86" text-anchor="end">0.5</text><path class="grid" d="M56 28H386"/><text x="48" y="32" text-anchor="end">1</text><path class="axis" d="M56 28V244H386" fill="none"/><text x="103.14285714285714" y="265" text-anchor="middle">Var(e₁)</text><text x="221" y="265" text-anchor="middle">Cov₁₂</text><text x="338.8571428571429" y="265" text-anchor="middle">Cov₁₃</text><text x="220" y="294" text-anchor="middle">Entries in covariance row 1</text><text x="14" y="136" text-anchor="middle" transform="rotate(-90 14 136)">Covariance / σ²</text><circle cx="103.14285714285714" cy="117.99999999999999" r="4.5" fill="var(--madder)"/><circle cx="221" cy="172" r="4.5" fill="var(--madder)"/><circle cx="338.8571428571429" cy="117.99999999999999" r="4.5" fill="var(--madder)"/></svg><div class="lab-key"><span><i style="--key-color:var(--madder)"></i>Row 1 entries</span></div></div><div data-table><div class="lesson-table-wrap"><table class="lesson-table"><caption class="sr-only">Values for this example</caption><thead><tr><th scope="col">Covariance / σ²</th><th scope="col">e₁</th><th scope="col">e₂</th><th scope="col">e₃</th></tr></thead><tbody><tr><th scope="row">e1</th><td>0.167</td><td>-0.333</td><td>0.167</td></tr><tr><th scope="row">e2</th><td>-0.333</td><td>0.667</td><td>-0.333</td></tr><tr><th scope="row">e3</th><td>0.167</td><td>-0.333</td><td>0.167</td></tr></tbody></table></div></div></div></div></div><p>After moving a control, explain which equation accounts for the change. A numerical example can test your intuition; the derivation establishes the general claim.</p></div></section>
+<section class="band" id="practice"><div class="wrap"><h2>Practice: develop the argument</h2><p>Each question pursues one theme through manageable parts. Try the explanation as well as the calculation before opening the hint or worked reasoning. Numerical checks accept answers rounded to three decimal places.</p><article class="lesson-practice" id="question-1"><h3>Question 1. How does fitting create dependence?</h3><p class="goal"><strong>Goal:</strong> Derive residual covariance and identify exactly where normality enters.</p><p>Assume the fixed-design model from Module 1 with n &gt; 2 and Sₓₓ &gt; 0.</p><ol class="lesson-parts"><li>Using the slope weights kᵢ, show that Cov(Ȳ,β̂₁) = 0 and find Var(β̂₀). Do you need independence for the variance calculation?</li><li>Verify ∑ₖhᵢₖhⱼₖ = hᵢⱼ by using centered sums.</li><li>Expand Cov(eᵢ,eⱼ) and Cov(Ŷᵢ,eⱼ) from the response weights.</li><li>For x = (−1,0,1), calculate Cov(e₁,e₂)/σ² and Cov(e₁,e₃)/σ². Explain their signs using the residual constraints.</li><li>State what Gaussian errors add to the zero-covariance results.</li></ol><form class="lesson-check module-check" hidden data-answers="[{&quot;name&quot;:&quot;negative&quot;,&quot;label&quot;:&quot;Cov(e₁,e₂) / σ²&quot;,&quot;value&quot;:-0.3333333333333333,&quot;hint&quot;:&quot;For off-diagonal entries use −hᵢⱼ.&quot;,&quot;tolerance&quot;:0.001},{&quot;name&quot;:&quot;positive&quot;,&quot;label&quot;:&quot;Cov(e₁,e₃) / σ²&quot;,&quot;value&quot;:0.16666666666666666,&quot;hint&quot;:&quot;Compute h₁₃ = 1/3−1/2 before changing its sign.&quot;,&quot;tolerance&quot;:0.001}]"><label>Cov(e₁,e₂) / σ²<input name="negative" type="number" step="any" required></label><label>Cov(e₁,e₃) / σ²<input name="positive" type="number" step="any" required></label><button type="submit">Check numerical values</button><p class="check-feedback" role="status"></p></form><details><summary>Strategy hint</summary><div class="answer-body"><p>The centered predictor terms sum to zero. In the product of two h rows, their only surviving nonconstant contribution is the centered product divided by Sₓₓ.</p></div></details><details><summary>Worked reasoning for all parts</summary><div class="answer-body"><h4>Scratch work</h4><p>Treat each statistic as a weighted sum of Yᵢ. Since the response covariance is diagonal with common diagonal σ², covariance becomes σ² times a dot product of weight vectors.</p><h4>(a) Separate intercept and slope uncertainty</h4><p>Cov(Ȳ,β̂₁) = (σ²/n)∑kᵢ = 0. Thus Var(β̂₀) = Var(Ȳ−x̄β̂₁) = σ²/n + x̄²σ²/Sₓₓ. Uncorrelatedness is sufficient for this variance addition; independence is not needed.</p><h4>(b)–(c) Expand the fitted-response weights</h4><p>Write cᵢ = xᵢ−x̄. Expanding ∑ₖ(1/n+cᵢcₖ/Sₓₓ)(1/n+cⱼcₖ/Sₓₓ) uses ∑cₖ = 0 and ∑cₖ² = Sₓₓ, giving 1/n+cᵢcⱼ/Sₓₓ = hᵢⱼ. The residual covariance is σ²[δᵢⱼ−hᵢⱼ−hⱼᵢ+∑ₖhᵢₖhⱼₖ] = σ²(δᵢⱼ−hᵢⱼ). Similarly Cov(Ŷᵢ,eⱼ) = σ²[hᵢⱼ−∑ₖhᵢₖhⱼₖ] = 0.</p><h4>(d)–(e) Interpret the dependence correctly</h4><p>Here h₁₂ = 1/3 and h₁₃ = −1/6. The requested covariance ratios are −1/3 and +1/6. The first and third residuals are equal, while the second is their negative double. Under joint Gaussian errors, fitted values and residuals are jointly normal, so their zero cross-covariances imply independence. Without that assumption, only uncorrelatedness follows.</p><p><strong>Synthesis:</strong> fitting creates linear constraints, and those constraints determine the covariance structure.</p></div></details></article><article class="lesson-practice" id="question-2"><h3>Question 2. When do R², t, and F tell the same story?</h3><p class="goal"><strong>Goal:</strong> Build inference from the decomposition, rather than memorizing separate formulas.</p><p>For y = (1,2,6), x = (−1,0,1), use the shared lesson’s least-squares fit.</p><ol class="lesson-parts"><li>Compute SST, SSR, SSE, R², and s².</li><li>Calculate the observed slope t-statistic for testing β₁ = 0, and square it.</li><li>Compute the ANOVA F-statistic independently from the two sums of squares. Prove the R² formula for general simple regression with an intercept.</li><li>At x₀ = 0, compute the fitted mean, its estimated variance, and the estimated variance for a new-response prediction error.</li><li>State the assumptions for the exact t and F reference distributions. Does a large R² alone guarantee a small p-value?</li></ol><form class="lesson-check module-check" hidden data-answers="[{&quot;name&quot;:&quot;rss&quot;,&quot;label&quot;:&quot;SSE&quot;,&quot;value&quot;:1.5,&quot;hint&quot;:&quot;Square all three residuals and add.&quot;,&quot;tolerance&quot;:0.001},{&quot;name&quot;:&quot;F&quot;,&quot;label&quot;:&quot;Observed F&quot;,&quot;value&quot;:8.333333333333334,&quot;hint&quot;:&quot;Divide SSR = 12.5 by SSE/(n−2) = 1.5.&quot;,&quot;tolerance&quot;:0.002}]"><label>SSE<input name="rss" type="number" step="any" required></label><label>Observed F<input name="F" type="number" step="any" required></label><button type="submit">Check numerical values</button><p class="check-feedback" role="status"></p></form><details><summary>Strategy hint</summary><div class="answer-body"><p>There is only one residual degree of freedom in this three-observation example. Distinguish the estimated variance from its square root, the standard error.</p></div></details><details><summary>Worked reasoning for all parts</summary><div class="answer-body"><h4>Scratch work</h4><p>First calculate the orthogonal sums of squares. The t- and F-statistics then use the same estimated noise scale, so their relationship becomes an algebraic identity.</p><h4>(a)–(c) Compare the statistics</h4><p>The mean is 3, so SST = 4+1+9 = 14. The centered fitted vector is (−2.5,0,2.5), giving SSR = 12.5; SSE = 1.5. Hence R² = 25/28 and s² = 1.5. The squared t-statistic is 2.5²/(1.5/2) = 25/3. The F-statistic is 12.5/1.5 = 25/3 as well. For general data, substitute SSR = R²·SST and SSE = (1−R²)·SST into F = SSR/(SSE/(n−2)).</p><h4>(d) Compare targets of uncertainty</h4><p>At x₀ = 0 = x̄, μ̂₀ = 3 and h₀ = 1/3. The estimated variance of μ̂₀ is s²h₀ = 0.5, while that of the independent new-response prediction error is s²(1+h₀) = 2. Their standard errors are the square roots of these values.</p><h4>(e) Separate algebra from sampling</h4><p>The sums-of-squares and t² = F identities use the same least-squares fit and an intercept. Exact null reference distributions additionally require the correctly specified fixed-design Gaussian model, independent equal-variance errors, and n &gt; 2. With only one residual degree of freedom, even this high R² gives a two-sided slope-test p-value about 0.212. High fit alone does not establish a precise slope estimate.</p><p><strong>Synthesis:</strong> R² measures fitted variation; inference also accounts for the available residual information.</p></div></details></article></div></section>
+<section class="band" id="reference"><div class="wrap"><h2>R and further exploration</h2><p class="reference-note">The R example connects the calculations to a fitted model. The lesson’s mathematical arguments do not depend on running R.</p><details class="rcard" open>
+        <summary><span>Sample R Code — Checking F = R²/(1−R²)*(n−2) in R</span><span class="tag">Christou Wk 3–4</span></summary>
         <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>mod &lt;- lm(mpg ~ wt, data = mtcars)
 n &lt;- nrow(mtcars)
 R2 &lt;- summary(mod)$r.squared
 F_from_R2 &lt;- (R2 / (1 - R2)) * (n - 2)
 t_slope2  &lt;- coef(summary(mod))[&quot;wt&quot;, &quot;t value&quot;]^2
 c(F_R2 = F_from_R2, t_sq = t_slope2, anova_F = summary(mod)$fstatistic[1])</code></pre></div>
-      </details>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap">
-      <h2>Practice Problems</h2>
-      <p class="lede">Practice covariance proofs and SLR ANOVA formulas from Christou Spring Week 3–4.</p>
-      <div class="probs">
-        <div class="prob">
-          <h4>Problem 2.1: Proving Cov(Ȳ, β̂₁) = 0 & Var(β̂₀)</h4>
-          <p class="goal"><b>Goal:</b> Combine weight orthogonality with variance addition.</p>
-          <ol class="parts">
-<li>Prove directly using weights $1/n$ and $k_i = (x_i - \bar{x})/S_{xx}$ that $\text{Cov}(\bar{Y}, \hat{\beta}_1) = 0$.</li>
-<li>Using independence of $\bar{Y}$ and $\hat{\beta}_1$ and $\hat{\beta}_0 = \bar{Y} - \hat{\beta}_1 \bar{x}$, compute $\text{Var}(\hat{\beta}_0)$.</li>
-          </ol>
-          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $\text{Cov}(\sum \frac{1}{n} Y_i, \sum k_j Y_j) = \sum \frac{1}{n} k_i \sigma^2 = \frac{\sigma^2}{n} \sum \frac{x_i - \bar{x}}{S_{xx}} = 0$.</p><p><b>(b)</b> Since $\text{Cov}(\bar{Y}, \hat{\beta}_1) = 0$, $\text{Var}(\hat{\beta}_0) = \text{Var}(\bar{Y}) + \bar{x}^2 \text{Var}(\hat{\beta}_1) = \sigma^2\left(\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}}\right)$.</p></div></details>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <nav class="pager" aria-label="Module navigation">
-    <a href="01-summation-slr-blue.html">← Module 1: Summation Algebra & Scalar BLUE Derivation</a>
-    <a href="03-matrix-ols-quadratic.html">Module 3: Matrix OLS, Centering & Quadratic Forms →</a>
-  </nav>
-</body>
-</html>
+      </details><details class="extension-lab"><summary>Open additional simulations</summary><div><p>The interval lab generates Gaussian responses; vary noise and sample size, and compare the mean-response CI with the wider new-response PI. The F lab varies the two degrees of freedom and observed statistic. Its graph is cropped at F = 8.5; the numerical p-value includes the complete upper tail. The F explorer starts with one numerator and one residual degree of freedom, matching the three-observation slope example. An infinite null mean at these degrees of freedom describes the heavy-tailed reference distribution, not a numerical failure.</p><div class="bench" data-lab="ols-residuals"></div><div class="bench" data-lab="ftest-linear"></div></div></details></div></section>
+</main><nav class="pager" aria-label="Module navigation"><a href="01-summation-slr-blue.html">← Previous: From centered sums to optimal unbiased weights</a><a href="03-matrix-ols-quadratic.html">Next: Matrix least squares, centering, and quadratic forms →</a></nav>
+</body></html>

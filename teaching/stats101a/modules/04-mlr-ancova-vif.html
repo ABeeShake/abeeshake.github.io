@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 4: Multiple Regression, ANCOVA &amp; VIF — Stats 101A</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="madder">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 101A Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 4 of 5: Multiple Regression, ANCOVA &amp; VIF</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 101A · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>4. Multiple Linear Regression, ANCOVA &amp; Collinearity</h1>
       <p class="lede">Adding multiple continuous and categorical predictors lets models capture interactions and group shifts—but correlated predictors inflate variance (VIF) and destabilize slope interpretations.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -94,7 +94,7 @@ mod_full &lt;- lm(mpg ~ wt + disp + hp, data = mtcars)
       <div class="probs">
         
         <div class="prob">
-          <h4>Problem 4.1: Interpreting ANCOVA Interactions</h4>
+          <h3>Problem 4.1: Interpreting ANCOVA Interactions</h3>
           <p class="goal"><b>Goal:</b> Read intercept and slope shifts from a dummy-interaction equation.</p>
           <ol class="parts"><li>In $\hat{y} = 30 - 3 x + 8 D - 2 (x \cdot D)$ where $D \in \{0, 1\}$, write the separate prediction lines for $D = 0$ and $D = 1$.</li>
 <li>If $R_j^2 = 0.90$ when regressing $x_1$ on $(x_2, x_3)$, what is $\text{VIF}_1$ and by what factor does $\text{SE}(\hat{\beta}_1)$ inflate?</li></ol>

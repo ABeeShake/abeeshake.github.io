@@ -1,80 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Module 1: Vector Spaces, Im(A), Ker(A) & PSD — Stats 100C (Oscar Leong)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
-  <link rel="stylesheet" href="../../assets/study-guide.css">
-  <script src="../../assets/study-guide.js"></script>
-  <script src="../../assets/labs.js"></script>
-</head>
-<body>
-  <nav class="topbar" aria-label="Module">
-    <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
-      <span style="color:var(--soft)">·</span>
-      <a href="../index.html">All Stats 100C (Oscar Leong) Modules</a>
-      <span style="color:var(--soft)">·</span>
-      <span>Module 1 of 5: Vector Spaces, Im(A), Ker(A) & PSD</span>
-    </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
-  </nav>
-
-  <header class="band" style="border-top:0">
-    <div class="wrap">
-      <h1>1. Vector Spaces, $\text{Im}(A)$, $\text{Ker}(A)$ & Spectral Decomposition</h1>
-      <p class="lede">Following our Week 1 notes and Fall 2025 Midterm Study Guide, every linear model lives inside $\text{Im}(X)$, and parameter identifiability depends directly on $\text{Ker}(X) = \{0\}$.</p>
-      <div class="method-grid">
-        <div class="card">
-          <div class="sec-label">Overview</div>
-          <h3>What Problem Are We Solving?</h3>
-          <p>We review matrix rank, trace invariance $\text{tr}(AB) = \text{tr}(BA)$, linear combinations defining $\text{Im}(A)$, row reduction for $\text{Ker}(A)$, symmetric orthogonal eigendecomposition $\Sigma = U\Lambda U^\top$, and positive (semi)definite criteria $x^\top A x \ge 0$.</p>
-          <div class="eq">$$\text{Im}(A) = \{Ax : x \in \mathbb{R}^p\}, \quad \text{Ker}(A) = \{x : Ax = 0\}, \quad A = U\Lambda U^\top \; (U^\top U = I)$$</div>
-        </div>
-        <div class="card">
-          <div class="sec-label">Algorithm &amp; Rules</div>
-          <h3>Core Steps &amp; Definitions</h3>
-          <ul class="steps">
-            <li><b>Check $\text{Ker}(A)$:</b> Solve $Ax = 0$ via RREF. $\text{Ker}(A) = \{0\}$ iff columns of $A$ are linearly independent.</li>
-            <li><b>Trace &amp; rank identities:</b> $\text{tr}(cA+B) = c\,\text{tr}(A) + \text{tr}(B)$ and $\text{tr}(AB) = \text{tr}(BA)$ whenever dimensions match.</li>
-            <li><b>Verify PSD ($\Sigma \succeq 0$):</b> A symmetric matrix is PSD iff $x^\top \Sigma x \ge 0\; \forall x$ iff all eigenvalues $\lambda_i \ge 0$ iff $\Sigma = B^\top B$.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="sec-label">Conditions</div>
-          <h3>Assumptions &amp; Watch-Outs</h3>
-          <ul class="steps">
-            <li><b>Invertibility chain:</b> For $n \times n$ matrices, $\text{Ker}(A)=\{0\} \iff \text{rank}(A)=n \iff \det(A) \ne 0 \iff \text{all } \lambda_i \ne 0$.</li>
-            <li><b>Rank-nullity theorem:</b> $\dim(\text{Im}(A)) + \dim(\text{Ker}(A)) = p$ for $A \in \mathbb{R}^{n \times p}$.</li>
-          </ul>
-          <div class="callout"><b>From Week 4 PSD proof:</b> If $\Sigma = U\Lambda U^\top$ is positive semidefinite, $\det(\Sigma) = \det(U)\det(\Lambda)\det(U^\top) = \prod_{i=1}^n \lambda_i \ge 0$.</div>
-        </div>
-        <div class="card">
-          <div class="sec-label">Intuition</div>
-          <h3>Geometric &amp; Conceptual Picture</h3>
-          <p>A covariance matrix is guaranteed positive semidefinite because $\text{Var}(c^\top X) = c^\top \Sigma c \ge 0$ for every linear combination $c$.</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <section class="band">
-    <div class="wrap">
-      <h2>Interactive Lab: Subspace Span & Orthogonal Projection Geometry</h2>
-      <div class="guide-card">
-        <div class="sec-label">Widget Guide</div>
-        <h3>How to Explore This Lab</h3>
-        <ul class="steps">
-          <li><b>Rotate subspace angle $\theta$ and move $y$:</b> Watch $\hat{y}$ stay locked inside $\text{Im}(X)$ while the residual $e$ meets it orthogonally.</li>
-        </ul>
-      </div>
-      <div class="bench" data-lab="colspace-proj"></div>
-      <details class="rcard" open>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear algebra for identifiable predictions · Stats 100C (Oscar Leong)</title>
+<meta name="description" content="A matrix turns coefficient choices into vectors of predictions. Learn which outputs it can produce, which coefficient changes it cannot detect, and why covariance matrices have nonnegative eigenvalues.">
+<link rel="stylesheet" href="../../assets/study-guide.css"><link rel="stylesheet" href="../../assets/least-squares.css"><link rel="stylesheet" href="../../assets/stats100c.css">
+<script src="../../assets/study-guide.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/stats100c.js" defer></script>
+</head><body class="ls-lesson module-lesson" data-voice="madder">
+<a class="ls-skip" href="#lesson-content">Skip to lesson</a>
+<nav class="topbar" aria-label="Course"><div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><a href="../../../teaching.html">Teaching</a><a href="../index.html">Oscar Leong guide</a><a href="../../stats100c-core/least-squares.html">Shared core</a></div><div class="topbar-meta"><button type="button" id="themeBtn">Toggle theme</button></div></nav>
+<main id="lesson-content">
+<header class="band lesson-hero"><div class="wrap"><h1>Linear algebra for identifiable predictions</h1><p class="lede">A matrix turns coefficient choices into vectors of predictions. Learn which outputs it can produce, which coefficient changes it cannot detect, and why covariance matrices have nonnegative eigenvalues.</p><p class="lesson-meta">Stats 100C · Oscar Leong · Module 1 of 5</p><nav class="lesson-nav" aria-label="In this module"><a href="#notation">Notation</a><a href="#example">Worked example</a><a href="#ideas">Derivation</a><a href="#explore">Explore</a><a href="#practice">Practice</a><a href="#reference">R and further exploration</a></nav><div class="prerequisites"><strong>Before you begin</strong><p>Read the <a href="../../stats100c-core/least-squares.html">shared least-squares lesson</a>. No prior matrix algebra is assumed; the operations and terminology used below are defined here.</p></div><noscript><p class="lesson-note">The explanations, static diagrams, and worked solutions are available without JavaScript. Enable JavaScript to move the example controls, run additional simulations, and check numerical answers.</p></noscript></div></header>
+<section class="band reading-section" id="notation"><div class="wrap"><h2>Notation and assumptions</h2><dl class="lesson-definition"><dt>Matrix multiplication</dt><dd>An n×p matrix A has n rows and p columns. For a coefficient vector v ∈ Rᵖ, the ith entry of Av is ∑ⱼAᵢⱼvⱼ. Equivalently, Av combines the columns using weights vⱼ. The transpose Aᵀ swaps rows and columns. Matrix products use the same row–column rule.</dd><dt>Dot product, norm, and orthogonality</dt><dd>For real vectors of equal length, uᵀv = ∑uᵢvᵢ and ‖v‖² = vᵀv. They are orthogonal when their dot product is zero. A unit vector has norm one. A collection is orthonormal if every vector has norm one and distinct vectors are orthogonal.</dd><dt>Identity and inverse</dt><dd>I is the identity matrix, which leaves every vector unchanged. A square matrix B is invertible if B⁻¹B = BB⁻¹ = I. For a 2×2 matrix with rows (a,b),(c,d), det(B) = ad−bc; a nonzero determinant gives the inverse with rows (d,−b),(−c,a), divided by det(B).</dd><dt>Covariance matrix entries</dt><dd>For a random vector W with finite second moments, its covariance matrix S has entries Sᵢⱼ = Cov(Wᵢ,Wⱼ). In particular Sᵢᵢ = Var(Wᵢ). For deterministic weights v, expanding the variance gives Var(vᵀW) = ∑ᵢ∑ⱼvᵢvⱼSᵢⱼ = vᵀSv.</dd></dl></div></section>
+<section class="band reading-section" id="example"><div class="wrap"><h2>A concrete starting point</h2><p>Consider the matrix Aδ with rows (1,1) and (0,δ). Its columns are (1,0) and (1,δ). Multiplying by (b₁,b₂) gives (b₁+b₂,δb₂). At δ = 0 only the sum of the coefficients is visible. At δ ≠ 0, the second output reveals b₂ and then the first reveals b₁.</p><figure class="module-diagram"><div class="vector-equation"><span>Aδ</span><span class="vector-column"><span>b₁</span><span>b₂</span></span><span>= b₁</span><span class="vector-column"><span>1</span><span>0</span></span><span>+ b₂</span><span class="vector-column"><span>1</span><span>δ</span></span><span>=</span><span class="vector-column"><span>b₁+b₂</span><span>δb₂</span></span></div><figcaption>Matrix multiplication is a linear combination of columns. Exactly duplicated columns lose information; nearly duplicated columns can make recovering it sensitive to noise.</figcaption></figure><p>For δ = 0.1, an output (2,0.1) corresponds to coefficients (1,1). Changing the second output to 0.11 changes the recovered second coefficient to 1.1. A small output perturbation is magnified by division by δ. Near dependence is a stability problem; exact dependence is a uniqueness problem.</p></div></section>
+<section class="band reading-section" id="ideas"><div class="wrap"><h2>Build the argument</h2><h3>Name the output set and the invisible changes</h3><p>The <strong>column space</strong>, also called the image, is Im(A) = {Av : v ∈ Rᵖ}. It contains every output the matrix can produce and is closed under addition and scalar multiplication; such a set is a linear subspace. The <strong>kernel</strong> or null space is Ker(A) = {v : Av = 0}. If d belongs to the kernel, then A(v+d) = Av, so d is an invisible coefficient change.</p><p>Columns are linearly independent if the only combination producing zero uses all zero coefficients. This is exactly Ker(A) = {0}. A basis is an independent collection spanning a space; its size is the dimension. The rank is dim Im(A). The rank–nullity theorem states rank(A)+dim Ker(A) = p for an n×p matrix. For a square p×p matrix, invertibility is equivalent to rank p.</p><h3>Solve a kernel as a system of equations</h3><p>The equation Aδv = 0 gives v₁+v₂ = 0 and δv₂ = 0. If δ ≠ 0 then v = 0; if δ = 0 then v = t(1,−1) for every real t. More generally, elementary row operations—swapping equations, multiplying one by a nonzero constant, or adding a multiple of another—preserve the solution set and can expose free variables. This procedure is row reduction.</p><h3>Read variance through a quadratic form</h3><p>A real symmetric matrix S satisfies Sᵀ = S. It is positive semidefinite (PSD) if vᵀSv ≥ 0 for every v, and positive definite if the inequality is strict for every nonzero v. If S is a covariance matrix of a random vector W, then vᵀSv = Var(vᵀW) ≥ 0, so S must be PSD. This condition applies to every direction, not just the diagonal entries.</p><p>An eigenvector u ≠ 0 satisfies Su = λu. The spectral theorem says a real symmetric S can be written S = UΛUᵀ with orthonormal eigenvectors as columns of U and their eigenvalues on the diagonal of Λ. Writing v = Uw gives vᵀSv = ∑λⱼwⱼ². Thus S is PSD exactly when every eigenvalue is nonnegative. Its trace tr(S), the sum of diagonal entries, equals ∑λⱼ; its determinant equals ∏λⱼ.</p><p>For S with rows (2,1),(1,2), the unit directions (1,1)/√2 and (1,−1)/√2 have eigenvalues 3 and 1. Both directional variances are positive. A nonnegative determinant alone is insufficient: −I₂ has determinant one but gives vᵀ(−I₂)v = −‖v‖² for nonzero v.</p></div></section>
+<section class="band" id="explore"><div class="wrap"><h2>Predict, then test the example</h2><div class="lesson-lab module-widget" data-stats100c="l1"><h3>Distinguish exact dependence from near dependence</h3><p>Use Aδ with columns (1, 0) and (1, δ), and coefficients β = (1+t, 1−t). Predict whether changing t can leave Aδβ unchanged.</p><div class="lab-layout"><div><fieldset class="lab-controls" disabled><legend>Explore the stated finite example.</legend><label class="lab-field" for="l1-delta"><span class="field-label"><span>Column separation δ</span><output for="l1-delta">0.000</output></span><input id="l1-delta" data-param="delta" type="range" min="-1" max="1" step="0.1" value="0"></label><label class="lab-field" for="l1-t"><span class="field-label"><span>Coefficient perturbation t</span><output for="l1-t">0.000</output></span><input id="l1-t" data-param="t" type="range" min="-1" max="2" step="0.1" value="0"></label><div class="lab-buttons"><button class="ls-button" type="button" data-preset="0">Duplicate the columns</button><button class="ls-button" type="button" data-preset="1">Separate the columns</button></div></fieldset><div data-stats><dl class="module-readouts"><div><dt>Determinant</dt><dd><output data-value="Determinant">0.000</output></dd></div><div><dt>Rank</dt><dd><output data-value="Rank">1.000</output></dd></div><div><dt>First output entry</dt><dd><output data-value="First output entry">2.000</output></dd></div><div><dt>Second output entry</dt><dd><output data-value="Second output entry">0.000</output></dd></div></dl></div><p class="lab-explanation" data-message aria-live="polite">At δ = 0 the columns coincide. The nonzero vector (1, −1) is in the kernel, so changing t changes coefficients but leaves predictions fixed.</p></div><div><div data-graph><svg class="lesson-chart" viewBox="0 0 420 304" role="img" aria-label="First output coordinate against Second output coordinate. First column; Second column; Aδβ. Numerical values appear beside the chart."><path class="grid" d="M56 222.4H386"/><text x="48" y="226.4" text-anchor="end">-2</text><path class="grid" d="M56 136H386"/><text x="48" y="140" text-anchor="end">0</text><path class="grid" d="M56 49.599999999999994H386"/><text x="48" y="53.599999999999994" text-anchor="end">2</text><path class="axis" d="M56 28V244H386" fill="none"/><text x="56" y="265" text-anchor="middle">0</text><text x="193.5" y="265" text-anchor="middle">1</text><text x="331" y="265" text-anchor="middle">2</text><text x="220" y="294" text-anchor="middle">First output coordinate</text><text x="14" y="136" text-anchor="middle" transform="rotate(-90 14 136)">Second output coordinate</text><path d="M56 136L193.5 136" fill="none" stroke="var(--indigo)" stroke-width="2.5"/><path d="M56 136L193.5 136" fill="none" stroke="var(--madder)" stroke-width="2.5"/><circle cx="331" cy="136" r="4.5" fill="var(--ink)"/></svg><div class="lab-key"><span><i style="--key-color:var(--indigo)"></i>First column</span><span><i style="--key-color:var(--madder)"></i>Second column</span><span><i style="--key-color:var(--ink)"></i>Aδβ</span></div></div><div data-table><div class="lesson-table-wrap"><table class="lesson-table"><caption class="sr-only">Values for this example</caption><thead><tr><th scope="col">Quantity</th><th scope="col">First entry</th><th scope="col">Second entry</th></tr></thead><tbody><tr><th scope="row">β</th><td>1.000</td><td>1.000</td></tr><tr><th scope="row">Aδβ</th><td>2.000</td><td>0.000</td></tr></tbody></table></div></div></div></div></div><p>After moving a control, explain which equation accounts for the change. A numerical example can test your intuition; the derivation establishes the general claim.</p></div></section>
+<section class="band" id="practice"><div class="wrap"><h2>Practice: develop the argument</h2><p>Each question pursues one theme through manageable parts. Try the explanation as well as the calculation before opening the hint or worked reasoning. Numerical checks accept answers rounded to three decimal places.</p><article class="lesson-practice" id="question-1"><h3>Question 1. When can coefficients be recovered uniquely?</h3><p class="goal"><strong>Goal:</strong> Connect matrix multiplication, kernel, rank, and sensitivity through one family.</p><p>Let Aδ have rows (1,1),(0,δ), where δ is a real number.</p><ol class="lesson-parts"><li>Compute Aδ(b₁,b₂) and solve Aδv = 0 for δ = 0 and δ ≠ 0.</li><li>State the image, rank, and kernel dimension in both cases. Check rank–nullity.</li><li>For δ ≠ 0, derive Aδ⁻¹ and recover coefficients from a general output (u,w).</li><li>With δ = 0.01, quantify the coefficient change caused by adding 0.001 to w while holding u fixed. Explain exact versus near dependence.</li><li>For a 3×3 matrix with columns a₁=(1,2,1), a₂=(2,5,3), a₃=(1,1,0), use the relation between columns to find its kernel. Prove that there is only one free direction.</li></ol><form class="lesson-check module-check" hidden data-answers="[{&quot;name&quot;:&quot;rank&quot;,&quot;label&quot;:&quot;Rank at δ = 0&quot;,&quot;value&quot;:1,&quot;hint&quot;:&quot;The two columns coincide and are nonzero.&quot;,&quot;tolerance&quot;:0.001},{&quot;name&quot;:&quot;change&quot;,&quot;label&quot;:&quot;Change in b₂ for part (d)&quot;,&quot;value&quot;:0.1,&quot;hint&quot;:&quot;Divide the output perturbation 0.001 by δ = 0.01.&quot;,&quot;tolerance&quot;:0.001}]"><label>Rank at δ = 0<input name="rank" type="number" step="any" required></label><label>Change in b₂ for part (d)<input name="change" type="number" step="any" required></label><button type="submit">Check numerical values</button><p class="check-feedback" role="status"></p></form><details><summary>Strategy hint</summary><div class="answer-body"><p>Start by solving the second output equation. For the 3×3 example, verify a₃ = 3a₁−a₂ and check that a₁,a₂ are independent.</p></div></details><details><summary>Worked reasoning for all parts</summary><div class="answer-body"><h4>Scratch work</h4><p>Ask which coefficient changes produce no output change. The kernel answers this before an inverse is attempted.</p><h4>(a)–(b) Identify visible and invisible directions</h4><p>The output is (b₁+b₂,δb₂). If δ = 0, the kernel is span{(1,−1)}, the image is the horizontal axis, and rank plus nullity is 1+1 = 2. If δ ≠ 0, the kernel is {0}, every output in R² is attainable, and rank plus nullity is 2+0 = 2.</p><h4>(c)–(d) Recover and perturb the coefficients</h4><p>For nonzero δ, b₂ = w/δ and b₁ = u−w/δ. The inverse has rows (1,−1/δ),(0,1/δ). At δ = 0.01, a 0.001 change in w changes b₂ by +0.1 and b₁ by −0.1. The inverse exists, but recovery magnifies measurement changes. At δ = 0 no inverse exists at all.</p><h4>(e) Generalize the kernel calculation</h4><p>The relation 3a₁−a₂−a₃ = 0 gives the kernel vector (3,−1,−1). The first two entries of a₁,a₂ form a 2×2 matrix with determinant 1·5−2·2 = 1, so those columns are independent. The rank is exactly two; rank–nullity makes the kernel one-dimensional. Therefore the whole kernel is span{(3,−1,−1)}.</p><p><strong>Synthesis:</strong> the kernel measures nonuniqueness, while the scale of an existing inverse reveals sensitivity.</p></div></details></article><article class="lesson-practice" id="question-2"><h3>Question 2. Which matrices can describe variances?</h3><p class="goal"><strong>Goal:</strong> Use directional variance to connect PSD, eigenvalues, trace, and factorization.</p><p>Let S have rows (2,1),(1,2). Treat it as a proposed covariance matrix.</p><ol class="lesson-parts"><li>Find the variance of W₁+W₂ and W₁−W₂ if Cov(W) = S.</li><li>Verify the two stated unit eigenvectors and eigenvalues. Use them to prove S is positive definite.</li><li>For general symmetric PSD S = UΛUᵀ, show det(S) ≥ 0 and construct B with S = BᵀB.</li><li>Give a symmetric matrix with nonnegative determinant that is not PSD. Explain why diagonal nonnegativity alone is also insufficient.</li><li>For compatible A of size n×p and B of size p×n, prove tr(AB) = tr(BA) by expanding the entries.</li></ol><form class="lesson-check module-check" hidden data-answers="[{&quot;name&quot;:&quot;sum&quot;,&quot;label&quot;:&quot;Var(W₁+W₂)&quot;,&quot;value&quot;:6,&quot;hint&quot;:&quot;Add the two variances and twice the covariance.&quot;,&quot;tolerance&quot;:0.001},{&quot;name&quot;:&quot;difference&quot;,&quot;label&quot;:&quot;Var(W₁−W₂)&quot;,&quot;value&quot;:2,&quot;hint&quot;:&quot;Subtract twice the covariance instead.&quot;,&quot;tolerance&quot;:0.001}]"><label>Var(W₁+W₂)<input name="sum" type="number" step="any" required></label><label>Var(W₁−W₂)<input name="difference" type="number" step="any" required></label><button type="submit">Check numerical values</button><p class="check-feedback" role="status"></p></form><details><summary>Strategy hint</summary><div class="answer-body"><p>Covariance must give a nonnegative scalar in every direction. For the factorization, take square roots of the nonnegative eigenvalues.</p></div></details><details><summary>Worked reasoning for all parts</summary><div class="answer-body"><h4>Scratch work</h4><p>The quadratic form tests variance in a chosen direction. Diagonalizing makes all directions accessible through sums of weighted squares.</p><h4>(a)–(b) Calculate the principal directions</h4><p>The unnormalized sum and difference have variances 6 and 2. Multiplying S by (1,1)/√2 gives three times that vector; multiplying by (1,−1)/√2 gives one times that vector. Thus vᵀSv = 3w₁²+w₂² in the orthonormal eigenbasis, positive for nonzero v.</p><h4>(c)–(d) Distinguish necessary and sufficient conditions</h4><p>Nonnegative eigenvalues have nonnegative product, so det(S) ≥ 0. Set B = Λ¹ᐟ²Uᵀ, where Λ¹ᐟ² has diagonal entries √λⱼ; then BᵀB = UΛUᵀ = S. The matrix −I₂ has determinant one but is not PSD. The matrix with rows (1,2),(2,1) has positive diagonal entries but gives (1,−1)ᵀS(1,−1) = −2, so diagonal entries alone do not suffice either.</p><h4>(e) Expand the trace</h4><p>The trace of AB is ∑ᵢ∑ⱼAᵢⱼBⱼᵢ. Interchanging the two finite sums gives ∑ⱼ∑ᵢBⱼᵢAᵢⱼ, exactly tr(BA). The two products can have different dimensions, but their traces are scalars and agree.</p><p><strong>Synthesis:</strong> covariance constraints concern all linear combinations; eigenvalues organize those directional checks.</p></div></details></article></div></section>
+<section class="band" id="reference"><div class="wrap"><h2>R and further exploration</h2><p class="reference-note">The R example connects the calculations to a fitted model. The lesson’s mathematical arguments do not depend on running R.</p><details class="rcard" open>
         <summary><span>Sample R Code — Rank, Null Space Ker(A) & Eigen-Decomposition</span><span class="tag">Leong Week 1–4</span></summary>
         <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>A &lt;- cbind(c(1, 2, 1), c(2, 5, 3), c(1, 1, 0))
 qr(A)$rank                  # Rank = 2 (&lt; 3 =&gt; Ker(A) != {0})
@@ -84,31 +25,6 @@ A %*% c(-3, 1, 1)           # Zero vector =&gt; in Ker(A)
 Sigma &lt;- matrix(c(2, 1, 1, 2), 2, 2)
 eig &lt;- eigen(Sigma)
 all(eig$values &gt;= 0)        # TRUE =&gt; PSD</code></pre></div>
-      </details>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap">
-      <h2>Practice Problems</h2>
-      <p class="lede">Practice kernel derivations and PSD eigenvalue proofs from Oscar Leong's Week 1–4 notes.</p>
-      <div class="probs">
-        <div class="prob">
-          <h4>Problem 1.1: Finding Ker(A) and Proving det(Σ) ≥ 0</h4>
-          <p class="goal"><b>Goal:</b> Compute null spaces and apply spectral decomposition.</p>
-          <ol class="parts">
-<li>For $A = \begin{bmatrix} 1 &amp; 2 &amp; 1 \\ 2 &amp; 5 &amp; 3 \\ 1 &amp; 1 &amp; 0 \end{bmatrix}$, verify that $3a_1 - a_2 = a_3$ and write $\text{Ker}(A)$.</li>
-<li>Prove that if $\Sigma \in \mathbb{R}^{n \times n}$ is symmetric PSD, then $\det(\Sigma) \ge 0$.</li>
-          </ol>
-          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $3a_1 - a_2 - a_3 = 0$, and the first two columns are independent, so $\dim(\text{Im}(A)) = 2$ and $\text{Ker}(A) = \text{Span}\{(3, -1, -1)^\top\}$.</p><p><b>(b)</b> Write $\Sigma = U\Lambda U^\top$ with $U^\top U = I$ and $\lambda_i \ge 0$. Since $\det(U)\det(U^\top) = \det(I) = 1$, $\det(\Sigma) = \det(\Lambda) = \prod_{i=1}^n \lambda_i \ge 0$.</p></div></details>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <nav class="pager" aria-label="Module navigation">
-    <a href="../index.html">← Course Overview</a>
-    <a href="02-mvn-covariance.html">Module 2: Covariance Matrices & Multivariate Normal →</a>
-  </nav>
-</body>
-</html>
+      </details></div></section>
+</main><nav class="pager" aria-label="Module navigation"><a href="../../stats100c-core/least-squares.html">← Shared least-squares core</a><a href="02-mvn-covariance.html">Next: Covariance transformations and joint Gaussian structure →</a></nav>
+</body></html>

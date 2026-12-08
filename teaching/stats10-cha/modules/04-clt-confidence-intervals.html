@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 4: CLT, Confidence Intervals & z-Tests — Stats 10 (Maria Cha)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 10 (Maria Cha) Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 4 of 4: CLT, Confidence Intervals & z-Tests</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 10 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>4. Sampling Distributions, CLT, Confidence Intervals & $z$-Tests</h1>
       <p class="lede">Connecting population parameters $(\mu, p)$ to sample estimates $(\bar{x}, \hat{p})$ allows us to quantify uncertainty with confidence intervals and test policy thresholds on Flint water lead levels.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -100,7 +100,7 @@ p_val &lt;- 1 - pnorm(z)</code></pre></div>
       <p class="lede">Practice CLT conditions, CIs, and pnorm() tail lookups from SS23 Lab 3.</p>
       <div class="probs">
         <div class="prob">
-          <h4>Problem 4.1: Flint Water Right-Tailed z-Test</h4>
+          <h3>Problem 4.1: Flint Water Right-Tailed z-Test</h3>
           <p class="goal"><b>Goal:</b> Distinguish null SE from CI SE and compute a one-sided p-value.</p>
           <ol class="parts">
 <li>In a sample of $n = 150$ Flint homes, $21$ have $\text{Pb} \ge 8$ ppb ($\hat{p} = 0.14$). Test $H_0: p = 0.08$ vs. $H_a: p &gt; 0.08$ at $\alpha = 0.05$.</li>

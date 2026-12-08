@@ -1,64 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Research · Abhishek Devarajan</title>
-<meta name="description" content="Research by Abhishek Devarajan on online learning, prediction with expert advice, and anytime-valid uncertainty quantification for time series.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research · Abhishek Devarajan</title>
+  <meta name="description" content="Research by Abhishek Devarajan on online learning, prediction with expert advice, and anytime-valid uncertainty quantification for time series.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/stream-shader.js" defer></script>
+  <script src="assets/stream-ui.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap">
-    <a class="site-name" href="index.html">Abhishek</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="index.html">Home</a>
-      <a href="research.html" aria-current="page">Research</a>
-      <a href="teaching.html">Teaching</a>
-      <a href="projects/index.html">Projects</a>
-      <!-- <a href="music.html">Music</a> -->
-    </nav>
-  </div>
-</header>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html">Abhishek</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="research.html" aria-current="page">Research</a>
+        <a href="teaching.html">Teaching</a>
+        <!-- <a href="projects/index.html">Projects</a> -->
+        <!-- <a href="music.html">Music</a> -->
+        <span class="stream-clock" aria-hidden="true">STREAM t=0124</span>
+      </nav>
+    </div>
+  </header>
 
-<main>
-  <div class="wrap">
-    <h1>Research</h1>
-    <p class="lede">I work on sequential learning and anytime-valid uncertainty quantification for time series—developing online algorithms that adapt without tuning parameters and prediction intervals that remain valid at data-dependent stopping times, with applications to continuous glucose monitoring and financial risk.</p>
+  <section class="canopy-stage" aria-label="Research stream signature">
+    <div class="canopy-canvas-wrap compact">
+      <canvas class="canopy-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="canopy-labels">
+      <div class="chord-toggles" role="group" aria-label="Open a research lab">
+        <a class="chord-btn" data-voice="indigo" href="research/hbml.html#forecast-lab"><span class="swatch" style="background:var(--indigo)"></span>Glucose forecasting lab</a>
+        <a class="chord-btn" data-voice="madder" href="research/anytime-uq.html#stopping-lab"><span class="swatch" style="background:var(--madder-raw)"></span>Stopping-time lab</a>
+      </div>
+      <button type="button" class="chord-btn" data-pause aria-pressed="false">Pause stream</button>
+    </div>
+  </section>
 
-    <h2>Interests</h2>
-    <p><span class="tag">Online learning</span><span class="tag">Anytime-valid inference</span><span class="tag">Uncertainty quantification</span><span class="tag">Time-series forecasting</span><span class="tag">Digital health &amp; CGM</span></p>
+  <main id="main-content">
+    <div class="wrap">
+      <h1>Research</h1>
+      <p class="lede">
+        I work on
+        <button type="button" class="inline-term" data-trace="sequential-learning" data-voice="indigo">sequential learning</button>
+        and
+        <button type="button" class="inline-term" data-trace="anytime-valid" data-voice="madder">anytime-valid uncertainty quantification</button>
+        for time series—developing online algorithms that adapt without tuning parameters and prediction intervals that remain valid at data-dependent stopping times, with applications to
+        <button type="button" class="inline-term" data-trace="cgm" data-voice="indigo">continuous glucose monitoring</button>
+        and
+        <button type="button" class="inline-term" data-trace="financial-risk" data-voice="madder">financial risk</button>.
+      </p>
 
-    <h2>Projects &amp; working papers</h2>
-    <ul class="entries">
-      <li>
-        <h3>Personalized Real-Time Blood Glucose Prediction via Hedging-Based Machine Learning</h3>
-        <div class="meta"><strong>Abhishek Devarajan</strong>, Judong Shen, Michael Johnson, Devan V. Mehrotra, Hua Zhou, Jin Zhou, Xiaowu Dai · Working paper</div>
-        <p style="margin:6px 0 0"><strong>Objective:</strong> Personalize multi-horizon continuous glucose monitoring (CGM) forecasts using only an individual's own CGM history—without population pretraining, exogenous meal/insulin logs, or tuned learning rates.</p>
-        <p style="margin:6px 0 0"><strong>Methods &amp; analysis:</strong> Aggregates seven causal forecasting experts (ARIMA, ETS, XGBoost, Neural ODE, N-HITS, persistence, and an expanding running mean) via the parameter-free Orabona–Pál √<i>t</i>-scale-free Hedge rule under <i>h</i>-step delayed squared-error feedback. The evaluation framework spans multiple prediction horizons (30 min, 2 h, 5 h) and history windows, using paired participant-level bootstrap confidence intervals and two one-sided tests (TOST) for equivalence, Clarke and Parkes clinical error grids, and matched-false-alert-rate hypoglycemia detection curves.</p>
-        <p style="margin:6px 0 0"><a href="research/hbml.html"><strong>Interactive explainers &amp; method visualizations →</strong></a></p>
-      </li>
-      <li>
-        <h3>Prediction Intervals Valid at Every Stopping Time for Volatile Time Series</h3>
-        <div class="meta"><strong>Abhishek Devarajan</strong>, Xiaowu Dai, Lawrence Dzhandzhugazov, Veninka Supara · Working paper</div>
-        <p style="margin:6px 0 0"><strong>Objective:</strong> Construct one-step-ahead prediction intervals whose miss probability stays bounded at every data-dependent stopping time—such as consulting a risk interval after a loss or a glucose monitor when readings fall low—without assuming exchangeability or stationarity.</p>
-        <p style="margin:6px 0 0"><strong>Methods &amp; analysis:</strong> Models the series as a forecast-error GARCH(1,1) location–scale recursion whose standardized innovations are conditionally unimodal with mean zero, unit variance, and bounded fourth moment, allowing the innovation law to change at every step. Static parameters are tracked via e-process confidence sequences using truncated second-moment bets whose worst-case unimodal constants are computed by linear programming over Khintchine mixtures, alongside a decoupled location–scale construction and predictable variance covariates. Theoretical analysis characterizes stopping-time validity via Ville's inequality and unavoidable width via a cube-root law in volatility drift.</p>
-        <p style="margin:6px 0 0"><a href="research/anytime-uq.html"><strong>Interactive explainers &amp; method visualizations →</strong></a></p>
-      </li>
-    </ul>
+      <div class="tag-row" aria-label="Research areas">
+        <span class="tag">Online learning</span>
+        <span class="tag">Prediction with expert advice</span>
+        <span class="tag madder">Anytime-valid inference</span>
+        <span class="tag madder">Martingale confidence sequences</span>
+        <span class="tag">Time-series forecasting</span>
+        <span class="tag saffron">Digital health &amp; CGM</span>
+      </div>
 
-    <h2>Talks</h2>
-    <ul class="entries">
-      <li>
-        <h3>Scaling and logic in the color code</h3>
-        <div class="meta">[Seminar name], UCLA · November 2026</div>
-        <p style="margin:6px 0 0">A presentation of Lacroix, Bourassa et al., <i>Nature</i> 645, 614–619 (2025), for a statistics audience. <a href="projects/color-code-lab/index.html">Interactive companion</a> · <a href="https://doi.org/10.1038/s41586-025-09061-4">Original paper</a></p>
-      </li>
-    </ul>
-  </div>
-</main>
+      <h2>Working papers &amp; interactive explainers</h2>
+      <ul class="stream-list">
+        <li class="stream-entry" data-voice="indigo">
+          <div class="entry-inner">
+            <span class="entry-stamp">PAPER 01</span>
+            <div>
+              <a class="entry-title" href="research/hbml.html">Personalized Real-Time Blood Glucose Prediction via Hedging-Based Machine Learning</a>
+              <p class="meta-line" style="margin:4px 0 8px"><strong>Abhishek Devarajan</strong>, Judong Shen, Michael Johnson, Devan V. Mehrotra, Hua Zhou, Jin Zhou, Xiaowu Dai · Working paper</p>
+              <p style="margin:0 0 8px"><strong>Objective:</strong> Personalize multi-horizon continuous glucose monitoring (CGM) forecasts using only an individual's own CGM history—without population pretraining, exogenous meal/insulin logs, or tuned learning rates.</p>
+              <p style="margin:0"><strong>Methods &amp; analysis:</strong> Aggregates seven causal forecasting experts (ARIMA, ETS, XGBoost, Neural ODE, N-HITS, persistence, and an expanding running mean) via the parameter-free Orabona–Pál √<i>t</i>-scale-free Hedge rule under <i>h</i>-step delayed squared-error feedback. Evaluated strictly chronologically across 30 min, 2 h, and 5 h horizons with paired participant-level BCa bootstrap CIs, two one-sided tests (TOST), Clarke and Parkes clinical error grids, and matched-false-alert-rate hypoglycemia curves.</p>
+            </div>
+            <a class="entry-go" href="research/hbml.html">Interactive explainers →</a>
+          </div>
+        </li>
 
-<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div></footer>
+        <li class="stream-entry" data-voice="madder">
+          <div class="entry-inner">
+            <span class="entry-stamp">PAPER 02</span>
+            <div>
+              <a class="entry-title" href="research/anytime-uq.html">Prediction Intervals Valid at Every Stopping Time for Volatile Time Series</a>
+              <p class="meta-line" style="margin:4px 0 8px"><strong>Abhishek Devarajan</strong>, Xiaowu Dai, Lawrence Dzhandzhugazov, Veninka Supara · Working paper</p>
+              <p style="margin:0 0 8px"><strong>Objective:</strong> Construct one-step-ahead prediction intervals whose miss probability stays bounded at every data-dependent stopping time—such as inspecting a risk interval after a shock or checking glucose when readings fall low—without exchangeability or stationarity.</p>
+              <p style="margin:0"><strong>Methods &amp; analysis:</strong> Models the series as a forecast-error GARCH(1,1) location–scale recursion whose standardized innovations are conditionally unimodal with mean zero, unit variance, and bounded fourth moment, allowing the innovation law to change at every step. Static parameters are tracked via e-process confidence sequences using truncated second-moment bets whose worst-case unimodal constants come from linear programming over Khintchine mixtures, alongside a decoupled location–scale construction and predictable variance covariates. Stopping-time validity follows Ville's inequality alongside a cube-root width law in volatility drift.</p>
+            </div>
+            <a class="entry-go" href="research/anytime-uq.html">Interactive explainers →</a>
+          </div>
+        </li>
+      </ul>
+
+      <h2>Talks</h2>
+      <ul class="entries">
+        <li>
+          <h3>Scaling and logic in the color code</h3>
+          <div class="meta">UCLA Statistics Seminar · November 2026</div>
+          <p style="margin:6px 0 0">A presentation of Lacroix, Bourassa et al., <i>Nature</i> 645, 614–619 (2025), for a statistics audience. <a href="https://doi.org/10.1038/s41586-025-09061-4">Original paper →</a></p>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© 2026 Abhishek Devarajan · Last updated December 2026</span>
+      <span class="stream-meta">Methods &amp; visual explainers only — working papers unpublished</span>
+    </div>
+  </footer>
 </body>
 </html>

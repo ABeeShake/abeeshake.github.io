@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 3: Resampling, Subset Selection &amp; Shrinkage — Stats 101C</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 101C Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 3 of 5: Resampling, Subset Selection &amp; Shrinkage</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 101C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>3. Model Selection, Cross-Validation &amp; Regularization</h1>
       <p class="lede">With many predictors, subset selection and penalized regression prevent overfitting by either dropping weak features or shrinking coefficients smoothly toward zero.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -88,7 +88,7 @@
       <div class="probs">
         
         <div class="prob">
-          <h4>Problem 3.1: Ridge vs. LASSO Feature Selection</h4>
+          <h3>Problem 3.1: Ridge vs. LASSO Feature Selection</h3>
           <p class="goal"><b>Goal:</b> Predict which penalty yields sparse models.</p>
           <ol class="parts"><li>Out of 50 predictors, only 4 truly affect $y$. Which penalty—Ridge or LASSO—is better suited for recovering a sparse subset of predictors, and why?</li></ol>
           <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> <b>LASSO ($L_1$)</b>, because its diamond constraint geometry and soft-thresholding shrink weak coefficients strictly to $0$, whereas Ridge ($L_2$) shrinks coefficients toward $0$ without zeroing them out.</p></div></details>

@@ -4,7 +4,7 @@
   --hb-hbml: #3E41C2; --hb-ink: #15192B; --hb-soft: #4A5064; --hb-muted: #6B7084;
   --hb-grid: #E6E2D8; --hb-band: rgba(27, 175, 122, 0.08); --hb-surface: #FFFFFF;
   --hb-future: rgba(62, 65, 194, 0.06); --hb-hypo: #C8601B;
-  background: var(--hb-surface); border: 1px solid var(--line); border-radius: 16px;
+  background: var(--hb-surface); border: 1px solid var(--line); border-radius: 4px;
   padding: 18px; margin: 20px 0 8px; color: var(--hb-ink);
   display: grid; gap: 14px 22px; grid-template-columns: minmax(0, 1fr) 300px;
   grid-template-areas: "controls controls" "status status" "charts board";
@@ -23,7 +23,7 @@
 .hb-board { grid-area: board; min-width: 0; }
 
 .hbml-lab button {
-  font: 600 13px/1 Inter, system-ui, sans-serif; color: var(--hb-ink); background: transparent;
+  font: 600 13px/1 var(--font-body); color: var(--hb-ink); background: transparent;
   border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; cursor: pointer;
 }
 .hbml-lab button:hover { border-color: var(--hb-hbml); }
@@ -83,7 +83,7 @@
 
 /* Method & analysis interactive cards */
 .hb-viz-card {
-  background: var(--hb-surface, var(--panel)); border: 1px solid var(--line); border-radius: 16px;
+  background: var(--hb-surface, var(--panel)); border: 1px solid var(--line); border-radius: 4px;
   padding: 18px; margin: 18px 0 24px; color: var(--hb-ink, var(--ink));
   --hb-s1: #eb6834; --hb-s2: #1baf7a; --hb-s3: #eda100; --hb-hbml: #3E41C2;
   --hb-ink: #15192B; --hb-soft: #4A5064; --hb-muted: #6B7084; --hb-grid: #E6E2D8;
@@ -97,7 +97,7 @@
   }
 }
 .hb-viz-card button {
-  font: 600 13px/1 Inter, system-ui, sans-serif; color: var(--hb-ink); background: transparent;
+  font: 600 13px/1 var(--font-body); color: var(--hb-ink); background: transparent;
   border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; cursor: pointer;
 }
 .hb-viz-card button:hover { border-color: var(--hb-hbml); }
@@ -110,7 +110,7 @@
 .hb-viz-note { font-size: 14px; color: var(--hb-soft); margin: 10px 0 0; }
 .hb-clarke-grid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 10px; }
 .hb-clarke-cv { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 360px; cursor: crosshair; touch-action: none; }
-.hb-zone-badge { display: inline-block; font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 16px; border: 1.5px solid; border-radius: 10px; padding: 6px 12px; margin-bottom: 10px; }
+.hb-zone-badge { display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 16px; border: 1.5px solid; border-radius: 4px; padding: 6px 12px; margin-bottom: 10px; }
 @media (max-width: 720px) {
   .hb-clarke-grid { grid-template-columns: minmax(0, 1fr); }
 }

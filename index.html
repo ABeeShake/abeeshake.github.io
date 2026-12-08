@@ -1,45 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Abhishek Devarajan</title>
-  <meta name="description"
-    content="Abhishek Devarajan: PhD candidate in Statistics at UCLA working on online learning and anytime-valid uncertainty quantification.">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <meta name="description" content="Abhishek Devarajan: PhD candidate in Statistics at UCLA working on sequential learning, anytime-valid uncertainty quantification, and interactive statistical teaching.">
   <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/content-threads.js" defer></script>
+  <script src="assets/stream-ui.js" defer></script>
 </head>
-
-<body>
+<body class="home-page">
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
       <a class="site-name" href="index.html">Abhishek</a>
       <nav class="site-nav" aria-label="Main">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="research.html">Research</a>
-        <a href="teaching.html">Teaching</a>
+        <a href="research.html" data-thread-origin="indigo madder">Research</a>
+        <a href="teaching.html" data-thread-origin="saffron">Teaching</a>
         <!-- <a href="projects/index.html">Projects</a> -->
         <!-- <a href="music.html">Music</a> -->
+        <span class="stream-clock" aria-hidden="true">Follow the streams</span>
       </nav>
     </div>
   </header>
 
-  <main>
+  <svg class="homepage-threads" aria-hidden="true" focusable="false"></svg>
+  <main id="main-content">
     <div class="wrap">
-      <section class="intro">
-        <!-- Replace the placeholder with a photo: <img class="portrait" src="assets/photo.jpg" alt="Photo of Abhishek"> -->
-        <!-- <div class="portrait" role="img" aria-label="Photo placeholder">Add a photo at assets/photo.jpg</div> -->
-        <img class="portrait" src="assets/photo.jpg" alt="Photo of Abhishek">
-        <div>
-          <h1>Abhishek</h1>
-          <p class="lede">PhD Candidate in Statistics at UCLA</p>
-          <p>I'm a statistics PhD student at UCLA working on sequential learning, prediction with expert advice, and
-            anytime-valid uncertainty quantification for time series. My work focuses on parameter-free online model
-            aggregation and stopping-time-valid prediction intervals, with applications to continuous glucose monitoring
-            and financial risk.</p>
-          <!-- <p>Outside the department I DJ and produce electronic music, mostly [genres]. You'll find my mixes and tracks on the <a href="music.html">music page</a>.</p> -->
+      <section class="hero-grid" aria-label="Introduction">
+        <div class="hero-copy">
+          <h1>Abhishek Devarajan</h1>
+          <p class="hero-sub">PhD Candidate in Statistics at UCLA</p>
+          <p class="lede">
+            I study how we learn from data as it arrives:
+            <button type="button" class="inline-term" data-trace="sequential-learning" data-voice="indigo" data-thread="indigo">sequential learning</button>,
+            <button type="button" class="inline-term" data-trace="expert-advice" data-voice="indigo" data-thread="indigo">prediction with expert advice</button>,
+            and
+            <button type="button" class="inline-term" data-trace="anytime-valid" data-voice="madder" data-thread="madder">anytime-valid uncertainty quantification</button>
+            for time series.
+          </p>
+          <p>
+            My work connects
+            <button type="button" class="inline-term" data-trace="cgm" data-voice="indigo" data-thread="indigo">continuous glucose monitoring</button>
+            and
+            <button type="button" class="inline-term" data-trace="financial-risk" data-voice="madder" data-thread="madder">financial risk</button>,
+            with methods that adapt as observations arrive. I also build
+            <button type="button" class="inline-term" data-trace="teaching-catalog" data-voice="saffron" data-thread="saffron">interactive Statistics study guides</button>
+            for UCLA students.
+          </p>
           <div class="links">
             <a class="primary" href="assets/cv.pdf">CV (PDF)</a>
             <a href="mailto:abhishekkd@g.ucla.edu">Email</a>
@@ -48,27 +57,101 @@
             <!-- <a href="https://soundcloud.com/[username]">SoundCloud</a> -->
           </div>
         </div>
+
+        <figure class="portrait-frame" style="margin:0">
+          <img class="portrait" src="assets/photo.jpg" width="260" height="300" alt="Abhishek Devarajan by the marina" data-source="user-provided" data-subject="Abhishek Devarajan">
+        </figure>
       </section>
 
-      <!-- <h2>News</h2>
-    <ul class="news">
-      <li><time datetime="2026-11">Nov 2026</time><span>Presented “Scaling and logic in the color code” at [seminar name]. The <a href="projects/color-code-lab/index.html">interactive companion</a> is now online.</span></li>
-      <li><time datetime="2026-10">[Month Year]</time><span>[A paper, a talk, a new mix or a gig.]</span></li>
-    </ul> -->
+      <nav class="thread-guide" aria-label="Follow a content thread">
+        <div class="thread-destinations">
+          <a href="#online-learning" data-thread="indigo"><span class="thread-swatch" aria-hidden="true"></span>Online learning</a>
+          <a href="#anytime-inference" data-thread="madder"><span class="thread-swatch" aria-hidden="true"></span>Anytime inference</a>
+          <a href="#teaching-stream" data-thread="saffron"><span class="thread-swatch" aria-hidden="true"></span>Teaching</a>
+        </div>
+        <button class="chord-btn" type="button" data-thread-pause aria-pressed="false">Pause streams</button>
+        <p>Highlight a topic to follow its stream to a research lab or teaching guide.</p>
+      </nav>
 
-      <!-- <h2>Explore</h2>
-    <div class="cards">
-      <article class="card"><h3>Research</h3><p>Papers, preprints, talks and ongoing work.</p><a class="more" href="research.html">Research →</a></article>
-      <article class="card"><h3>Teaching</h3><p>Courses I've taught and materials from them.</p><a class="more" href="teaching.html">Teaching →</a></article>
-      <article class="card"><h3>Projects</h3><p>Interactive explainers and side projects, including the color code lab.</p><a class="more" href="projects/index.html">Projects →</a></article>
-      <article class="card"><h3>Music</h3><p>DJ mixes, original productions and upcoming sets.</p><a class="more" href="music.html">Music →</a></article>
-    </div> -->
+      <section class="dual-lanes" aria-label="Research and Teaching Highlights">
+        <div class="stream-lane" data-voice="indigo" id="research-stream">
+          <div class="lane-head">
+            <h2>Research Explainers</h2>
+            <a class="lane-link" data-thread="indigo madder" href="research.html">All research →</a>
+          </div>
+          <p style="color:var(--soft);margin:0 0 12px">Online prediction and uncertainty, explored through working papers and interactive simulations.</p>
+          <ul class="stream-list">
+            <li class="stream-entry" data-voice="indigo" id="online-learning">
+              <div class="entry-inner">
+                <span class="entry-stamp">EXP-01 · CGM</span>
+                <div>
+                  <a class="entry-title" data-thread="indigo" href="research/hbml.html">HBML: Hedging-Based Glucose Forecasting</a>
+                  <p class="entry-desc">Scale-free √t expert aggregation over delayed multi-horizon glucose forecasts with Clarke &amp; Parkes clinical risk exploration.</p>
+                </div>
+                <a class="entry-go" data-thread="indigo" href="research/hbml.html">Open lab →</a>
+              </div>
+            </li>
+            <li class="stream-entry" data-voice="madder" id="anytime-inference">
+              <div class="entry-inner">
+                <span class="entry-stamp">EXP-02 · UQ</span>
+                <div>
+                  <a class="entry-title" data-thread="madder" href="research/anytime-uq.html">Anytime-Valid Prediction Intervals</a>
+                  <p class="entry-desc">Forecast-error GARCH(1,1) e-processes and Khintchine unimodal bounds calibrated at every data-dependent stopping time.</p>
+                </div>
+                <a class="entry-go" data-thread="madder" href="research/anytime-uq.html">Open lab →</a>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="stream-lane saffron-lane" data-voice="saffron" id="teaching-stream">
+          <div class="lane-head">
+            <h2>Teaching Study Guides</h2>
+            <a class="lane-link" data-thread="saffron" href="teaching.html">All 11 guides →</a>
+          </div>
+          <p style="color:var(--soft);margin:0 0 12px">Professor-specific interactive discussion companions across 8 UCLA Statistics courses—with visual widgets, base-R snippets, and practice problems.</p>
+          <ul class="stream-list">
+            <li class="stream-entry" data-voice="saffron">
+              <div class="entry-inner">
+                <span class="entry-stamp">102C · WU</span>
+                <div>
+                  <a class="entry-title" data-thread="saffron" href="teaching/stats102c/index.html">Stats 102C: Monte Carlo Methods</a>
+                  <p class="entry-desc">8 modules: Inverse CDF, rejection sampling, variance reduction, importance sampling, Bayesian coverage, and MCMC.</p>
+                </div>
+                <a class="entry-go" data-thread="saffron" href="teaching/stats102c/index.html">Open →</a>
+              </div>
+            </li>
+            <li class="stream-entry" data-voice="saffron">
+              <div class="entry-inner">
+                <span class="entry-stamp">100C · SPLIT</span>
+                <div>
+                  <a class="entry-title" data-thread="saffron" href="teaching.html">Stats 100C: Christou &amp; Leong Editions</a>
+                  <p class="entry-desc">Separate guides for Nicolas Christou (Lagrange BLUE, OVB, GLS/RLS) and Oscar Leong (Im(X), MVN, hat matrices).</p>
+                </div>
+                <a class="entry-go" data-thread="saffron" href="teaching.html">Compare →</a>
+              </div>
+            </li>
+            <li class="stream-entry" data-voice="saffron">
+              <div class="entry-inner">
+                <span class="entry-stamp">10 · 3 PROFS</span>
+                <div>
+                  <a class="entry-title" data-thread="saffron" href="teaching.html">Stats 10, 13, 101A, 101C, 102A &amp; 102B</a>
+                  <p class="entry-desc">Tailored study guides separated by professor for Almohalwas, Wang, Cha, Kim, Chen, and Tsiang.</p>
+                </div>
+                <a class="entry-go" data-thread="saffron" href="teaching.html">Browse all →</a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div>
+    <div class="wrap footer-row">
+      <span>© 2026 Abhishek Devarajan · Last updated December 2026</span>
+      <span class="stream-meta">Sequential Learning · Anytime-Valid UQ · UCLA Statistics</span>
+    </div>
   </footer>
 </body>
-
 </html>

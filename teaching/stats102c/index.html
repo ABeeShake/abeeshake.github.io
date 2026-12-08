@@ -5,24 +5,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stats 102C Interactive Study Guide</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
     onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/common.js"></script>
+  <script defer src="../../assets/stream-shader.js"></script>
 </head>
 
-<body>
+<body data-voice="indigo">
   <nav class="topbar" aria-label="Course">
-    <div class="topbar-links"><a href="../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <span style="color:var(--ind)">Stats 102C</span> <span style="color:var(--soft)">·</span>
+    <div class="topbar-links"><a class="brand-link" href="../../index.html">Abhishek</a><span aria-hidden="true">/</span>
+      <a href="../../teaching.html">Teaching</a> <span style="color:var(--soft)">·</span> <span style="color:var(--ind)">Stats 102C</span> <span style="color:var(--soft)">·</span>
       <span>Introduction to Monte Carlo Methods — Discussion Study Guide</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta">
+      <span class="stream-clock" aria-hidden="true">STREAM t=0124</span>
+      <button id="themeBtn" type="button">Toggle theme</button>
+    </div>
   </nav>
+  <section class="canopy-stage" data-default-channel="indigo" aria-label="Interactive time-series silk shader banner">
+    <div class="canopy-canvas-wrap">
+      <canvas class="canopy-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="canopy-labels">
+      <div class="chord-toggles" role="group" aria-label="Accent chord stream filter">
+        <button type="button" class="chord-btn" data-channel="all" aria-pressed="false">All Chords</button>
+        <button type="button" class="chord-btn" data-channel="indigo" aria-pressed="true"><span class="swatch" style="background:var(--indigo)"></span>Indigo</button>
+        <button type="button" class="chord-btn" data-channel="madder" aria-pressed="false"><span class="swatch" style="background:var(--madder-raw)"></span>Madder</button>
+        <button type="button" class="chord-btn" data-channel="saffron" aria-pressed="false"><span class="swatch" style="background:var(--saffron-raw)"></span>Saffron</button>
+        <button type="button" class="chord-btn" data-pause="true" aria-pressed="false">Pause stream</button>
+      </div>
+      <div class="stream-meta">Computational & Data Mining · Chord I</div>
+    </div>
+  </section>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
@@ -31,6 +48,7 @@
         dedicated page with step-by-step algorithm notes, a live interactive lab, verified R
         code (base &amp; <code>stats</code> only), and guided multi-part practice problems.</p>
       <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Guani Wu (Summer 2026 &amp; Fall 2026) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <h2 class="sr-only">Course Modules</h2>
       <div class="mod-grid">
         <a class="mod-card" href="modules/01-cdf-dkw.html">
           <div>

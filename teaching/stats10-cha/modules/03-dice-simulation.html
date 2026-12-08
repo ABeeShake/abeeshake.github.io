@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 3: Probability & Monte Carlo Dice Simulation — Stats 10 (Maria Cha)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 10 (Maria Cha) Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 3 of 4: Probability & Monte Carlo Dice Simulation</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 10 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>3. Probability Rules & Simulation with <code>replicate()</code></h1>
       <p class="lede">Before running formal inference, we bridge counting rules and long-run relative frequencies in R by simulating thousands of dice throws with <code>replicate()</code> and <code>sample()</code>.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -94,7 +94,7 @@ sum(results == 2 | results == 5 | results == 12) / 10000</code></pre></div>
       <p class="lede">Practice simulation setup and exact probability checks from SS23 Lab 2.</p>
       <div class="probs">
         <div class="prob">
-          <h4>Problem 3.1: Theoretical vs. Simulated Craps Odds</h4>
+          <h3>Problem 3.1: Theoretical vs. Simulated Craps Odds</h3>
           <p class="goal"><b>Goal:</b> Verify simulation estimates against exact 36-outcome sample space counts.</p>
           <ol class="parts">
 <li>For two fair six-sided dice, compute exact probabilities $P(\text{sum} \in \{4, 11\})$ and $P(\text{sum} \in \{2, 5, 12\})$.</li>

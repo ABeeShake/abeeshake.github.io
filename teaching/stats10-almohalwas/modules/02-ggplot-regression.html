@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 2: ggplot2, Correlation & Regression Diagnostics — Stats 10 (Akram Almohalwas)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 10 (Akram Almohalwas) Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 2 of 5: ggplot2, Correlation & Regression Diagnostics</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 10 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>2. Correlation, <code>ggplot2</code> Regression & Diagnostic Plots</h1>
       <p class="lede">Using <code>ggplot2</code> and base R diagnostics together lets you compare pairwise correlations, overlay OLS and LOESS curves, and check residuals and Q-Q plots in two lines.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -98,7 +98,7 @@ plot(model, 2)  # Normal Q-Q</code></pre></div>
       <p class="lede">Practice interpreting lm() summaries, R², and diagnostic plots from SS24 Lab 2 & DA 3.</p>
       <div class="probs">
         <div class="prob">
-          <h4>Problem 2.1: Interpreting Batting Regression (Lab 2 Q3)</h4>
+          <h3>Problem 2.1: Interpreting Batting Regression (Lab 2 Q3)</h3>
           <p class="goal"><b>Goal:</b> Interpret slope, nonsensical intercepts, and R² accurately.</p>
           <ol class="parts">
 <li>From <code>lm(runs ~ hits, data = batting)</code>, suppose $\hat{\text{runs}} = -375.56 + 0.7589\,\text{hits}$ with $R^2 = 0.6419$. Interpret both coefficients and $R^2$.</li>

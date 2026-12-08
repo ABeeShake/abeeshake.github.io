@@ -1,163 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teaching · Abhishek Devarajan</title>
-<meta name="description" content="UCLA Statistics courses taught by Abhishek Devarajan and professor-specific interactive discussion study guides.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teaching · Abhishek Devarajan</title>
+  <meta name="description" content="UCLA Statistics courses taught by Abhishek Devarajan and professor-specific interactive discussion study guides.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/stream-shader.js" defer></script>
+  <script src="assets/stream-ui.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap">
-    <a class="site-name" href="index.html">Abhishek</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="index.html">Home</a>
-      <a href="research.html">Research</a>
-      <a href="teaching.html" aria-current="page">Teaching</a>
-      <a href="projects/index.html">Projects</a>
-      <!-- <a href="music.html">Music</a> -->
-    </nav>
-  </div>
-</header>
-
-<main>
-  <div class="wrap">
-    <h1>Teaching</h1>
-    <p class="lede">I have served as a Teaching Assistant across introductory, regression, linear-model, data-mining, optimization, and computational statistics courses at UCLA. Below are the courses, the <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics faculty</a> I assisted, and interactive discussion study guides tailored to each professor's curriculum with visual labs, R code, and practice problems.</p>
-
-    <h2>Interactive study guides</h2>
-    <div class="cards">
-      <article class="card">
-        <span><span class="tag">Summer &amp; Fall 2026</span><span class="tag">8 modules</span></span>
-        <h3>Stats 102C: Monte Carlo Methods</h3>
-        <p>Assisted Prof. Guani Wu. CDFs &amp; quantiles, inverse CDF &amp; Jacobians, rejection sampling, MC integration, variance reduction, importance sampling, Bayesian coverage, and MCMC.</p>
-        <a class="more" href="teaching/stats102c/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Winter 2026</span><span class="tag">6 modules</span></span>
-        <h3>Stats 102A: Computational Statistics with R</h3>
-        <p>Assisted Prof. Miles Chen. R coercion &amp; scoping, tidyverse &amp; regex, IEEE floating-point bits, root-finding, optimization &amp; resampling, and S3/R6 OOP with Monopoly simulation.</p>
-        <a class="more" href="teaching/stats102a/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Summer 2025 &amp; Spring 2026</span><span class="tag">5 modules</span></span>
-        <h3>Stats 100C · Prof. Nicolas Christou</h3>
-        <p>Linear Models. Scalar summation &amp; Lagrange BLUE derivations, residual covariance &amp; SLR ANOVA, matrix centering &amp; quadratic forms, omitted variable bias, and Restricted / Generalized Least Squares.</p>
-        <a class="more" href="teaching/stats100c-christou/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Spring 2024 &amp; Fall 2025</span><span class="tag">5 modules</span></span>
-        <h3>Stats 100C · Prof. Oscar Leong</h3>
-        <p>Linear Models. Vector spaces &amp; PSD matrices, MVN &amp; covariance algebra, hat-matrix projections &amp; OLS/MLE equivalence, Gauss–Markov &amp; VIF, and nested-subspace F-tests.</p>
-        <a class="more" href="teaching/stats100c-leong/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Summer 2025</span><span class="tag">5 modules</span></span>
-        <h3>Stats 101C: Statistical Models &amp; Data Mining</h3>
-        <p>Assisted Prof. Miles Chen. Bias–variance tradeoff &amp; KNN, logistic/LDA/QDA classification, shrinkage (Ridge &amp; LASSO), trees &amp; boosting, and precision/recall/F₁ with <code>tidymodels</code> &amp; <code>stacks</code>.</p>
-        <a class="more" href="teaching/stats101c/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Fall 2024</span><span class="tag">5 modules</span></span>
-        <h3>Stats 101A: Data Analysis &amp; Regression</h3>
-        <p>Assisted Prof. Maria Cha. Simple &amp; multiple linear regression, leverage &amp; Cook's D, Box-Cox transforms, ANCOVA &amp; VIF, and logistic regression.</p>
-        <a class="more" href="teaching/stats101a/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Summer 2024</span><span class="tag">6 modules</span></span>
-        <h3>Stats 102B: Computation &amp; Optimization</h3>
-        <p>Assisted Prof. Michael Tsiang. Convexity &amp; zero-order search, gradient descent &amp; Conjugate Gradient, Newton &amp; BFGS, EM algorithm, PCA eigen-reduction, and Ridge/LASSO regularization.</p>
-        <a class="more" href="teaching/stats102b/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Summer 2024</span><span class="tag">5 modules</span></span>
-        <h3>Stats 10 · Prof. Akram Almohalwas</h3>
-        <p>Statistical Reasoning. Study design &amp; CDC EDA, <code>ggplot2</code> Batting regression, addition/finite sampling probability, <code>rflip()</code> null simulation vs. Z-tests, and two-way permutation tests.</p>
-        <a class="more" href="teaching/stats10-almohalwas/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Winter 2023 &amp; Fall 2024</span><span class="tag">5 modules</span></span>
-        <h3>Stats 13: Methods for Life &amp; Health Sciences</h3>
-        <p>Assisted Prof. Dale Kim. Data subsetting &amp; <code>mosaic</code> notation, center/spread under skew, Binomial testing, bootstrap &amp; permutation tests, and Normal z/t inference &amp; correlation.</p>
-        <a class="more" href="teaching/stats13/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Fall 2023</span><span class="tag">5 modules</span></span>
-        <h3>Stats 10 · Prof. Bingling Wang</h3>
-        <p>Statistical Reasoning. R subsetting &amp; EDA on births, soil lead vs. zinc OLS regression, dice &amp; Bayes' rule, Pawnee CLT simulations, and Flint water one-sample z-tests &amp; CIs.</p>
-        <a class="more" href="teaching/stats10-wang/index.html">Open study guide →</a>
-      </article>
-      <article class="card">
-        <span><span class="tag">Summer 2023</span><span class="tag">4 modules</span></span>
-        <h3>Stats 10 · Prof. Maria Cha</h3>
-        <p>Statistical Reasoning. Atomic coercion &amp; conditional <code>mosaic::tally()</code> on <code>births2022</code>, linear regression &amp; residual fanning, Craps <code>replicate()</code> simulation, and CLT / 90–99% CIs.</p>
-        <a class="more" href="teaching/stats10-cha/index.html">Open study guide →</a>
-      </article>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html">Abhishek</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="research.html">Research</a>
+        <a href="teaching.html" aria-current="page">Teaching</a>
+        <!-- <a href="projects/index.html">Projects</a> -->
+        <!-- <a href="music.html">Music</a> -->
+        <span class="stream-clock" aria-hidden="true">STREAM t=0124</span>
+      </nav>
     </div>
+  </header>
 
-    <h2>Courses taught</h2>
-    <ul class="entries">
-      <li>
-        <h3>Stats 102C: Introduction to Monte Carlo Methods</h3>
-        <div class="meta">Teaching Assistant for Guani Wu · Summer 2026 &amp; Fall 2026 · UCLA</div>
-        <p style="margin:6px 0 0">Led weekly discussions and lab walkthroughs covering inverse-transform and rejection sampling, Monte Carlo variance reduction, importance sampling, Bayesian intervals, and Metropolis–Hastings MCMC. <a href="teaching/stats102c/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 102A: Introduction to Computational Statistics with R</h3>
-        <div class="meta">Teaching Assistant for Miles Chen · Winter 2026 · UCLA</div>
-        <p style="margin:6px 0 0">Guided weekly coding and algorithm sessions on R data structures, tidyverse wrangling, regex, floating-point representation, numerical root-finding, S3/R6 OOP &amp; Monopoly simulation, and randomization/bootstrap tests. <a href="teaching/stats102a/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 100C: Linear Models (Prof. Nicolas Christou)</h3>
-        <div class="meta">Teaching Assistant for Nicolas Christou · Summer 2025 &amp; Spring 2026 · UCLA</div>
-        <p style="margin:6px 0 0">Taught discussion sections on scalar summation &amp; Lagrange BLUE derivations, residual covariance &amp; SLR ANOVA, matrix centering &amp; quadratic forms, omitted variable bias, and Restricted / Generalized Least Squares. <a href="teaching/stats100c-christou/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 100C: Linear Models (Prof. Oscar Leong)</h3>
-        <div class="meta">Teaching Assistant for Oscar Leong · Spring 2024 &amp; Fall 2025 · UCLA</div>
-        <p style="margin:6px 0 0">Taught discussion sections on linear algebra &amp; PSD matrices, MVN covariance theory, orthogonal projections &amp; hat matrices, Gauss–Markov optimality, and nested-subspace F-tests. <a href="teaching/stats100c-leong/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 101C: Introduction to Statistical Models and Data Mining</h3>
-        <div class="meta">Teaching Assistant for Miles Chen · Summer 2025 · UCLA</div>
-        <p style="margin:6px 0 0">Led discussions on statistical learning, bias–variance tradeoff, classification (logistic, LDA/QDA, F₁ metrics), regularization (Ridge/LASSO), tree ensembles, and <code>tidymodels</code>/<code>stacks</code> workflows. <a href="teaching/stats101c/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 101A: Introduction to Data Analysis and Regression</h3>
-        <div class="meta">Teaching Assistant for Maria Cha · Fall 2024 · UCLA</div>
-        <p style="margin:6px 0 0">Led discussions on linear regression inference, residual and influence diagnostics, Box-Cox transformations, multicollinearity, and generalized linear models. <a href="teaching/stats101a/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 102B: Introduction to Computation and Optimization for Statistics</h3>
-        <div class="meta">Teaching Assistant for Michael Tsiang · Summer 2024 · UCLA</div>
-        <p style="margin:6px 0 0">Supported computational optimization sections covering zero-order search &amp; convexity, gradient descent &amp; Conjugate Gradient, Newton &amp; Quasi-Newton (BFGS), EM, PCA eigen-decomposition, and CV regularization. <a href="teaching/stats102b/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 13: Introduction to Statistical Methods for Life and Health Sciences</h3>
-        <div class="meta">Teaching Assistant for Dale Kim · Winter 2023 &amp; Fall 2024 · UCLA</div>
-        <p style="margin:6px 0 0">Ran R labs and problem sessions on exploratory data analysis with <code>mosaic</code>, Binomial probability models, Normal z/t inference &amp; correlation, and bootstrap/permutation testing. <a href="teaching/stats13/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 10: Introduction to Statistical Reasoning (Prof. Akram Almohalwas)</h3>
-        <div class="meta">Teaching Assistant for Akram Almohalwas · Summer 2024 · UCLA</div>
-        <p style="margin:6px 0 0">Led discussions and R labs covering study design, <code>cdc.csv</code> EDA, <code>ggplot2</code> regression on <code>Batting.csv</code>, probability rules, <code>rflip()</code> null simulations, and two-way permutation tests. <a href="teaching/stats10-almohalwas/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 10: Introduction to Statistical Reasoning (Prof. Bingling Wang)</h3>
-        <div class="meta">Teaching Assistant for Bingling Wang · Fall 2023 · UCLA</div>
-        <p style="margin:6px 0 0">Led R labs and discussions on subsetting &amp; descriptive statistics, soil regression diagnostics, Bayes' rule, Pawnee CLT simulations, confidence intervals, and Flint water z-tests. <a href="teaching/stats10-wang/index.html">Interactive study guide →</a></p>
-      </li>
-      <li>
-        <h3>Stats 10: Introduction to Statistical Reasoning (Prof. Maria Cha)</h3>
-        <div class="meta">Teaching Assistant for Maria Cha · Summer 2023 · UCLA</div>
-        <p style="margin:6px 0 0">Led R labs and practice-exam sessions covering matrix coercion &amp; <code>births2022</code> EDA, residual fanning diagnostics, Craps dice simulations, CLT, and 90–99% confidence intervals. <a href="teaching/stats10-cha/index.html">Interactive study guide →</a></p>
-      </li>
-    </ul>
-  </div>
-</main>
+  <section class="canopy-stage" data-default-channel="saffron" aria-label="Teaching curriculum stream">
+    <div class="canopy-canvas-wrap compact">
+      <canvas class="canopy-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="canopy-labels">
+      <div class="chord-toggles" role="group" aria-label="Teaching destinations">
+        <a class="chord-btn" data-voice="saffron" href="#courses-taught"><span class="swatch" style="background:var(--saffron)"></span>Courses taught</a>
+      </div>
+      <button type="button" class="chord-btn" data-pause aria-pressed="false">Pause stream</button>
+    </div>
+  </section>
 
-<footer class="site-footer"><div class="wrap">© 2026 Abhishek Devarajan · Last updated December 2026</div></footer>
+  <main id="main-content">
+    <div class="wrap">
+      <h1>Teaching</h1>
+      <p class="lede">UCLA Statistics courses I have supported as a Teaching Assistant. Each offering links to a professor-specific study guide with interactive labs, R examples, and practice problems.</p>
+
+      <span id="interactive-guides" aria-hidden="true"></span>
+      <h2 id="courses-taught">Courses taught</h2>
+      <div class="filter-bar" role="group" aria-label="Filter courses by area">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All offerings (11)</button>
+        <button type="button" class="filter-btn" data-filter="comp" aria-pressed="false">Computational &amp; Data Mining (4)</button>
+        <button type="button" class="filter-btn" data-filter="theory" aria-pressed="false">Linear Models &amp; Regression (3)</button>
+        <button type="button" class="filter-btn" data-filter="intro" aria-pressed="false">Introductory &amp; Health Sciences (4)</button>
+      </div>
+      <ul class="stream-list course-list" data-course-list>
+        <li class="stream-entry" data-track="comp" data-voice="indigo">
+          <div class="entry-inner">
+            <span class="entry-stamp">2026 SU/FA</span>
+            <div>
+              <a class="entry-title" href="teaching/stats102c/index.html">Stats 102C: Introduction to Monte Carlo Methods</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Guani Wu · Summer 2026 &amp; Fall 2026 · UCLA</div>
+              <p class="entry-desc">Simulation-based inference, from inverse-CDF and rejection sampling to Monte Carlo integration and error estimates. Compare antithetic, control-variate, stratified, and importance-sampling estimators; then study conjugate Bayesian inference, credible intervals, and Metropolis–Hastings sampling.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats102c/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="comp" data-voice="indigo">
+          <div class="entry-inner">
+            <span class="entry-stamp">2026 WI</span>
+            <div>
+              <a class="entry-title" href="teaching/stats102a/index.html">Stats 102A: Introduction to Computational Statistics with R</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Miles Chen · Winter 2026 · UCLA</div>
+              <p class="entry-desc">Statistical programming and numerical methods in R: vectorization, data wrangling, web scraping, regular expressions, and S3/R6 classes. A Monopoly simulation connects programming to probability; later topics include floating-point arithmetic, root finding, numerical optimization, randomization tests, and bootstrapping.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats102a/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="theory" data-voice="madder">
+          <div class="entry-inner">
+            <span class="entry-stamp">2025 SU / 26 SP</span>
+            <div>
+              <a class="entry-title" href="teaching/stats100c-christou/index.html">Stats 100C: Linear Models (Prof. Nicolas Christou)</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Nicolas Christou · Summer 2025 &amp; Spring 2026 · UCLA</div>
+              <p class="entry-desc">Estimation and inference for simple and multiple linear regression, developed through summation identities, covariance calculations, and least-squares theory. Topics include residuals, ANOVA, quadratic forms, partial regression, and restricted and generalized least squares.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats100c-christou/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="theory" data-voice="madder">
+          <div class="entry-inner">
+            <span class="entry-stamp">2024 SP / 25 FA</span>
+            <div>
+              <a class="entry-title" href="teaching/stats100c-leong/index.html">Stats 100C: Linear Models (Prof. Oscar Leong)</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Oscar Leong · Spring 2024 &amp; Fall 2025 · UCLA</div>
+              <p class="entry-desc">A geometric approach to linear models through vector spaces, orthogonal projections, and multivariate normal distributions. Derive least-squares and maximum-likelihood estimators, establish Gauss–Markov optimality, and use confidence intervals and t- and F-tests to compare restricted and full models.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats100c-leong/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="comp" data-voice="indigo">
+          <div class="entry-inner">
+            <span class="entry-stamp">2025 SU</span>
+            <div>
+              <a class="entry-title" href="teaching/stats101c/index.html">Stats 101C: Introduction to Statistical Models and Data Mining</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Miles Chen · Summer 2025 · UCLA</div>
+              <p class="entry-desc">Compare regression, K-nearest neighbors, logistic classification, support vector machines, and tree ensembles. R workflows use train/test splits, preprocessing recipes, cross-validation, and tuning, then combine learners with stacked ensembles.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats101c/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="theory" data-voice="madder">
+          <div class="entry-inner">
+            <span class="entry-stamp">2024 FA</span>
+            <div>
+              <a class="entry-title" href="teaching/stats101a/index.html">Stats 101A: Introduction to Data Analysis and Regression</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Maria Cha · Fall 2024 · UCLA</div>
+              <p class="entry-desc">Build and check regression models using least-squares estimation, confidence and prediction intervals, residual diagnostics, and Box–Cox transformations. Extend to multiple predictors, categorical variables and interactions, model comparison with F-tests, multicollinearity, and generalized linear models.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats101a/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="comp" data-voice="indigo">
+          <div class="entry-inner">
+            <span class="entry-stamp">2024 SU</span>
+            <div>
+              <a class="entry-title" href="teaching/stats102b/index.html">Stats 102B: Introduction to Computation and Optimization for Statistics</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Michael Tsiang · Summer 2024 · UCLA</div>
+              <p class="entry-desc">Numerical optimization for statistical estimation: matrix calculus, maximum likelihood, derivative-free search, convexity, gradient descent, Newton and quasi-Newton methods, and conjugate gradients. Principal component analysis connects eigenvectors and constrained variance maximization to dimension reduction.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats102b/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="intro" data-voice="saffron">
+          <div class="entry-inner">
+            <span class="entry-stamp">2023 WI / 24 FA</span>
+            <div>
+              <a class="entry-title" href="teaching/stats13/index.html">Stats 13: Introduction to Statistical Methods for Life and Health Sciences</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Dale Kim · Winter 2023 &amp; Fall 2024 · UCLA</div>
+              <p class="entry-desc">Statistical inference for life and health science data, from graphical summaries and probability models to confidence intervals and tests for means and proportions. R labs construct binomial null distributions, bootstrap sample means, and use permutation tests to compare groups.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats13/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="intro" data-voice="saffron">
+          <div class="entry-inner">
+            <span class="entry-stamp">2024 SU</span>
+            <div>
+              <a class="entry-title" href="teaching/stats10-almohalwas/index.html">Stats 10: Introduction to Statistical Reasoning (Prof. Akram Almohalwas)</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Akram Almohalwas · Summer 2024 · UCLA</div>
+              <p class="entry-desc">Study design and data analysis using CDC health and baseball data. Labs fit and check regression models, simulate sampling and binomial null distributions, and compare inference for one or two proportions using theory-based and permutation methods.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats10-almohalwas/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="intro" data-voice="saffron">
+          <div class="entry-inner">
+            <span class="entry-stamp">2023 FA</span>
+            <div>
+              <a class="entry-title" href="teaching/stats10-wang/index.html">Stats 10: Introduction to Statistical Reasoning (Prof. Bingling Wang)</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Bingling Wang · Fall 2023 · UCLA</div>
+              <p class="entry-desc">Descriptive statistics, regression, probability, and sampling distributions in R. Applications include lead–zinc relationships in soil, simulated household-health surveys, and confidence intervals and one-sided proportion tests using Flint water data.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats10-wang/index.html">Study guide →</a>
+          </div>
+        </li>
+        <li class="stream-entry" data-track="intro" data-voice="saffron">
+          <div class="entry-inner">
+            <span class="entry-stamp">2023 SU</span>
+            <div>
+              <a class="entry-title" href="teaching/stats10-cha/index.html">Stats 10: Introduction to Statistical Reasoning (Prof. Maria Cha)</a>
+              <div class="meta-line" style="margin:2px 0 6px">Teaching Assistant for Maria Cha · Summer 2023 · UCLA</div>
+              <p class="entry-desc">Statistical reasoning through exploratory data analysis, simple linear regression, sampling variability, and confidence intervals. R labs analyze birth and college-graduate data, diagnose residual patterns, and simulate dice games and repeated samples to connect probability with inference.</p>
+            </div>
+            <a class="entry-go" href="teaching/stats10-cha/index.html">Study guide →</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© 2026 Abhishek Devarajan · Last updated December 2026</span>
+      <span class="stream-meta">11 Professor-Specific Study Guides · UCLA Statistics</span>
+    </div>
+  </footer>
 </body>
 </html>

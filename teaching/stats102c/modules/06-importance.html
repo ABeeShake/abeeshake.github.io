@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 6: Importance Sampling &amp; SNIS — Stats 102C</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/common.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
 <nav class="topbar" aria-label="Module">
-  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 6 of 8: Importance Sampling &amp; SNIS</span></div>
-  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  <div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 6 of 8: Importance Sampling &amp; SNIS</span></div>
+  <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 102C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
 </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
 <header class="band" style="border-top:0">
 <div class="wrap">
   <h1>6. Importance Sampling &amp; Self-Normalized IS</h1>
   <p class="lede">When sampling directly from $f(x)$ is impossible or wildly inefficient—for instance, a rare event where most runs give $\hat{\theta} = 0$, or an unbounded $g(x)$ with infinite variance—we draw $x_1, \dots, x_n \stackrel{\text{iid}}{\sim} p$ from a proposal density $p(x)$ and reweight by the likelihood ratio $w_i = \frac{f(x_i)}{p(x_i)}$.</p>
 
+  <h2 class="sr-only">Core Theory and Methods</h2>
   <div class="method-grid">
     <div class="card">
       <div class="sec-label">Overview</div>
@@ -160,7 +160,7 @@ c(unbounded_est = is_unbounded, rare_est = is_rare, snis_x2 = snis_est, ess = es
   <p class="lede">Practice verifying finite-variance tail integrals, working with unnormalized targets via SNIS, and taming singularities.</p>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 6.1: Light-Tailed Proposal Trap ($N(0,1)$ vs. $t_\nu$ for $E_{t_3}[X^2]$)</h4>
+      <h3>Problem 6.1: Light-Tailed Proposal Trap ($N(0,1)$ vs. $t_\nu$ for $E_{t_3}[X^2]$)</h3>
       <p class="goal"><b>Overarching goal:</b> Determine why a proposal with full support $\mathbb{R}$ can still fail catastrophically with infinite variance when estimating $\theta = E_f[X^2] = 3$ for $X \sim t_3$.</p>
       <ol class="parts">
         <li>Write the finite-variance integral $\int_{-\infty}^{\infty} \frac{g(x)^2 f(x)^2}{p(x)}\,dx$ with $g(x) = x^2$ and $f(x) \propto (1 + x^2/3)^{-2} \sim |x|^{-4}$.</li>
@@ -182,7 +182,7 @@ rbind(Normal = c(mean = mean(e1 &lt;- run_is(rnorm, dnorm)), sd = sd(e1), max = 
     </div>
 
     <div class="prob">
-      <h4>Problem 6.2: Self-Normalized IS (SNIS) &amp; Overshooting a Shift</h4>
+      <h3>Problem 6.2: Self-Normalized IS (SNIS) &amp; Overshooting a Shift</h3>
       <p class="goal"><b>Overarching goal:</b> Handle unnormalized target densities (like HW #7 Q1) via SNIS, and see how shifting a proposal too far into the tail hurts efficiency.</p>
       <ol class="parts">
         <li>Suppose $f(x) = q(x)/Z_q$ where $Z_q = \int q(x)\,dx$ is unknown, and define unnormalized weights $w_i = q(X_i)/p(X_i)$ for $X_i \stackrel{\text{iid}}{\sim} p$. Show that $\frac{1}{n}\sum w_i \to Z_q$ and $\frac{1}{n}\sum w_i g(X_i) \to Z_q E_f[g(X)]$.</li>
@@ -205,7 +205,7 @@ rbind(mu_0 = shift_is(0), mu_3.5 = shift_is(3.5), mu_7.0 = shift_is(7.0))</code>
     </div>
 
     <div class="prob">
-      <h4>Problem 6.3: Unbounded Integrand Drill ($\int_0^1 x^{-2/3}\cos(x)\,dx$)</h4>
+      <h3>Problem 6.3: Unbounded Integrand Drill ($\int_0^1 x^{-2/3}\cos(x)\,dx$)</h3>
       <p class="goal"><b>Overarching goal:</b> Cancel a singularity at $x = 0$ by choosing a matching Beta proposal density.</p>
       <ol class="parts">
         <li>Show why Plain MC with $U \sim \text{Unif}(0,1)$ has infinite variance for $g(U) = U^{-2/3}\cos(U)$ (check $E[g(U)^2]$).</li>

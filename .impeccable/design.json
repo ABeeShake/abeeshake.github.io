@@ -1,0 +1,682 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T11:48:00Z",
+  "title": "Design System: Color Chord Counterpoint",
+  "extensions": {
+    "colorMeta": {
+      "indigo": {
+        "role": "primary",
+        "displayName": "Indigo Silk",
+        "canonical": "#2B2F7F",
+        "tonalRamp": [
+          "oklch(16% 0.08 274)",
+          "oklch(25% 0.12 274)",
+          "oklch(34% 0.15 274)",
+          "oklch(45% 0.16 274)",
+          "oklch(58% 0.15 274)",
+          "oklch(71% 0.12 274)",
+          "oklch(84% 0.07 274)",
+          "oklch(95% 0.02 274)"
+        ]
+      },
+      "indigo-soft": {
+        "role": "primary",
+        "displayName": "Indigo Silk Wash",
+        "canonical": "rgba(43, 47, 127, 0.10)",
+        "tonalRamp": [
+          "oklch(16% 0.08 274)",
+          "oklch(25% 0.12 274)",
+          "oklch(34% 0.15 274)",
+          "oklch(45% 0.16 274)",
+          "oklch(58% 0.15 274)",
+          "oklch(71% 0.12 274)",
+          "oklch(84% 0.07 274)",
+          "oklch(95% 0.02 274)"
+        ]
+      },
+      "madder": {
+        "role": "secondary",
+        "displayName": "Madder Rose",
+        "canonical": "#9E2B54",
+        "tonalRamp": [
+          "oklch(16% 0.07 3)",
+          "oklch(26% 0.12 3)",
+          "oklch(37% 0.15 3)",
+          "oklch(48% 0.16 3)",
+          "oklch(60% 0.15 3)",
+          "oklch(72% 0.12 3)",
+          "oklch(84% 0.07 3)",
+          "oklch(95% 0.02 3)"
+        ]
+      },
+      "madder-raw": {
+        "role": "secondary",
+        "displayName": "Madder Beam",
+        "canonical": "#B23A65",
+        "tonalRamp": [
+          "oklch(16% 0.07 3)",
+          "oklch(26% 0.12 3)",
+          "oklch(37% 0.15 3)",
+          "oklch(49% 0.16 3)",
+          "oklch(61% 0.15 3)",
+          "oklch(73% 0.12 3)",
+          "oklch(85% 0.07 3)",
+          "oklch(95% 0.02 3)"
+        ]
+      },
+      "madder-soft": {
+        "role": "secondary",
+        "displayName": "Madder Wash",
+        "canonical": "rgba(178, 58, 101, 0.11)",
+        "tonalRamp": [
+          "oklch(16% 0.07 3)",
+          "oklch(26% 0.12 3)",
+          "oklch(37% 0.15 3)",
+          "oklch(49% 0.16 3)",
+          "oklch(61% 0.15 3)",
+          "oklch(73% 0.12 3)",
+          "oklch(85% 0.07 3)",
+          "oklch(95% 0.02 3)"
+        ]
+      },
+      "saffron": {
+        "role": "tertiary",
+        "displayName": "Saffron Ochre",
+        "canonical": "#8A5C00",
+        "tonalRamp": [
+          "oklch(17% 0.05 78)",
+          "oklch(28% 0.08 78)",
+          "oklch(40% 0.11 78)",
+          "oklch(52% 0.14 78)",
+          "oklch(65% 0.15 78)",
+          "oklch(77% 0.14 78)",
+          "oklch(87% 0.09 78)",
+          "oklch(95% 0.03 78)"
+        ]
+      },
+      "saffron-raw": {
+        "role": "tertiary",
+        "displayName": "Saffron Beam",
+        "canonical": "#F2B31A",
+        "tonalRamp": [
+          "oklch(17% 0.05 80)",
+          "oklch(29% 0.08 80)",
+          "oklch(42% 0.11 80)",
+          "oklch(55% 0.14 80)",
+          "oklch(68% 0.15 80)",
+          "oklch(79% 0.16 80)",
+          "oklch(89% 0.10 80)",
+          "oklch(95% 0.04 80)"
+        ]
+      },
+      "saffron-soft": {
+        "role": "tertiary",
+        "displayName": "Saffron Highlight",
+        "canonical": "rgba(242, 179, 26, 0.18)",
+        "tonalRamp": [
+          "oklch(17% 0.05 80)",
+          "oklch(29% 0.08 80)",
+          "oklch(42% 0.11 80)",
+          "oklch(55% 0.14 80)",
+          "oklch(68% 0.15 80)",
+          "oklch(79% 0.16 80)",
+          "oklch(89% 0.10 80)",
+          "oklch(95% 0.04 80)"
+        ]
+      },
+      "chord-im": {
+        "role": "tertiary",
+        "displayName": "Indigo-Madder Chord",
+        "canonical": "#6A3D8F",
+        "tonalRamp": [
+          "oklch(16% 0.07 308)",
+          "oklch(27% 0.11 308)",
+          "oklch(38% 0.13 308)",
+          "oklch(49% 0.14 308)",
+          "oklch(61% 0.13 308)",
+          "oklch(73% 0.10 308)",
+          "oklch(85% 0.06 308)",
+          "oklch(95% 0.02 308)"
+        ]
+      },
+      "chord-ms": {
+        "role": "tertiary",
+        "displayName": "Madder-Saffron Chord",
+        "canonical": "#8A4A28",
+        "tonalRamp": [
+          "oklch(16% 0.05 42)",
+          "oklch(27% 0.08 42)",
+          "oklch(39% 0.10 42)",
+          "oklch(51% 0.11 42)",
+          "oklch(63% 0.10 42)",
+          "oklch(75% 0.08 42)",
+          "oklch(86% 0.05 42)",
+          "oklch(95% 0.02 42)"
+        ]
+      },
+      "courtyard-paper": {
+        "role": "neutral",
+        "displayName": "Sunlit Courtyard Paper",
+        "canonical": "#FAF9F6",
+        "tonalRamp": [
+          "oklch(15% 0.008 90)",
+          "oklch(26% 0.008 90)",
+          "oklch(38% 0.008 90)",
+          "oklch(50% 0.008 90)",
+          "oklch(64% 0.008 90)",
+          "oklch(78% 0.008 90)",
+          "oklch(90% 0.007 90)",
+          "oklch(98% 0.006 90)"
+        ]
+      },
+      "courtyard-band": {
+        "role": "neutral",
+        "displayName": "Warm Limestone Band",
+        "canonical": "#F3F1EC",
+        "tonalRamp": [
+          "oklch(15% 0.009 85)",
+          "oklch(26% 0.009 85)",
+          "oklch(38% 0.009 85)",
+          "oklch(50% 0.009 85)",
+          "oklch(64% 0.009 85)",
+          "oklch(78% 0.009 85)",
+          "oklch(89% 0.008 85)",
+          "oklch(95% 0.008 85)"
+        ]
+      },
+      "surface-panel": {
+        "role": "neutral",
+        "displayName": "Crisp Surface Panel",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.002 250)",
+          "oklch(26% 0.002 250)",
+          "oklch(38% 0.002 250)",
+          "oklch(50% 0.002 250)",
+          "oklch(64% 0.002 250)",
+          "oklch(78% 0.002 250)",
+          "oklch(90% 0.002 250)",
+          "oklch(98% 0.001 250)"
+        ]
+      },
+      "deep-ink": {
+        "role": "neutral",
+        "displayName": "Deep Courtyard Ink",
+        "canonical": "#151822",
+        "tonalRamp": [
+          "oklch(16% 0.02 264)",
+          "oklch(26% 0.02 264)",
+          "oklch(38% 0.02 264)",
+          "oklch(50% 0.02 264)",
+          "oklch(63% 0.02 264)",
+          "oklch(76% 0.015 264)",
+          "oklch(87% 0.01 264)",
+          "oklch(95% 0.005 264)"
+        ]
+      },
+      "slate-soft": {
+        "role": "neutral",
+        "displayName": "Slate Prose",
+        "canonical": "#43485C",
+        "tonalRamp": [
+          "oklch(16% 0.03 265)",
+          "oklch(28% 0.03 265)",
+          "oklch(40% 0.035 265)",
+          "oklch(52% 0.035 265)",
+          "oklch(65% 0.03 265)",
+          "oklch(77% 0.02 265)",
+          "oklch(87% 0.015 265)",
+          "oklch(95% 0.008 265)"
+        ]
+      },
+      "graphite-muted": {
+        "role": "neutral",
+        "displayName": "Graphite Metadata",
+        "canonical": "#5A5F73",
+        "tonalRamp": [
+          "oklch(16% 0.025 266)",
+          "oklch(28% 0.025 266)",
+          "oklch(40% 0.03 266)",
+          "oklch(49% 0.03 266)",
+          "oklch(63% 0.025 266)",
+          "oklch(75% 0.02 266)",
+          "oklch(86% 0.015 266)",
+          "oklch(95% 0.006 266)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Courtyard Hairline",
+        "canonical": "#D8D4CA",
+        "tonalRamp": [
+          "oklch(16% 0.012 85)",
+          "oklch(28% 0.012 85)",
+          "oklch(40% 0.014 85)",
+          "oklch(54% 0.014 85)",
+          "oklch(68% 0.014 85)",
+          "oklch(79% 0.014 85)",
+          "oklch(86% 0.014 85)",
+          "oklch(95% 0.008 85)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#B8B2A4",
+        "tonalRamp": [
+          "oklch(16% 0.015 84)",
+          "oklch(28% 0.015 84)",
+          "oklch(40% 0.016 84)",
+          "oklch(54% 0.016 84)",
+          "oklch(68% 0.016 84)",
+          "oklch(76% 0.016 84)",
+          "oklch(86% 0.012 84)",
+          "oklch(95% 0.007 84)"
+        ]
+      },
+      "dark-ground": {
+        "role": "neutral",
+        "displayName": "Midnight Courtyard Ground",
+        "canonical": "#0F121B",
+        "tonalRamp": [
+          "oklch(15% 0.02 264)",
+          "oklch(25% 0.025 264)",
+          "oklch(37% 0.025 264)",
+          "oklch(49% 0.025 264)",
+          "oklch(62% 0.02 264)",
+          "oklch(75% 0.015 264)",
+          "oklch(86% 0.01 264)",
+          "oklch(95% 0.005 264)"
+        ]
+      },
+      "dark-band": {
+        "role": "neutral",
+        "displayName": "Midnight Band",
+        "canonical": "#161A26",
+        "tonalRamp": [
+          "oklch(17% 0.024 265)",
+          "oklch(27% 0.024 265)",
+          "oklch(39% 0.024 265)",
+          "oklch(51% 0.024 265)",
+          "oklch(63% 0.02 265)",
+          "oklch(76% 0.015 265)",
+          "oklch(87% 0.01 265)",
+          "oklch(95% 0.005 265)"
+        ]
+      },
+      "dark-panel": {
+        "role": "neutral",
+        "displayName": "Midnight Panel",
+        "canonical": "#191E2D",
+        "tonalRamp": [
+          "oklch(18% 0.026 266)",
+          "oklch(29% 0.026 266)",
+          "oklch(41% 0.026 266)",
+          "oklch(53% 0.026 266)",
+          "oklch(65% 0.022 266)",
+          "oklch(77% 0.016 266)",
+          "oklch(88% 0.01 266)",
+          "oklch(95% 0.005 266)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Warm Chalk Ink",
+        "canonical": "#F2F0EA",
+        "tonalRamp": [
+          "oklch(16% 0.008 88)",
+          "oklch(28% 0.008 88)",
+          "oklch(40% 0.008 88)",
+          "oklch(53% 0.008 88)",
+          "oklch(66% 0.008 88)",
+          "oklch(79% 0.008 88)",
+          "oklch(89% 0.008 88)",
+          "oklch(95% 0.007 88)"
+        ]
+      },
+      "dark-soft": {
+        "role": "neutral",
+        "displayName": "Silver Slate",
+        "canonical": "#C2C6D6",
+        "tonalRamp": [
+          "oklch(16% 0.02 268)",
+          "oklch(28% 0.02 268)",
+          "oklch(40% 0.02 268)",
+          "oklch(53% 0.02 268)",
+          "oklch(66% 0.02 268)",
+          "oklch(78% 0.02 268)",
+          "oklch(87% 0.015 268)",
+          "oklch(95% 0.007 268)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dusk Metadata",
+        "canonical": "#989EB3",
+        "tonalRamp": [
+          "oklch(16% 0.024 268)",
+          "oklch(28% 0.024 268)",
+          "oklch(40% 0.024 268)",
+          "oklch(53% 0.024 268)",
+          "oklch(66% 0.024 268)",
+          "oklch(77% 0.02 268)",
+          "oklch(87% 0.014 268)",
+          "oklch(95% 0.006 268)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Midnight Hairline",
+        "canonical": "#2C3246",
+        "tonalRamp": [
+          "oklch(16% 0.03 265)",
+          "oklch(28% 0.03 265)",
+          "oklch(40% 0.03 265)",
+          "oklch(52% 0.03 265)",
+          "oklch(65% 0.025 265)",
+          "oklch(77% 0.02 265)",
+          "oklch(87% 0.014 265)",
+          "oklch(95% 0.006 265)"
+        ]
+      },
+      "dark-line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Midnight Hairline",
+        "canonical": "#434B66",
+        "tonalRamp": [
+          "oklch(16% 0.036 265)",
+          "oklch(28% 0.036 265)",
+          "oklch(41% 0.036 265)",
+          "oklch(53% 0.034 265)",
+          "oklch(66% 0.028 265)",
+          "oklch(78% 0.022 265)",
+          "oklch(88% 0.014 265)",
+          "oklch(95% 0.007 265)"
+        ]
+      },
+      "dark-indigo": {
+        "role": "primary",
+        "displayName": "Luminous Indigo",
+        "canonical": "#8D94FF",
+        "tonalRamp": [
+          "oklch(18% 0.09 275)",
+          "oklch(29% 0.13 275)",
+          "oklch(41% 0.16 275)",
+          "oklch(54% 0.17 275)",
+          "oklch(67% 0.16 275)",
+          "oklch(76% 0.14 275)",
+          "oklch(86% 0.09 275)",
+          "oklch(95% 0.03 275)"
+        ]
+      },
+      "dark-madder": {
+        "role": "secondary",
+        "displayName": "Luminous Madder",
+        "canonical": "#EB769F",
+        "tonalRamp": [
+          "oklch(18% 0.07 3)",
+          "oklch(29% 0.11 3)",
+          "oklch(41% 0.14 3)",
+          "oklch(54% 0.15 3)",
+          "oklch(67% 0.14 3)",
+          "oklch(76% 0.12 3)",
+          "oklch(86% 0.08 3)",
+          "oklch(95% 0.03 3)"
+        ]
+      },
+      "dark-madder-raw": {
+        "role": "secondary",
+        "displayName": "Dark Madder Beam",
+        "canonical": "#D95784",
+        "tonalRamp": [
+          "oklch(18% 0.08 3)",
+          "oklch(29% 0.12 3)",
+          "oklch(41% 0.15 3)",
+          "oklch(53% 0.16 3)",
+          "oklch(64% 0.15 3)",
+          "oklch(75% 0.12 3)",
+          "oklch(86% 0.08 3)",
+          "oklch(95% 0.03 3)"
+        ]
+      },
+      "dark-saffron": {
+        "role": "tertiary",
+        "displayName": "Luminous Saffron",
+        "canonical": "#F5C443",
+        "tonalRamp": [
+          "oklch(18% 0.05 84)",
+          "oklch(30% 0.08 84)",
+          "oklch(43% 0.11 84)",
+          "oklch(56% 0.14 84)",
+          "oklch(69% 0.15 84)",
+          "oklch(81% 0.15 84)",
+          "oklch(90% 0.10 84)",
+          "oklch(95% 0.04 84)"
+        ]
+      },
+      "dark-chord-im": {
+        "role": "tertiary",
+        "displayName": "Luminous Indigo-Madder",
+        "canonical": "#B48CE8",
+        "tonalRamp": [
+          "oklch(18% 0.07 302)",
+          "oklch(29% 0.10 302)",
+          "oklch(41% 0.13 302)",
+          "oklch(54% 0.14 302)",
+          "oklch(67% 0.13 302)",
+          "oklch(77% 0.11 302)",
+          "oklch(87% 0.07 302)",
+          "oklch(95% 0.02 302)"
+        ]
+      },
+      "dark-chord-ms": {
+        "role": "tertiary",
+        "displayName": "Luminous Madder-Saffron",
+        "canonical": "#E28E62",
+        "tonalRamp": [
+          "oklch(18% 0.05 42)",
+          "oklch(29% 0.08 42)",
+          "oklch(42% 0.10 42)",
+          "oklch(55% 0.11 42)",
+          "oklch(67% 0.11 42)",
+          "oklch(78% 0.09 42)",
+          "oklch(88% 0.06 42)",
+          "oklch(95% 0.02 42)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (Jost)",
+        "purpose": "Page h1 hero headlines only."
+      },
+      "headline": {
+        "displayName": "Headline (Jost)",
+        "purpose": "Major section titles (h2) and stream-lane headers."
+      },
+      "title": {
+        "displayName": "Title (Jost)",
+        "purpose": "Card headings (h3), ledger entry titles, and hero subtitles."
+      },
+      "body": {
+        "displayName": "Body (Source Sans 3)",
+        "purpose": "Analytical prose, ledes, and study-guide descriptions."
+      },
+      "label": {
+        "displayName": "Label (Jost Uppercase)",
+        "purpose": "Wordmark, navigation links, chord toggles, and lane action links."
+      },
+      "mono": {
+        "displayName": "Mono (JetBrains Mono)",
+        "purpose": "Tabular stream clock, ledger stamps, metadata lines, and tag chips."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover-float",
+        "value": "0 14px 36px rgba(15, 18, 27, 0.14)",
+        "purpose": "Transient floating shadow on hover-trace-popover above prose."
+      },
+      {
+        "name": "lab-tooltip",
+        "value": "0 6px 20px rgba(0, 0, 0, 0.12)",
+        "purpose": "Floating canvas hover tooltip inside HBML and Anytime UQ interactive labs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-stream",
+        "value": "cubic-bezier(0.19, 1, 0.22, 1)",
+        "purpose": "Primary decelerating curve for link transitions, card lifts, popovers, and wave wipes."
+      },
+      {
+        "name": "wave-wipe",
+        "value": "transform 380ms cubic-bezier(0.19, 1, 0.22, 1)",
+        "purpose": "Left-to-right translucent chord wash on stream-entry hover or focus-within."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 0.01ms; animation-duration: 0.01ms",
+        "purpose": "Collapses motion and pauses WebGL/2D canopy stream under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm-lab", "value": "720px" },
+      { "name": "md-uq", "value": "760px" },
+      { "name": "mobile", "value": "820px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Site Header",
+      "kind": "nav",
+      "refersTo": "site-header",
+      "description": "Sticky architectural header with wide-tracked wordmark, uppercase nav links, and tabular stream clock.",
+      "html": "<header class=\"ds-site-header\"><div class=\"ds-header-wrap\"><a class=\"ds-site-name\" href=\"#\">Abhishek</a><nav class=\"ds-site-nav\" aria-label=\"Main\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Research</a><a href=\"#\">Teaching</a><span class=\"ds-stream-clock\" aria-hidden=\"true\">STREAM t=0124</span></nav></div></header>",
+      "css": ".ds-site-header { border-bottom: 1px solid var(--line, #D8D4CA); background: color-mix(in srgb, var(--bg, #FAF9F6) 90%, transparent); backdrop-filter: blur(8px); } .ds-header-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; } .ds-site-name { font-family: var(--font-display, \"Jost\", sans-serif); font-weight: 500; font-size: 18px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink, #151822); text-decoration: none; } .ds-site-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .ds-site-nav a { font-family: var(--font-display, \"Jost\", sans-serif); font-size: 14px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft, #43485C); text-decoration: none; padding: 8px 13px; border-bottom: 2px solid transparent; transition: color 180ms cubic-bezier(0.19, 1, 0.22, 1), border-color 180ms cubic-bezier(0.19, 1, 0.22, 1); } .ds-site-nav a:hover { color: var(--ink, #151822); border-bottom-color: var(--madder, #9E2B54); } .ds-site-nav a[aria-current=\"page\"] { color: var(--indigo, #2B2F7F); border-bottom-color: var(--indigo, #2B2F7F); } .ds-site-nav a:focus-visible { outline: 2.5px solid var(--indigo, #2B2F7F); outline-offset: 3px; } .ds-stream-clock { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted, #5A5F73); border-left: 1px solid var(--line, #D8D4CA); padding-left: 12px; margin-left: 6px; white-space: nowrap; }"
+    },
+    {
+      "name": "Canopy Stage",
+      "kind": "custom",
+      "refersTo": "canopy-stage",
+      "description": "Full-bleed silk-ribbon shader canopy paired with channel isolation and pause controls.",
+      "html": "<section class=\"ds-canopy-stage\"><div class=\"ds-canopy-canvas\"><svg viewBox=\"0 0 800 120\" preserveAspectRatio=\"none\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><path d=\"M0,74 C180,36 320,96 520,56 C660,28 740,68 800,48 L800,88 C740,104 660,64 520,92 C320,120 180,72 0,104 Z\" fill=\"rgba(43,47,127,0.24)\"/><path d=\"M0,54 C190,88 380,22 560,62 C680,88 750,42 800,56 L800,84 C750,70 680,114 560,88 C380,48 190,112 0,80 Z\" fill=\"rgba(178,58,101,0.22)\"/><path d=\"M0,38 C210,18 390,78 600,40 C700,22 760,54 800,42 L800,66 C760,78 700,46 600,64 C390,102 210,42 0,62 Z\" fill=\"rgba(242,179,26,0.26)\"/></svg></div><div class=\"ds-canopy-labels\"><span>All Chords · Indigo · Madder · Saffron</span><span>Hover underlined phrases</span></div></section>",
+      "css": ".ds-canopy-stage { border-bottom: 1px solid var(--line, #D8D4CA); background: var(--bg, #FAF9F6); overflow: hidden; } .ds-canopy-canvas { width: 100%; height: 128px; border-bottom: 1px solid var(--line, #D8D4CA); background: var(--band, #F3F1EC); display: block; } .ds-canopy-labels { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 20px; font-family: var(--font-display, \"Jost\", sans-serif); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted, #5A5F73); }"
+    },
+    {
+      "name": "Chord Toggle Button",
+      "kind": "chip",
+      "refersTo": "chord-btn",
+      "description": "Pill toggle for isolating Indigo, Madder, or Saffron stream channels or pausing motion.",
+      "html": "<div style=\"display:flex;gap:6px;flex-wrap:wrap\"><button type=\"button\" class=\"ds-chord-btn\" aria-pressed=\"true\">All Chords</button><button type=\"button\" class=\"ds-chord-btn ds-chord-indigo\" aria-pressed=\"false\"><span class=\"ds-swatch\" style=\"background:#2B2F7F\"></span>Indigo · HBML</button><button type=\"button\" class=\"ds-chord-btn ds-chord-madder\" aria-pressed=\"true\"><span class=\"ds-swatch\" style=\"background:#B23A65\"></span>Madder · Anytime UQ</button><button type=\"button\" class=\"ds-chord-btn ds-chord-saffron\" aria-pressed=\"false\"><span class=\"ds-swatch\" style=\"background:#F2B31A\"></span>Saffron · Teaching</button></div>",
+      "css": ".ds-chord-btn { appearance: none; background: transparent; border: 1px solid var(--line, #D8D4CA); color: var(--soft, #43485C); font: 500 11.5px/1 var(--font-display, \"Jost\", sans-serif); letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: border-color 180ms cubic-bezier(0.19, 1, 0.22, 1), background-color 180ms cubic-bezier(0.19, 1, 0.22, 1), color 180ms cubic-bezier(0.19, 1, 0.22, 1); } .ds-chord-btn:hover { border-color: var(--ink, #151822); color: var(--ink, #151822); } .ds-chord-btn:focus-visible { outline: 2.5px solid var(--indigo, #2B2F7F); outline-offset: 3px; } .ds-chord-btn .ds-swatch { width: 8px; height: 8px; border-radius: 50%; flex: none; } .ds-chord-btn[aria-pressed=\"true\"] { background: var(--ink, #151822); color: var(--bg, #FAF9F6); border-color: var(--ink, #151822); } .ds-chord-btn[aria-pressed=\"true\"] .ds-swatch { background: currentColor !important; box-shadow: 0 0 0 1px currentColor; } .ds-chord-indigo[aria-pressed=\"true\"] { background: var(--indigo, #2B2F7F); border-color: var(--indigo, #2B2F7F); color: #FAF9F6; } .ds-chord-madder[aria-pressed=\"true\"] { background: var(--madder, #9E2B54); border-color: var(--madder, #9E2B54); color: #FAF9F6; } .ds-chord-saffron[aria-pressed=\"true\"] { background: var(--saffron-raw, #F2B31A); border-color: var(--saffron-raw, #F2B31A); color: #151822; }"
+    },
+    {
+      "name": "Primary Action Pill",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast Indigo capsule link used for the primary CV (PDF) action in the hero.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">CV (PDF)</a>",
+      "css": ".ds-btn-primary { display: inline-block; border: 1px solid var(--indigo, #2B2F7F); background: var(--indigo, #2B2F7F); color: #FAF9F6; border-radius: 999px; padding: 8px 16px; text-decoration: none; font-family: var(--font-body, \"Source Sans 3\", sans-serif); font-weight: 600; font-size: 15px; transition: filter 180ms cubic-bezier(0.19, 1, 0.22, 1), transform 180ms cubic-bezier(0.19, 1, 0.22, 1); } .ds-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2.5px solid var(--indigo, #2B2F7F); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Action Pill",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Panel-filled capsule link with strong hairline border for Email, GitHub, and Scholar links.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">GitHub</a>",
+      "css": ".ds-btn-secondary { display: inline-block; border: 1px solid var(--line-strong, #B8B2A4); background: var(--panel, #FFFFFF); color: var(--ink, #151822); border-radius: 999px; padding: 8px 16px; text-decoration: none; font-family: var(--font-body, \"Source Sans 3\", sans-serif); font-weight: 600; font-size: 15px; transition: transform 180ms cubic-bezier(0.19, 1, 0.22, 1), border-color 180ms cubic-bezier(0.19, 1, 0.22, 1), background-color 180ms cubic-bezier(0.19, 1, 0.22, 1); } .ds-btn-secondary:hover { border-color: var(--indigo, #2B2F7F); background: var(--indigo-soft, rgba(43, 47, 127, 0.10)); transform: translateY(-1px); } .ds-btn-secondary:focus-visible { outline: 2.5px solid var(--indigo, #2B2F7F); outline-offset: 3px; }"
+    },
+    {
+      "name": "Inline Hover Term",
+      "kind": "custom",
+      "refersTo": "inline-term",
+      "description": "Voice-underlined prose trigger button that wakes synthetic micro-waveform popovers on hover or focus.",
+      "html": "<p class=\"ds-prose\">I work on <button type=\"button\" class=\"ds-inline-term ds-voice-indigo\">sequential learning</button> and <button type=\"button\" class=\"ds-inline-term ds-voice-madder\">anytime-valid uncertainty quantification</button>.</p>",
+      "css": ".ds-prose { font-family: var(--font-body, \"Source Sans 3\", sans-serif); font-size: 17px; color: var(--soft, #43485C); } .ds-inline-term { display: inline; cursor: pointer; color: var(--ink, #151822); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--madder-raw, #B23A65); text-decoration-thickness: 2px; text-underline-offset: 0.24em; background: none; border: 0; padding: 0; transition: background-color 160ms cubic-bezier(0.19, 1, 0.22, 1), color 160ms cubic-bezier(0.19, 1, 0.22, 1); } .ds-voice-indigo { text-decoration-color: var(--indigo, #2B2F7F); } .ds-voice-madder { text-decoration-color: var(--madder-raw, #B23A65); } .ds-inline-term:hover, .ds-inline-term:focus-visible { background: var(--saffron-soft, rgba(242, 179, 26, 0.18)); color: var(--ink, #151822); outline: 2px solid var(--indigo, #2B2F7F); outline-offset: 2px; }"
+    },
+    {
+      "name": "Hover Trace Popover",
+      "kind": "custom",
+      "refersTo": "hover-trace-popover",
+      "description": "Sharp-cornered floating overlay plotting a dual-path synthetic trace SVG beside a concise explanatory note.",
+      "html": "<aside class=\"ds-hover-trace-popover\"><div class=\"ds-htp-head\"><span>ONLINE WEIGHTS w_t</span><span>SYNTHETIC TRACE</span></div><svg class=\"ds-htp-svg\" viewBox=\"0 0 244 60\" fill=\"none\"><path d=\"M 4 50 C 48 48, 90 20, 140 16 S 210 12, 240 10\" stroke=\"#2B2F7F\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M 4 30 C 52 34, 98 44, 150 48 S 215 52, 240 54\" stroke=\"#5A5F73\" stroke-width=\"1.4\" stroke-dasharray=\"4 4\" stroke-linecap=\"round\"/></svg><p class=\"ds-htp-note\">Simplex expert weights update step by step as delayed errors arrive, requiring no offline split.</p></aside>",
+      "css": ".ds-hover-trace-popover { width: 268px; background: var(--panel, #FFFFFF); border: 1px solid var(--line-strong, #B8B2A4); box-shadow: 0 14px 36px rgba(15, 18, 27, 0.14); padding: 12px 14px; } .ds-htp-head { display: flex; justify-content: space-between; font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 11px; color: var(--indigo, #2B2F7F); margin-bottom: 6px; } .ds-htp-svg { display: block; width: 100%; height: 64px; margin-bottom: 6px; } .ds-htp-note { font-family: var(--font-body, \"Source Sans 3\", sans-serif); font-size: 13px; line-height: 1.4; color: var(--soft, #43485C); margin: 0; }"
+    },
+    {
+      "name": "Stream Lane",
+      "kind": "card",
+      "refersTo": "stream-lane",
+      "description": "Opening dual-column architectural container with a 3px chord top rule and nested signal ledger.",
+      "html": "<section class=\"ds-stream-lane\"><div class=\"ds-lane-head\"><h2>Research Explainers</h2><a class=\"ds-lane-link\" href=\"#\">All research →</a></div><p class=\"ds-lane-copy\">Working papers explained through live, browser-based sequential simulators.</p></section>",
+      "css": ".ds-stream-lane { background: var(--panel, #FFFFFF); border: 1px solid var(--line, #D8D4CA); border-top: 3px solid var(--indigo, #2B2F7F); padding: 22px 24px; transition: border-color 220ms cubic-bezier(0.19, 1, 0.22, 1), transform 220ms cubic-bezier(0.19, 1, 0.22, 1); } .ds-stream-lane:hover { transform: translateY(-2px); border-color: var(--line-strong, #B8B2A4); border-top-color: var(--indigo, #2B2F7F); } .ds-lane-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; } .ds-lane-head h2 { margin: 0; font-family: var(--font-display, \"Jost\", sans-serif); font-size: 24px; font-weight: 500; color: var(--ink, #151822); } .ds-lane-link { font-family: var(--font-display, \"Jost\", sans-serif); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; color: var(--indigo, #2B2F7F); } .ds-lane-link:hover { color: var(--madder, #9E2B54); } .ds-lane-copy { margin: 0; font-family: var(--font-body, \"Source Sans 3\", sans-serif); font-size: 16px; color: var(--soft, #43485C); }"
+    },
+    {
+      "name": "Stream Ledger Entry",
+      "kind": "custom",
+      "refersTo": "stream-entry",
+      "description": "Hairline-delimited ledger row with monospace timestamp, title, summary, and left-to-right gradient wave wipe on hover.",
+      "html": "<div class=\"ds-stream-entry\"><div class=\"ds-entry-inner\"><span class=\"ds-entry-stamp\">EXP-01 · CGM</span><div><a class=\"ds-entry-title\" href=\"#\">HBML: Hedging-Based Glucose Forecasting</a><p class=\"ds-entry-desc\">Scale-free √t expert aggregation over delayed multi-horizon glucose forecasts.</p></div><a class=\"ds-entry-go\" href=\"#\">Open lab →</a></div></div>",
+      "css": ".ds-stream-entry { position: relative; border-top: 1px solid var(--line, #D8D4CA); border-bottom: 1px solid var(--line, #D8D4CA); padding: 14px 0; overflow: hidden; } .ds-stream-entry::before { content: \"\"; position: absolute; inset: 0; background: linear-gradient(95deg, rgba(43, 47, 127, 0.10) 0%, rgba(178, 58, 101, 0.11) 60%, transparent 100%); transform: scaleX(0); transform-origin: left center; transition: transform 380ms cubic-bezier(0.19, 1, 0.22, 1); pointer-events: none; } .ds-stream-entry:hover::before, .ds-stream-entry:focus-within::before { transform: scaleX(1); } .ds-entry-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 6.8em minmax(0, 1fr) auto; gap: 12px 18px; align-items: baseline; } .ds-entry-stamp { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--muted, #5A5F73); } .ds-entry-title { display: block; font-family: var(--font-display, \"Jost\", sans-serif); font-weight: 600; font-size: 18px; color: var(--ink, #151822); text-decoration: none; } .ds-entry-title:hover { color: var(--indigo, #2B2F7F); } .ds-entry-desc { margin: 4px 0 0; font-family: var(--font-body, \"Source Sans 3\", sans-serif); font-size: 15.5px; color: var(--soft, #43485C); } .ds-entry-go { font-family: var(--font-display, \"Jost\", sans-serif); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--indigo, #2B2F7F); white-space: nowrap; }"
+    },
+    {
+      "name": "Course Guide Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Sharp-cornered study guide card with mono pill tags, 2px voice-coded top border, and bottom-pinned action link.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-tag-row\"><span class=\"ds-tag\">Summer &amp; Fall 2026</span><span class=\"ds-tag\">8 modules</span></div><h3>Stats 102C: Monte Carlo Methods</h3><p>Inverse CDF &amp; Jacobians, rejection sampling, variance reduction, importance sampling, Bayesian coverage, and MCMC.</p><a class=\"ds-more\" href=\"#\">Open study guide →</a></article>",
+      "css": ".ds-card { background: var(--panel, #FFFFFF); border: 1px solid var(--line, #D8D4CA); border-top: 2px solid var(--indigo, #2B2F7F); padding: 20px 22px; display: flex; flex-direction: column; transition: transform 200ms cubic-bezier(0.19, 1, 0.22, 1), border-color 200ms cubic-bezier(0.19, 1, 0.22, 1); } .ds-card:hover { transform: translateY(-2px); border-color: var(--line-strong, #B8B2A4); border-top-color: var(--indigo, #2B2F7F); } .ds-tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } .ds-tag { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12px; font-weight: 500; color: var(--indigo, #2B2F7F); background: rgba(43, 47, 127, 0.10); border: 1px solid color-mix(in srgb, #2B2F7F 22%, transparent); border-radius: 999px; padding: 3px 10px; } .ds-card h3 { margin: 0 0 8px; font-family: var(--font-display, \"Jost\", sans-serif); font-size: 20px; font-weight: 600; color: var(--ink, #151822); } .ds-card p { margin: 0 0 12px; font-family: var(--font-body, \"Source Sans 3\", sans-serif); font-size: 15.5px; color: var(--soft, #43485C); } .ds-more { margin-top: auto; padding-top: 10px; font-family: var(--font-display, \"Jost\", sans-serif); font-weight: 600; font-size: 14px; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; color: var(--indigo, #2B2F7F); } .ds-more:hover { color: var(--madder, #9E2B54); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sunlit Signal Stream",
+    "overview": "Color Chord Counterpoint treats an academic statistics website as a live, sunlit mathematical instrument rather than a static CV ledger. Three translucent silk-ink time-series channels—Indigo for Hedging-Based Machine Learning (HBML), Madder for Anytime-Valid Uncertainty Quantification, and Saffron for UCLA Statistics teaching—cross warm courtyard paper in real time via a full-width WebGL FBM shader (assets/stream-shader.js) that falls back seamlessly to 2D Canvas and pauses automatically under prefers-reduced-motion.\n\nStructural surfaces remain crisp, flat, and architectural: sharp-cornered white panels (0px radius) sit over sunlit paper (#FAF9F6) and warm band tint (#F3F1EC), partitioned by 1px structural hairlines and 2px–3px chord-colored top rules. Rather than decorating with SaaS drop shadows or rounded card grids, depth comes from hairline framing, live shader velocity, left-to-right gradient wave wipes on ledger rows, and inline hover popovers that plot schematic synthetic waveforms on demand.\n\nThis system rejects fabricated empirical claims, unverified pre-publication results, and hidden navigation sprawl: every interactive widget explicitly demonstrates mechanisms on synthetic trajectories while keeping research explainers and all 11 professor-specific teaching guides at equal visual hierarchy on a zero-build static architecture.",
+    "keyCharacteristics": [
+      "Three-Voice Counterpoint: Indigo (#2B2F7F), Madder (#9E2B54 / #B23A65), and Saffron (#8A5C00 / #F2B31A) isolate or weave together across the canopy shader, inline prose underlines, entry wipes, and lane top-rules.",
+      "Architectural Hairline Containment: Panels, stream lanes, cards, and portrait frames use crisp 0px corners and 1px borders instead of resting shadows.",
+      "Self-Hosted Editorial & Instrument Typography: Geometric Jost display headings and tracked uppercase labels pair with humanist Source Sans 3 prose and JetBrains Mono tabular timestamps.",
+      "Zero-Build Progressive Enhancement: Pure static HTML/CSS/JS with automatic prefers-color-scheme: dark adaptation, 2D Canvas shader fallback, and prefers-reduced-motion safety."
+    ],
+    "rules": [
+      {
+        "name": "The Channel-Voice Rule",
+        "body": "Never assign Indigo, Madder, or Saffron arbitrarily: Indigo belongs exclusively to HBML/computational threads, Madder to Anytime-Valid UQ/linear-model theory, and Saffron to UCLA teaching/introductory guides.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text-Safe Contrast Rule",
+        "body": "Always use colors.madder (#9E2B54) and colors.saffron (#8A5C00) for text and border contrast on light paper; reserve colors.madder-raw (#B23A65) and colors.saffron-raw (#F2B31A) for shader beams, solid swatch dots, thick underlines (2px), top rules (2px–3px), and dark-inked active Saffron buttons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Stamp Rule",
+        "body": "Every numeric clock, ledger stamp, date tag, and chart readout must use JetBrains Mono with font-variant-numeric: tabular-nums so streaming updates never cause horizontal layout jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tight Measure Rule",
+        "body": "Keep body paragraphs capped at 72ch (64ch for .lede, 68ch for .entry-desc) so analytical prose remains scannable beside wide interactive grids.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Static containers—stream lanes, course cards, portrait frames, and lab panels—never carry resting box-shadow; depth is signaled by 1px hairlines and chord-colored top rules.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve voice-to-topic binding across every surface: Indigo (#2B2F7F) for HBML/computational stats, Madder (#9E2B54 / #B23A65) for Anytime UQ/linear models, and Saffron (#8A5C00 / #F2B31A) for UCLA teaching guides.",
+      "Do keep architectural containers (stream-lane, card, portrait-frame, hover-trace-popover) at 0px corner radius with 1px hairlines and 2px–3px top rules, reserving 999px pill geometry strictly for buttons, tags, and filter/chord toggles.",
+      "Do route all font families through the self-hosted @font-face WOFF2 stacks (Jost, Source Sans 3, JetBrains Mono) and format numeric stamps and stream readouts with font-variant-numeric: tabular-nums.",
+      "Do label synthetic explanatory traces (SYNTHETIC TRACE) clearly and respect prefers-reduced-motion: reduce by pausing stream motion and collapsing CSS transitions to 0.01ms.",
+      "Do verify light and dark mode contrast via the :root custom properties so both #FAF9F6 courtyard paper and #0F121B midnight ground stay legible."
+    ],
+    "donts": [
+      "Don't add resting box-shadow to cards, lanes, or portrait frames; reserve shadows strictly for hover-trace-popover (0 14px 36px rgba(15, 18, 27, 0.14)) and canvas tooltips.",
+      "Don't expose commented-out Projects or Music navigation links on top-level or research explainer pages.",
+      "Don't use saffron-raw (#F2B31A) as body text on #FAF9F6 paper or #FAF9F6 text on a Saffron pill; pair saffron-raw backgrounds with #151822 ink and use saffron (#8A5C00) for text on light ground.",
+      "Don't publish empirical results or unverified performance numbers in inline-term popovers or working-paper summaries; explain algorithms and mechanisms instead.",
+      "Don't introduce external CDNs, build-step CSS preprocessors, or Tailwind utility dependencies into the core pages."
+    ]
+  }
+}

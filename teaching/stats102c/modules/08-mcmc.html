@@ -4,19 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 8: Markov Chains &amp; Metropolis-Hastings (MCMC) — Stats 102C</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/common.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
 <nav class="topbar" aria-label="Module">
-  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 8 of 8: Markov Chains &amp; MCMC</span></div>
-  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  <div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 8 of 8: Markov Chains &amp; MCMC</span></div>
+  <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 102C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
 </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
 <header class="band" style="border-top:0">
 <div class="wrap">
@@ -35,6 +34,7 @@
   <h2>Block A: Discrete &amp; Continuous Markov Chains</h2>
   <p class="lede">Before building MCMC algorithms, we study forward Markov models: given a state space and a one-step rule (a transition matrix $P$ or kernel $K$), how do multi-step probabilities $v_t = v_0 P^t$ evolve, which chains forget their starting point, and when does a unique limiting distribution exist?</p>
 
+  <h2 class="sr-only">Core Theory and Methods</h2>
   <div class="method-grid">
     <div class="card">
       <div class="sec-label">Overview · Block A</div>
@@ -172,7 +172,7 @@ rbind(empirical = prop.table(table(X)), stationary = pi_stat)</code></pre></div>
   <h3 style="margin-top:26px">Markov Chain Practice Problems (Similar to HW #7 Q2)</h3>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 8.1: Multi-Step Powers $v_0 P^t$, Expectations &amp; Stationary $\pi$</h4>
+      <h3>Problem 8.1: Multi-Step Powers $v_0 P^t$, Expectations &amp; Stationary $\pi$</h3>
       <p class="goal"><b>Overarching goal:</b> Compute finite-horizon Markov probabilities using the Markov property, evaluate expected states $E[X_t \mid X_0]$, and connect long-run distributions to global balance $\pi P = \pi$.</p>
       <ol class="parts">
         <li>For the Island Weather transition matrix $P = \begin{bmatrix}0.6 &amp; 0.3 &amp; 0.1\\ 0.5 &amp; 0.4 &amp; 0.1\\ 0.2 &amp; 0.2 &amp; 0.6\end{bmatrix}$ over states $\{1:\text{Rainy},\, 2:\text{Cloudy},\, 3:\text{Sunny}\}$, use the Markov property and Chapman–Kolmogorov multiplication $v_t = v_0 P^t$ starting at Sunny ($v_0 = [0, 0, 1]$) to compute $v_1$ and $v_2$ by hand.</li>
@@ -196,7 +196,7 @@ list(v2 = drop(v2), EW2 = sum((1:3) * v2), emp = prop.table(table(X)), exact_pi 
     </div>
 
     <div class="prob">
-      <h4>Problem 8.2: Irreducibility, Periodicity &amp; Lazy Self-Loops</h4>
+      <h3>Problem 8.2: Irreducibility, Periodicity &amp; Lazy Self-Loops</h3>
       <p class="goal"><b>Overarching goal:</b> See why irreducibility and recurrence guarantee a stationary distribution $\pi$, yet aperiodicity is still required for $P^t$ to converge to a limiting distribution.</p>
       <ol class="parts">
         <li>Inspect $P_1 = \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$: verify that it is irreducible and recurrent, find all return times $\{t \ge 1 : (P_1^t)_{11} &gt; 0\}$ to compute period $d(1)$, and solve $\pi P_1 = \pi$.</li>
@@ -221,7 +221,7 @@ cbind(t = 1:6, P1_state1 = step_probs(P1)[, 1], P2_state1 = step_probs(P2)[, 1])
     </div>
 
     <div class="prob">
-      <h4>Problem 8.3: Recurrence vs. Transience &amp; Multiple Stationary Laws</h4>
+      <h3>Problem 8.3: Recurrence vs. Transience &amp; Multiple Stationary Laws</h3>
       <p class="goal"><b>Overarching goal:</b> Classify transient and absorbing recurrent classes in a reducible chain, and derive starting-state-dependent limiting absorption probabilities.</p>
       <ol class="parts">
         <li>Examine $P = \begin{bmatrix}0.4 &amp; 0.4 &amp; 0.2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$ over states $\{1, 2, 3\}$. Is this chain irreducible? Classify each state as <b>recurrent</b> or <b>transient</b>.</li>
@@ -403,7 +403,7 @@ acf(X[501:n], lag.max = 40)</code></pre></div>
   <h3 style="margin-top:26px">MCMC Practice Problems (Similar to HW #8)</h3>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 8.4: Practical vs. Theoretical Irreducibility in Bimodal M-H</h4>
+      <h3>Problem 8.4: Practical vs. Theoretical Irreducibility in Bimodal M-H</h3>
       <p class="goal"><b>Overarching goal:</b> Distinguish mathematical irreducibility from practical mode trapping when running random-walk Metropolis on a bimodal Gaussian mixture $f(x) = 0.5\,\phi(x + 6) + 0.5\,\phi(x - 6)$, where $\phi(z) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}$ denotes the standard Normal $N(0, 1)$ density.</p>
       <ol class="parts">
         <li>Starting at $X_0 = -6$ with uniform step proposal $Y \mid X_t \sim \text{Unif}(X_t - C,\, X_t + C)$ and $C = 0.5$, explain why the chain is <i>theoretically</i> irreducible (can reach $+6$ in finite steps).</li>
@@ -431,7 +431,7 @@ rbind(C_0.5 = mh_bimod(0.5), C_8.0 = mh_bimod(8.0))</code></pre></div>
     </div>
 
     <div class="prob">
-      <h4>Problem 8.5: Asymmetric Hastings Ratio &amp; Effective Sample Size</h4>
+      <h3>Problem 8.5: Asymmetric Hastings Ratio &amp; Effective Sample Size</h3>
       <p class="goal"><b>Overarching goal:</b> Verify why asymmetric proposals (like $\chi^2$ and Gamma in HW #8) require the $g(x\mid y)/g(y\mid x)$ Hastings factor when sampling $f(x) = e^{-x}$ ($x &gt; 0$) via $Y \mid X_t \sim \text{Exp}(1/X_t)$.</p>
       <ol class="parts">
         <li>Write the proposal density $g(y \mid x) = \frac{1}{x}e^{-y/x}$ and derive the exact M-H acceptance ratio $r(x, y) = \min\!\left(1, \frac{f(y)g(x\mid y)}{f(x)g(y\mid x)}\right)$.</li>
@@ -461,7 +461,7 @@ rbind(correct_MH = run_exp_mh(TRUE), missing_Hastings = run_exp_mh(FALSE))</code
     </div>
 
     <div class="prob">
-      <h4>Problem 8.6: Goldilocks Spread &amp; Cauchy Quantile Diagnostics (HW #8 Q1)</h4>
+      <h3>Problem 8.6: Goldilocks Spread &amp; Cauchy Quantile Diagnostics (HW #8 Q1)</h3>
       <p class="goal"><b>Overarching goal:</b> See why a $95\%$ acceptance rate is often terrible in Metropolis-Hastings, and how to validate a heavy-tailed $\text{Cauchy}(0, 1)$ chain.</p>
       <ol class="parts">
         <li>For sampling $\text{Cauchy}(0, 1)$ with proposal $Y \sim N(X_t, \sigma^2)$, compare the expected behavior of $\sigma = 0.05$, $\sigma = 2$, and $\sigma = 40$ on acceptance rate and lag-1 autocorrelation.</li>

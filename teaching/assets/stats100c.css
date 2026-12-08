@@ -1,0 +1,65 @@
+/* Reading extensions to the approved shared-core layout. */
+.module-lesson .lesson-hero h1 { max-width: 28ch; }
+.module-lesson section[id] { scroll-margin-top: 84px; }
+.module-lesson .prerequisites { max-width: 76ch; margin: 22px 0; padding: 16px 20px; background: var(--band); }
+.module-lesson .prerequisites p { margin: 6px 0; }
+.module-lesson .lesson-definition { max-width: 76ch; }
+.module-lesson .lesson-definition dd { margin-bottom: 12px; }
+.module-lesson .lesson-definition code { white-space: normal; }
+.module-lesson .reading-section h3 { margin-top: 30px; }
+.module-lesson .lesson-eq { line-height: 1.8; }
+.module-lesson .lesson-eq p { margin: 0 0 8px; }
+.module-lesson .math-table { width: auto; min-width: 260px; margin-block: 18px; }
+.module-lesson .math-table th, .module-lesson .math-table td { padding: 10px 16px; }
+.module-readouts { margin: 22px 0; font-variant-numeric: tabular-nums; }
+.module-readouts > div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.module-readouts dt { font-size: 16px; }
+.module-readouts dd { margin: 0; font: 15px/1.65 var(--font-mono); }
+.module-widget [data-message] { max-width: 48ch; }
+.module-lesson .module-diagram { margin: 28px 0; padding: 20px; background: var(--band); max-width: 76ch; }
+.module-diagram figcaption { margin-top: 14px; color: var(--soft); }
+.module-diagram svg { width: 100%; max-width: 560px; height: auto; display: block; }
+.module-diagram text { fill: var(--soft); font: 15px var(--font-body); }
+.module-diagram .diagram-axis { stroke: var(--line-strong); fill: none; }
+.module-diagram .diagram-fit { stroke: var(--indigo); fill: none; stroke-width: 2.5; }
+.module-diagram .diagram-residual { stroke: var(--madder); fill: none; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.module-lesson .vector-equation { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 20px; padding-block: 8px; }
+.module-lesson .vector-column { display: inline-flex; flex-direction: column; gap: 6px; text-align: center; padding: 4px 12px; border-inline: 1px solid var(--soft); }
+.module-lesson .vector-equation .annotation { font-size: 16px; color: var(--soft); }
+.module-lesson .practice-list { max-width: 76ch; }
+.module-lesson .answer-body h4 { margin-top: 26px; }
+.module-lesson .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
+.module-lesson .pager a { max-width: 45ch; min-height: 44px; display: inline-flex; align-items: center; }
+.module-lesson .extension-lab { margin: 24px 0; }
+.module-lesson .extension-lab > summary { padding: 14px 18px; cursor: pointer; border: 1px solid var(--line); min-height: 48px; }
+.module-lesson .extension-lab > div { margin-top: 20px; }
+.module-lesson .extension-lab .card { border-top-width: 1px; }
+.module-lesson .rcard { max-width: 100%; }
+.module-lesson .rcard summary { min-height: 48px; }
+.module-lesson .rcard pre { padding-top: 62px; }
+.module-lesson .module-check input { font-weight: 400; }
+.module-lesson .reference-note { max-width: 76ch; color: var(--soft); font-size: 16px; }
+.course-recap tbody th { font: 500 15px/1.5 var(--font-body); text-transform: none; letter-spacing: normal; }
+@media (max-width: 720px) {
+  .course-recap .tbl, .course-recap tbody, .course-recap tr, .course-recap td, .course-recap tbody th { display: block; width: 100%; }
+  .course-recap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .course-recap tr { padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .course-recap tr:first-child { padding-top: 0; }
+  .course-recap tr:last-child { padding-bottom: 0; border-bottom: 0; }
+  .course-recap td { padding: 7px 0; border: 0; }
+  .course-recap tbody th { padding: 0 0 12px; border: 0; font: 500 19px/1.3 var(--font-display); }
+  .course-recap td::before { content: attr(data-label); display: block; font-weight: 600; margin-bottom: 3px; color: var(--soft); }
+}
+@media (max-width: 800px) {
+  .module-lesson section[id] { scroll-margin-top: 20px; }
+  .module-lesson .bench { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .module-lesson .lesson-hero h1 { font-size: 32px; }
+  .module-lesson .module-diagram { padding: 14px; }
+  .module-diagram text { font-size: 17px; }
+  .module-lesson .vector-equation { font-size: 18px; gap: 10px; }
+  .module-lesson .math-table th, .module-lesson .math-table td { padding: 8px; }
+  .module-readouts > div { gap: 10px; }
+  .module-readouts dt { font-size: 15px; }
+}

@@ -4,32 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Module 5: Two-Way Tables & Permutation Tests — Stats 10 (Akram Almohalwas)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../../assets/study-guide.css">
   <script src="../../assets/study-guide.js"></script>
   <script src="../../assets/labs.js"></script>
 </head>
-<body>
+<body data-voice="saffron">
   <nav class="topbar" aria-label="Module">
     <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <a href="../index.html">All Stats 10 (Akram Almohalwas) Modules</a>
       <span style="color:var(--soft)">·</span>
       <span>Module 5 of 5: Two-Way Tables & Permutation Tests</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 10 · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
   </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>5. Two-Proportion Contingency Tables & Permutation Tests</h1>
       <p class="lede">When comparing two proportions in an observational or experimental dataset, shuffling group labels inside a <code>for</code> loop tests $H_0: p_1 - p_2 = 0$ without formulas—while study design dictates causation vs. generalizability.</p>
-      <div class="method-grid">
+      <h2 class="sr-only">Core Theory and Methods</h2>
+  <div class="method-grid">
         <div class="card">
           <div class="sec-label">Overview</div>
           <h3>What Problem Are We Solving?</h3>
@@ -99,7 +99,7 @@ mean(diff_props &gt; obs_diff)</code></pre></div>
       <p class="lede">Practice permutation p-values and scope-of-inference reasoning from SS24 Lab 4 & DA 6.</p>
       <div class="probs">
         <div class="prob">
-          <h4>Problem 5.1: Generalizability vs. Causation (DA 6 & Lab 4)</h4>
+          <h3>Problem 5.1: Generalizability vs. Causation (DA 6 & Lab 4)</h3>
           <p class="goal"><b>Goal:</b> Distinguish random sampling from random assignment.</p>
           <ol class="parts">
 <li>In <code>CDC-New.csv</code>, respondents self-report whether they exercised in the past month (<code>exerany</code>) and whether they have good health. If a permutation test gives $p\text{-value} &lt; 0.001$, can we conclude exercising <i>causes</i> good health?</li>

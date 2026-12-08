@@ -1,80 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Module 3: Matrix OLS, Centering & Quadratic Forms — Stats 100C (Nicolas Christou)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
-  <link rel="stylesheet" href="../../assets/study-guide.css">
-  <script src="../../assets/study-guide.js"></script>
-  <script src="../../assets/labs.js"></script>
-</head>
-<body>
-  <nav class="topbar" aria-label="Module">
-    <div class="topbar-links">
-      <a href="../../../teaching.html">← Teaching</a>
-      <span style="color:var(--soft)">·</span>
-      <a href="../index.html">All Stats 100C (Nicolas Christou) Modules</a>
-      <span style="color:var(--soft)">·</span>
-      <span>Module 3 of 5: Matrix OLS, Centering & Quadratic Forms</span>
-    </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
-  </nav>
-
-  <header class="band" style="border-top:0">
-    <div class="wrap">
-      <h1>3. Multivariate OLS, Centering Matrices & Quadratic Forms</h1>
-      <p class="lede">Transitioning from scalar summations to matrix notation $Y = X\beta + \varepsilon$, we invert $2\times 2$ design matrices explicitly and show why symmetric idempotent quadratic forms follow $\chi^2$ distributions.</p>
-      <div class="method-grid">
-        <div class="card">
-          <div class="sec-label">Overview</div>
-          <h3>What Problem Are We Solving?</h3>
-          <p>Covering Summer Week 4 and Spring Weeks 6 &amp; 8, we invert $X^\top X = \begin{bmatrix} n &amp; \sum x_i \\ \sum x_i &amp; \sum x_i^2 \end{bmatrix}$ to recover scalar SLR formulas, study $C = I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top$, prove $y^\top C y = \sum(y_i - \bar{y})^2$, and connect $(I - H)$ to $\chi^2_{n-k-1}$.</p>
-          <div class="eq">$$(X^\top X)^{-1} = \frac{1}{n S_{xx}}\begin{bmatrix} \sum x_i^2 & -\sum x_i \\ -\sum x_i & n \end{bmatrix}, \qquad \frac{y^\top(I - H)y}{\sigma^2} \sim \chi^2_{n-k-1}$$</div>
-        </div>
-        <div class="card">
-          <div class="sec-label">Algorithm &amp; Rules</div>
-          <h3>Core Steps &amp; Definitions</h3>
-          <ul class="steps">
-            <li><b>Verify SLR determinant:</b> $\det(X^\top X) = n\sum x_i^2 - (\sum x_i)^2 = n \sum (x_i - \bar{x})^2 = n S_{xx}$.</li>
-            <li><b>Centering matrix trick (Spring Wk 8):</b> Let $J = \frac{1}{n}\mathbf{1}\mathbf{1}^\top$. Then $(I - J)y = y - \bar{y}\mathbf{1}$, so $y^\top (I - J) y = \sum_{i=1}^n (y_i - \bar{y})^2 = \text{SST}$.</li>
-            <li><b>Quadratic forms Theorem:</b> If $Z \sim \mathcal{N}(0, I_n)$ and $A$ is symmetric idempotent of rank $r$, then $Z^\top A Z \sim \chi^2_r$.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="sec-label">Conditions</div>
-          <h3>Assumptions &amp; Watch-Outs</h3>
-          <ul class="steps">
-            <li><b>Non-central $\chi^2$ check (Spring Wk 8):</b> Wait to check $\mu^\top A \mu = 0$! Under $H_0$ or inside $\text{Im}(X)^\perp$ where $(I-H)X\beta = 0$, the mean term vanishes, keeping the quadratic form purely central $\chi^2$!</li>
-            <li><b>Matrix dimensions:</b> With $k$ predictors + intercept, $X$ is $n \times (k + 1)$ and $\text{tr}(I - H) = n - k - 1$.</li>
-          </ul>
-          <div class="callout"><b>Christou Spring Wk 8 shortcut:</b> Factoring $I - H = (I - H)^\top (I - H)$ lets you compute $\text{SSE} = y^\top(I - H)y = (y - X\hat{\beta})^\top(y - X\hat{\beta})$ seamlessly.</div>
-        </div>
-        <div class="card">
-          <div class="sec-label">Intuition</div>
-          <h3>Geometric &amp; Conceptual Picture</h3>
-          <p>Multiplying any vector by $I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top$ subtracts the mean; multiplying by $I - H$ subtracts the entire regression hyperplane fit.</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <section class="band">
-    <div class="wrap">
-      <h2>Interactive Lab: Orthogonal Projection & Centering Geometry</h2>
-      <div class="guide-card">
-        <div class="sec-label">Widget Guide</div>
-        <h3>How to Explore This Lab</h3>
-        <ul class="steps">
-          <li><b>Explore $H$ and $I - H$:</b> Watch the residual component $(I - H)y$ remain perpendicular to $\text{Im}(X)$ as $y$ varies.</li>
-        </ul>
-      </div>
-      <div class="bench" data-lab="colspace-proj"></div>
-      <details class="rcard" open>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix least squares, centering, and quadratic forms · Stats 100C (Nicolas Christou)</title>
+<meta name="description" content="Translate the scalar calculations into matrix operations you can check entry by entry. Then explain why a residual sum of squares has a chi-square distribution under Gaussian errors.">
+<link rel="stylesheet" href="../../assets/study-guide.css"><link rel="stylesheet" href="../../assets/least-squares.css"><link rel="stylesheet" href="../../assets/stats100c.css">
+<script src="../../assets/study-guide.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/stats100c.js" defer></script>
+</head><body class="ls-lesson module-lesson" data-voice="madder">
+<a class="ls-skip" href="#lesson-content">Skip to lesson</a>
+<nav class="topbar" aria-label="Course"><div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><a href="../../../teaching.html">Teaching</a><a href="../index.html">Nicolas Christou guide</a><a href="../../stats100c-core/least-squares.html">Shared core</a></div><div class="topbar-meta"><button type="button" id="themeBtn">Toggle theme</button></div></nav>
+<main id="lesson-content">
+<header class="band lesson-hero"><div class="wrap"><h1>Matrix least squares, centering, and quadratic forms</h1><p class="lede">Translate the scalar calculations into matrix operations you can check entry by entry. Then explain why a residual sum of squares has a chi-square distribution under Gaussian errors.</p><p class="lesson-meta">Stats 100C · Nicolas Christou · Module 3 of 5</p><nav class="lesson-nav" aria-label="In this module"><a href="#notation">Notation</a><a href="#example">Worked example</a><a href="#ideas">Derivation</a><a href="#explore">Explore</a><a href="#practice">Practice</a><a href="#reference">R and further exploration</a></nav><div class="prerequisites"><strong>Before you begin</strong><p>Use <a href="01-summation-slr-blue.html">Module 1</a> for centered sums and <a href="02-residuals-anova-slr.html">Module 2</a> for residuals and χ² distributions. The matrix operations needed here are introduced below.</p></div><noscript><p class="lesson-note">The explanations, static diagrams, and worked solutions are available without JavaScript. Enable JavaScript to move the example controls, run additional simulations, and check numerical answers.</p></noscript></div></header>
+<section class="band reading-section" id="notation"><div class="wrap"><h2>Notation and assumptions</h2><dl class="lesson-definition"><dt>Vectors, matrices, and dimensions</dt><dd>An n-vector has n ordered real entries. An n×p matrix has n rows and p columns. For X with columns x₁,…,xₚ and β ∈ Rᵖ, Xβ = ∑ⱼβⱼxⱼ is an n-vector. In this module p counts all coefficients, including the intercept. The notation Rᵖ denotes the set of all real p-vectors.</dd><dt>Transpose, dot product, and norm</dt><dd>The transpose Aᵀ interchanges rows and columns. For equally sized vectors u and v, uᵀv = ∑uᵢvᵢ and ‖v‖² = vᵀv. Matrix products are formed by row–column dot products. Iₙ is the n×n identity, so Iₙv = v. The vector 1 has n entries equal to one.</dd><dt>Inverse, rank, and trace</dt><dd>A square matrix B is invertible if a matrix B⁻¹ satisfies B⁻¹B = BB⁻¹ = I. A matrix has full column rank when Xv = 0 implies v = 0. The rank counts independent column directions; tr(B) is the sum of diagonal entries. A symmetric matrix satisfies Bᵀ = B; an idempotent matrix satisfies B² = B.</dd><dt>Determinant of a 2×2 matrix</dt><dd>For B with rows (a,b) and (c,d), define det(B) = ad−bc. If this number is nonzero, B is invertible and B⁻¹ has rows (d,−b) and (−c,a), divided by det(B). This scalar identifies when the two-column normal equations can be uniquely solved.</dd></dl></div></section>
+<section class="band reading-section" id="example"><div class="wrap"><h2>A concrete starting point</h2><p>For x = (−1,0,1), the design matrix has rows (1,−1), (1,0), and (1,1). Multiplying it by β = (a,b) gives the vector (a−b,a,a+b). This is the same set of predictions as the scalar model; matrix notation packages the calculation without changing it.</p><figure class="module-diagram"><div class="vector-equation"><span>y =</span><span class="vector-column"><span>1</span><span>2</span><span>6</span></span><span>=</span><span class="vector-column"><span>3</span><span>3</span><span>3</span></span><span>+</span><span class="vector-column"><span>−2.5</span><span>0</span><span>2.5</span></span><span>+</span><span class="vector-column"><span>0.5</span><span>−1</span><span>0.5</span></span></div><figcaption>Mean component + centered fitted component + regression residual. Centering removes the first component; regression residualization removes the first two.</figcaption></figure><p>The columns of X have dot products XᵀX = diag(3,2), and Xᵀy = (9,5). Solving the two equations therefore gives a = 3 and b = 2.5. Here diag(3,2) means a matrix with those diagonal entries and zeros elsewhere; its inverse is diag(1/3,1/2).</p></div></section>
+<section class="band reading-section" id="ideas"><div class="wrap"><h2>Build the argument</h2><h3>Derive the coefficient formula before using it</h3><p>For a general real response vector y, minimize S(β) = (y−Xβ)ᵀ(y−Xβ). Differentiating with respect to each coefficient gives the normal equations XᵀXβ̂ = Xᵀy. If X has full column rank, then vᵀXᵀXv = ‖Xv‖² &gt; 0 for every nonzero v. Thus XᵀX has an inverse, and</p><div class="lesson-eq math">β̂ = (XᵀX)⁻¹Xᵀy.<br>ŷ = Xβ̂ = Hy, where H = X(XᵀX)⁻¹Xᵀ.</div><p>The matrix H is the hat matrix: it maps the response vector to its fitted values. Multiplication shows Hᵀ = H, H² = H, and Xᵀ(I−H) = 0. Its image is the column space of X: HX = X, and every Hy lies in that space. Thus H has rank p, while I−H keeps the other n−p orthogonal directions. Repeated fitting changes nothing because H² = H. For simple regression the determinant of XᵀX is nSₓₓ, so the scalar condition Sₓₓ &gt; 0 is exactly the invertibility condition.</p><h3>Centering is a simpler projection</h3><p>Define J = 11ᵀ/n and C = I−J. Since 1ᵀy/n is the sample mean, Jy = ȳ1 and Cy = y−ȳ1. Also J² = J and Jᵀ = J, so C² = C and Cᵀ = C. These properties turn a quadratic form—a scalar expression yᵀAy—into a squared norm:</p><div class="lesson-eq math">yᵀCy = (Cy)ᵀ(Cy) = ∑(yᵢ−ȳ)².<br>yᵀ(I−H)y = ‖(I−H)y‖² = SSE.</div><p>The centering matrix C and regression residual matrix I−H are different: C removes only a common mean, while I−H removes every fitted direction in X.</p><h3>Why rank becomes degrees of freedom</h3><p>A real symmetric matrix A has an orthonormal eigenbasis: A = UΛUᵀ, where UᵀU = I and Λ is diagonal. An eigenvector u is a nonzero vector satisfying Au = λu. If A² = A, then λ² = λ, so its eigenvalues are zero or one. A rank-r symmetric idempotent matrix keeps r orthogonal coordinates and removes the rest. Its trace is r; in particular tr(H) = p and tr(I−H) = n−p.</p><p>If Z ∼ N(0,Iₙ), then UᵀZ has independent standard normal coordinates: the rotation preserves identity covariance, and joint Gaussianity makes uncorrelated coordinates independent. Thus ZᵀAZ is the sum of squares of the r kept coordinates, giving χ²r. Under Y = Xβ+ε with ε ∼ N(0,σ²I), (I−H)Xβ = 0, so SSE/σ² ∼ χ²n−p. If a symmetric idempotent A does not remove the mean μ = E[Y], then YᵀAY/σ² has a noncentral chi-square distribution: the kept normal coordinates have nonzero means. Its noncentrality is μᵀAμ/σ². Symmetry and idempotence alone do not guarantee a central distribution.</p></div></section>
+<section class="band" id="explore"><div class="wrap"><h2>Predict, then test the example</h2><div class="lesson-lab module-widget" data-stats100c="c3"><h3>Shift the responses before centering and fitting</h3><p>Add the same number to all responses. Predict which vectors and sums of squares will change.</p><div class="lab-layout"><div><fieldset class="lab-controls" disabled><legend>Explore the stated finite example.</legend><label class="lab-field" for="c3-shift"><span class="field-label"><span>Common response shift d</span><output for="c3-shift">0.000</output></span><input id="c3-shift" data-param="shift" type="range" min="-3" max="3" step="0.25" value="0"></label><div class="lab-buttons"><button class="ls-button" type="button" data-preset="0">Reset responses</button></div></fieldset><div data-stats><dl class="module-readouts"><div><dt>Response mean</dt><dd><output data-value="Response mean">3.000</output></dd></div><div><dt>Centered sum of squares</dt><dd><output data-value="Centered sum of squares">14.000</output></dd></div><div><dt>Regression RSS</dt><dd><output data-value="Regression RSS">1.500</output></dd></div></dl></div><p class="lab-explanation" data-message aria-live="polite">The mean and fitted values move by d. The centered responses and regression residuals do not change, so neither sum of squares changes.</p></div><div><div data-graph><svg class="lesson-chart" viewBox="0 0 420 304" role="img" aria-label="Predictor x against Response / fitted value. Observed; Fitted. Numerical values appear beside the chart."><path class="grid" d="M56 244H386"/><text x="48" y="248" text-anchor="end">-3</text><path class="grid" d="M56 194.15384615384616H386"/><text x="48" y="198.15384615384616" text-anchor="end">0</text><path class="grid" d="M56 144.30769230769232H386"/><text x="48" y="148.30769230769232" text-anchor="end">3</text><path class="grid" d="M56 94.46153846153845H386"/><text x="48" y="98.46153846153845" text-anchor="end">6</text><path class="grid" d="M56 44.61538461538461H386"/><text x="48" y="48.61538461538461" text-anchor="end">9</text><path class="axis" d="M56 28V244H386" fill="none"/><text x="89" y="265" text-anchor="middle">-1</text><text x="221" y="265" text-anchor="middle">0</text><text x="353" y="265" text-anchor="middle">1</text><text x="220" y="294" text-anchor="middle">Predictor x</text><text x="14" y="136" text-anchor="middle" transform="rotate(-90 14 136)">Response / fitted value</text><circle cx="89" cy="177.53846153846155" r="4.5" fill="var(--ink)"/><circle cx="221" cy="160.9230769230769" r="4.5" fill="var(--ink)"/><circle cx="353" cy="94.46153846153845" r="4.5" fill="var(--ink)"/><path d="M89 185.84615384615384L221 144.30769230769232L353 102.76923076923077" fill="none" stroke="var(--indigo)" stroke-width="2.5"/></svg><div class="lab-key"><span><i style="--key-color:var(--ink)"></i>Observed</span><span><i style="--key-color:var(--indigo)"></i>Fitted</span></div></div><div data-table><div class="lesson-table-wrap"><table class="lesson-table"><caption class="sr-only">Values for this example</caption><thead><tr><th scope="col">yᵢ</th><th scope="col">(Cy)ᵢ</th><th scope="col">(Hy)ᵢ</th><th scope="col">((I−H)y)ᵢ</th></tr></thead><tbody><tr><th scope="row">1.000</th><td>-2.000</td><td>0.500</td><td>0.500</td></tr><tr><th scope="row">2.000</th><td>-1.000</td><td>3.000</td><td>-1.000</td></tr><tr><th scope="row">6.000</th><td>3.000</td><td>5.500</td><td>0.500</td></tr></tbody></table></div></div></div></div></div><p>After moving a control, explain which equation accounts for the change. A numerical example can test your intuition; the derivation establishes the general claim.</p></div></section>
+<section class="band" id="practice"><div class="wrap"><h2>Practice: develop the argument</h2><p>Each question pursues one theme through manageable parts. Try the explanation as well as the calculation before opening the hint or worked reasoning. Numerical checks accept answers rounded to three decimal places.</p><article class="lesson-practice" id="question-1"><h3>Question 1. How does matrix OLS recover the scalar formulas?</h3><p class="goal"><strong>Goal:</strong> Make every matrix operation correspond to a calculation already understood in simple regression.</p><p>Use an intercept and a varying fixed predictor x₁,…,xₙ. The design X has row i equal to (1,xᵢ).</p><ol class="lesson-parts"><li>Write XᵀX and Xᵀy in terms of scalar sums. State their dimensions.</li><li>Show det(XᵀX) = nSₓₓ and obtain its inverse using the 2×2 inverse rule. For B with rows (a,b),(c,d), that rule is B⁻¹ = (ad−bc)⁻¹ times the matrix with rows (d,−b),(−c,a).</li><li>Multiply by Xᵀy to recover β̂₁ = Sₓᵧ/Sₓₓ and β̂₀ = ȳ−β̂₁x̄.</li><li>Calculate XᵀX, its inverse, and β̂ for x = (−1,0,1), y = (1,2,6).</li><li>If a duplicate predictor column is added, explain what fails in the inverse calculation and why the best fitted vector remains unique.</li></ol><form class="lesson-check module-check" hidden data-answers="[{&quot;name&quot;:&quot;det&quot;,&quot;label&quot;:&quot;Determinant in the example&quot;,&quot;value&quot;:6,&quot;hint&quot;:&quot;Use nSₓₓ with n = 3 and Sₓₓ = 2.&quot;,&quot;tolerance&quot;:0.001},{&quot;name&quot;:&quot;slope&quot;,&quot;label&quot;:&quot;Slope estimate&quot;,&quot;value&quot;:2.5,&quot;hint&quot;:&quot;Multiply the second diagonal inverse entry by the second entry of Xᵀy.&quot;,&quot;tolerance&quot;:0.001}]"><label>Determinant in the example<input name="det" type="number" step="any" required></label><label>Slope estimate<input name="slope" type="number" step="any" required></label><button type="submit">Check numerical values</button><p class="check-feedback" role="status"></p></form><details><summary>Strategy hint</summary><div class="answer-body"><p>Expand Sₓₓ as ∑xᵢ²−(∑xᵢ)²/n. The off-diagonal centered terms vanish for the concrete design.</p></div></details><details><summary>Worked reasoning for all parts</summary><div class="answer-body"><h4>Scratch work</h4><p>Write dimensions first. The product XᵀX is only 2×2 even though there are n observations, so the inverse rule can be checked directly.</p><h4>(a)–(c) Translate each entry</h4><p>The rows of XᵀX are (n,∑xᵢ) and (∑xᵢ,∑xᵢ²); Xᵀy = (∑yᵢ,∑xᵢyᵢ). Their dimensions are 2×2 and 2×1. The determinant n∑xᵢ²−(∑xᵢ)² equals nSₓₓ. The inverse has rows (∑xᵢ²,−∑xᵢ)/(nSₓₓ) and (−∑xᵢ,n)/(nSₓₓ). Its second row times Xᵀy is [∑xᵢyᵢ−x̄∑yᵢ]/Sₓₓ = Sₓᵧ/Sₓₓ. The first normal equation then gives the intercept formula.</p><h4>(d)–(e) Check the example and the boundary</h4><p>For the stated data XᵀX = diag(3,2), its inverse is diag(1/3,1/2), and Xᵀy = (9,5), so β̂ = (3,2.5). Duplicating a column creates a nonzero v with Xv = 0, making XᵀX singular. Different coefficients can then produce the same predictions. The closest point in the column space is still unique: if two distinct fitted vectors minimized distance, their midpoint would have strictly smaller squared distance.</p><p><strong>Synthesis:</strong> the inverse formula requires identifiable coefficients; least squares as a closest fitted vector does not.</p></div></details></article><article class="lesson-practice" id="question-2"><h3>Question 2. Which sum of squares is a chi-square variable?</h3><p class="goal"><strong>Goal:</strong> Connect centering, projection, and distributional assumptions without confusing their roles.</p><p>Let J = 11ᵀ/n, C = I−J, and let H be the full-column-rank hat matrix for a model containing an intercept.</p><ol class="lesson-parts"><li>Prove J² = J and hence C² = C. Show C is symmetric.</li><li>Show Cy = y−ȳ1 and yᵀCy = ∑(yᵢ−ȳ)².</li><li>Prove that I−H is symmetric idempotent and has rank n−p. Explain why its quadratic form equals SSE.</li><li>Under Gaussian errors, derive the distribution of SSE/σ² by using orthonormal coordinates.</li><li>Does YᵀCY/σ² always have a central χ²n−1 distribution in a regression with a nonzero slope? State the condition on the mean vector.</li></ol><details><summary>Strategy hint</summary><div class="answer-body"><p>Idempotence turns AᵀA into A. A central chi-square additionally requires the retained mean coordinates to be zero.</p></div></details><details><summary>Worked reasoning for all parts</summary><div class="answer-body"><h4>Scratch work</h4><p>First establish deterministic matrix identities. Only after that introduce the Gaussian model and inspect which part of its mean survives.</p><h4>(a)–(c) Verify the geometry</h4><p>Since 1ᵀ1 = n, J² = 1(1ᵀ1)1ᵀ/n² = J. Transposition leaves J unchanged, giving Cᵀ = C and C² = I−2J+J² = C. The product Jy is ȳ1. Therefore yᵀCy = yᵀCᵀCy = ‖Cy‖². Similarly, Hᵀ = H and H² = H imply these properties for I−H. In an orthonormal eigenbasis, H has p ones and n−p zeros, so I−H has rank n−p. Its quadratic form is the squared residual norm.</p><h4>(d)–(e) Check the mean before naming the law</h4><p>For A = I−H, AY = Aε because AXβ = 0. The n−p retained Gaussian coordinates, divided by σ, are independent standard normals. Their squared sum is χ²n−p. For C, the required condition is C E[Y] = 0: the mean vector must be constant. A nonzero slope with varying x leaves a nonzero centered mean, so the law is noncentral rather than central.</p><p><strong>Synthesis:</strong> a projection determines the number of retained coordinates; the mean and Gaussian assumptions determine their distribution.</p></div></details></article></div></section>
+<section class="band" id="reference"><div class="wrap"><h2>R and further exploration</h2><p class="reference-note">The R example connects the calculations to a fitted model. The lesson’s mathematical arguments do not depend on running R.</p><details class="rcard" open>
         <summary><span>Sample R Code — Centering Matrix SST & Matrix (XᵀX)⁻¹ Verification</span><span class="tag">Christou Wk 6 & 8</span></summary>
         <div class="codewrap"><button type="button" class="copybtn">Copy R</button><pre><code>y &lt;- mtcars$mpg; n &lt;- length(y)
 C &lt;- diag(n) - matrix(1/n, n, n)
@@ -83,31 +24,6 @@ c(quad_SST = drop(t(y) %*% C %*% y), base_SST = sum((y - mean(y))^2))
 # Explicit 2x2 determinant identity n*sum(x^2) - (sum(x))^2 = n*Sxx
 x &lt;- mtcars$wt
 c(det_XtX = det(crossprod(cbind(1, x))), n_Sxx = n * sum((x - mean(x))^2))</code></pre></div>
-      </details>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap">
-      <h2>Practice Problems</h2>
-      <p class="lede">Practice explicit matrix inversion and quadratic forms from Christou Summer Week 4 & Spring Week 8.</p>
-      <div class="probs">
-        <div class="prob">
-          <h4>Problem 3.1: Centering Matrix SST & Exact 2×2 Inverse</h4>
-          <p class="goal"><b>Goal:</b> Bridge matrix algebra back to scalar sums of squares.</p>
-          <ol class="parts">
-<li>Prove that $n\sum x_i^2 - (\sum x_i)^2 = n\sum (x_i - \bar{x})^2$.</li>
-<li>Let $C = I_n - \frac{1}{n}\mathbf{1}\mathbf{1}^\top$. Show that $C$ is symmetric and idempotent ($C^2 = C$), and verify $y^\top C y = \sum (y_i - \bar{y})^2$.</li>
-          </ol>
-          <details class="sol"><summary>Show Solution &amp; R Code</summary><div class="solbody"><p><b>(a)</b> $n\sum(x_i - \bar{x})^2 = n(\sum x_i^2 - 2\bar{x}\sum x_i + n\bar{x}^2) = n\sum x_i^2 - 2(\sum x_i)^2 + (\sum x_i)^2 = n\sum x_i^2 - (\sum x_i)^2$.</p><p><b>(b)</b> $C^\top = C$ clearly, and $(\frac{1}{n}\mathbf{1}\mathbf{1}^\top)^2 = \frac{1}{n^2}\mathbf{1}(n)\mathbf{1}^\top = \frac{1}{n}\mathbf{1}\mathbf{1}^\top$, so $C^2 = I - 2J + J^2 = C$. Thus $y^\top C y = (Cy)^\top(Cy) = \sum(y_i - \bar{y})^2$.</p></div></details>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <nav class="pager" aria-label="Module navigation">
-    <a href="02-residuals-anova-slr.html">← Module 2: Residual Covariance, t/F Pivots & SLR ANOVA</a>
-    <a href="04-omitted-variable-bias.html">Module 4: Omitted Variable Bias & Covariance Decomposition →</a>
-  </nav>
-</body>
-</html>
+      </details><details class="extension-lab"><summary>Open additional simulation</summary><div><p>Rotate the one-dimensional fitted subspace and change the response coordinates. In this two-dimensional example, H projects onto a line and I−H onto the perpendicular line. The three norm readouts verify the Pythagorean identity; they do not display a regression scatterplot.</p><div class="bench" data-lab="colspace-proj"></div></div></details></div></section>
+</main><nav class="pager" aria-label="Module navigation"><a href="02-residuals-anova-slr.html">← Previous: Residual dependence, uncertainty, and regression ANOVA</a><a href="04-omitted-variable-bias.html">Next: Omitted-variable bias and the variance tradeoff →</a></nav>
+</body></html>

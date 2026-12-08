@@ -4,100 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stats 100C (Nicolas Christou) Interactive Study Guide</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
   <link rel="stylesheet" href="../assets/study-guide.css">
+  <link rel="stylesheet" href="../assets/least-squares.css">
+  <link rel="stylesheet" href="../assets/stats100c.css">
   <script src="../assets/study-guide.js"></script>
+  <script defer src="../../assets/stream-shader.js"></script>
 </head>
-<body>
+<body data-voice="madder">
   <nav class="topbar" aria-label="Course">
     <div class="topbar-links">
-      <a href="../../teaching.html">← Teaching</a>
+      <a class="brand-link" href="../../index.html">Abhishek</a><span aria-hidden="true">/</span>
+      <a href="../../teaching.html">Teaching</a>
       <span style="color:var(--soft)">·</span>
       <span style="color:var(--ind)">Stats 100C · Nicolas Christou</span>
       <span style="color:var(--soft)">·</span>
       <span>Linear Models (Nicolas Christou) — Discussion Study Guide</span>
     </div>
-    <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+    <div class="topbar-meta">
+      <span class="stream-clock" aria-hidden="true">STREAM t=0124</span>
+      <button id="themeBtn" type="button">Toggle theme</button>
+    </div>
   </nav>
+  <section class="canopy-stage" data-default-channel="madder" aria-label="Interactive time-series silk shader banner">
+    <div class="canopy-canvas-wrap">
+      <canvas class="canopy-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="canopy-labels">
+      <div class="chord-toggles" role="group" aria-label="Accent chord stream filter">
+        <button type="button" class="chord-btn" data-channel="all" aria-pressed="false">All Chords</button>
+        <button type="button" class="chord-btn" data-channel="indigo" aria-pressed="false"><span class="swatch" style="background:var(--indigo)"></span>Indigo</button>
+        <button type="button" class="chord-btn" data-channel="madder" aria-pressed="true"><span class="swatch" style="background:var(--madder-raw)"></span>Madder</button>
+        <button type="button" class="chord-btn" data-channel="saffron" aria-pressed="false"><span class="swatch" style="background:var(--saffron-raw)"></span>Saffron</button>
+        <button type="button" class="chord-btn" data-pause="true" aria-pressed="false">Pause stream</button>
+      </div>
+      <div class="stream-meta">Linear Models & Regression · Chord II</div>
+    </div>
+  </section>
 
   <header class="band" style="border-top:0">
     <div class="wrap">
       <h1>Stats 100C (Nicolas Christou) Interactive Study Guide</h1>
       <p class="lede">Interactive companion to UCLA Stats 100C (Nicolas Christou, Summer 2025 &amp; Spring 2026). Covers summation &amp; Lagrange multiplier BLUE derivations, residual covariances &amp; SLR ANOVA, matrix centering &amp; quadratic forms, omitted variable bias, and Restricted / Generalized Least Squares.</p>
+      <aside class="shared-core-link" aria-label="Start the Stats 100C sequence"><a href="../stats100c-core/least-squares.html">Start with shared least squares →</a><p>Then follow Modules 1–5 in order. Each module states its prerequisites, defines its notation, and develops two larger practice questions with hints and worked reasoning.</p></aside>
       <p class="note" style="margin-top:10px"><b>Faculty assisted:</b> Nicolas Christou (Summer 2025 &amp; Spring 2026) · <a href="https://statistics.ucla.edu/index.php/people1/all-faculty/faculty/">UCLA Statistics Faculty Directory</a></p>
+      <h2 class="sr-only">Course Modules</h2>
       <div class="mod-grid">
         <a class="mod-card" href="modules/01-summation-slr-blue.html">
           <div>
-            <div class="mnum">Module 01 · Summer Wk 1 & Spring Wk 1–2 · Lagrange BLUE</div>
-            <h3>Summation Algebra & Scalar BLUE Derivation</h3>
-            <p>Summation identities ∑(xᵢ−x̄)=0, SLR OLS normal equations, and deriving BLUE weights aᵢ explicitly via Lagrange multipliers.</p>
-          </div>
+<h3>From centered sums to optimal unbiased weights</h3>
+            <p>Why do the least-squares slope weights have their particular form? Start with three observations, then prove that no other linear unbiased weights have smaller variance.</p>
+<div class="mnum">Module 01 · Summer Wk 1 & Spring Wk 1–2 · Lagrange BLUE</div>
+</div>
           <div class="mfoot">Open Module 1 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/02-residuals-anova-slr.html">
           <div>
-            <div class="mnum">Module 02 · Summer Wk 2–3 & Spring Wk 3–4</div>
-            <h3>Residual Covariance, t/F Pivots & SLR ANOVA</h3>
-            <p>Proving Cov(eᵢ, eⱼ), Cov(Ŷᵢ, eⱼ) = 0, Normal sampling distributions of β̂₀ & β̂₁, S² = SSE/(n−2), and F = (R²/(1−R²))(n−2).</p>
-          </div>
+<h3>Residual dependence, uncertainty, and regression ANOVA</h3>
+            <p>Independent errors do not produce independent fitted residuals. Work out the covariance created by fitting, then distinguish algebraic decompositions from Gaussian sampling results.</p>
+<div class="mnum">Module 02 · Summer Wk 2–3 & Spring Wk 3–4</div>
+</div>
           <div class="mfoot">Open Module 2 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/03-matrix-ols-quadratic.html">
           <div>
-            <div class="mnum">Module 03 · Summer Wk 4 & Spring Wk 6, 8</div>
-            <h3>Matrix OLS, Centering & Quadratic Forms</h3>
-            <p>Converting SLR (XᵀX)⁻¹ into matrix form, centering matrix (I − 1/n·11ᵀ), chi-square quadratic forms yᵀ(I − H)y/σ², and nested F-tests.</p>
-          </div>
+<h3>Matrix least squares, centering, and quadratic forms</h3>
+            <p>Translate the scalar calculations into matrix operations you can check entry by entry. Then explain why a residual sum of squares has a chi-square distribution under Gaussian errors.</p>
+<div class="mnum">Module 03 · Summer Wk 4 & Spring Wk 6, 8</div>
+</div>
           <div class="mfoot">Open Module 3 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/04-omitted-variable-bias.html">
           <div>
-            <div class="mnum">Module 04 · Spring Wk 7 · Omitted Variables</div>
-            <h3>Omitted Variable Bias & Covariance Decomposition</h3>
-            <p>Deriving E[β̂_red] = β₁ + (XᵀX)⁻¹XᵀZβ₂, proving Var(β̂_full) = σ²[(XᵀX)⁻¹ + LMLᵀ], and analyzing the bias–variance tradeoff.</p>
-          </div>
+<h3>Omitted-variable bias and the variance tradeoff</h3>
+            <p>When a predictor is left out, which coefficient are we estimating? Derive the change in expectation, then compare variance and mean squared error for the same target.</p>
+<div class="mnum">Module 04 · Spring Wk 7 · Omitted Variables</div>
+</div>
           <div class="mfoot">Open Module 4 &amp; Practice Problems →</div>
         </a>
         <a class="mod-card" href="modules/05-restricted-gls.html">
           <div>
-            <div class="mnum">Module 05 · Summer Wk 6 & Spring Wk 9–10 · RLS & GLS</div>
-            <h3>Restricted Least Squares & Generalized LS</h3>
-            <p>Constrained estimation (Cβ = γ) via Lagrange multipliers, weighted & generalized least squares (Cov(ε) = σ²V), and Aitken's Theorem.</p>
-          </div>
+<h3>Restrictions and the right least-squares metric</h3>
+            <p>Restrictions change which coefficient vectors are allowed. Unequal or correlated error variances change how residuals should be measured. Work through these two changes separately, then connect them.</p>
+<div class="mnum">Module 05 · Summer Wk 6 & Spring Wk 9–10 · RLS & GLS</div>
+</div>
           <div class="mfoot">Open Module 5 &amp; Practice Problems →</div>
         </a>
       </div>
     </div>
   </header>
 
-  <section class="band">
-    <div class="wrap">
-      <h2>Quick Comparison: Core Methods &amp; Diagnostics</h2>
-      <p class="lede">Review the assumptions, main strengths, and common pitfalls of each topic before diving into the interactive modules.</p>
-      <div class="card" style="margin-top:16px;overflow-x:auto">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>Method / Concept</th>
-              <th>Required Conditions</th>
-              <th>Main Strength</th>
-              <th>Common Pitfall</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><b>Scalar Lagrange BLUE</b></td><td>$E[\sum a_i Y_i]$ unbiased, $\text{Cov}(\varepsilon)=\sigma^2 I$</td><td>Explicitly constructs optimal weights $k_i = (x_i-\bar{x})/S_{xx}$</td><td>Treating covariates $x_i$ as random in expectations</td></tr>
-            <tr><td><b>Residuals &amp; SLR ANOVA</b></td><td>Zero-mean uncorrelated Normal errors</td><td>$\text{Cov}(\bar{Y}, \hat{\beta}_1)=0$ &amp; $F = \frac{R^2}{1-R^2}(n-2)$</td><td>Assuming residuals $e_i, e_j$ are independent</td></tr>
-            <tr><td><b>Centering &amp; Quadratic Forms</b></td><td>Symmetric idempotent matrix $A$ of rank $r$</td><td>$\text{SST} = y^\top(I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top)y$, $\chi^2_r$ laws</td><td>Forgetting non-centrality when $A\mu \ne 0$</td></tr>
-            <tr><td><b>Omitted Variable Bias</b></td><td>True $y = X\beta_1 + Z\beta_2 + \varepsilon$</td><td>Quantifies bias $(X^\top X)^{-1}X^\top Z\beta_2$ vs variance drop</td><td>Ignoring bias when reduced SE looks narrower</td></tr>
-            <tr><td><b>RLS &amp; GLS / WLS</b></td><td>$C\beta = \gamma$ or known $\text{Cov}(\varepsilon) = \sigma^2 V$</td><td>Recovers BLUE under heteroskedastic/correlated errors</td><td>Using plain OLS SEs when $V \ne I$</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+  <section class="band course-recap"><div class="wrap"><h2>After the modules: check the assumptions</h2><p class="lede">Use this recap after working through the sequence. In these modules, p counts all design columns, including an intercept when present, so residual degrees of freedom are n−p.</p><div class="card" style="margin-top:16px;overflow-x:auto"><table class="tbl"><thead><tr><th>Module</th><th>Required conditions</th><th>Main conclusion</th><th>Boundary to remember</th></tr></thead><tbody><tr><th scope="row"><a href="modules/01-summation-slr-blue.html#ideas">From centered sums to optimal unbiased weights</a></th><td data-label="Required conditions">Fixed varying predictors; zero-mean, uncorrelated errors with a common variance.</td><td data-label="Main conclusion">OLS weights minimize variance within the linear unbiased class.</td><td data-label="Boundary to remember">BLUE does not compare biased estimators or require Gaussian errors.</td></tr><tr><th scope="row"><a href="modules/02-residuals-anova-slr.html#ideas">Residual dependence, uncertainty, and regression ANOVA</a></th><td data-label="Required conditions">Moment conditions for covariance; Gaussian errors and positive residual degrees of freedom for exact inference.</td><td data-label="Main conclusion">Fitting creates residual dependence; the slope t² and ANOVA F agree.</td><td data-label="Boundary to remember">Residual covariance can be positive or negative; high R² alone does not guarantee precision.</td></tr><tr><th scope="row"><a href="modules/03-matrix-ols-quadratic.html#ideas">Matrix least squares, centering, and quadratic forms</a></th><td data-label="Required conditions">Full column rank for the inverse formula; Gaussian errors and a removed mean for a central chi-square law.</td><td data-label="Main conclusion">Centering and regression residualization are distinct projections.</td><td data-label="Boundary to remember">Symmetric idempotence alone does not make a quadratic form centrally chi-square.</td></tr><tr><th scope="row"><a href="modules/04-omitted-variable-bias.html#ideas">Omitted-variable bias and the variance tradeoff</a></th><td data-label="Required conditions">A stated full mean model, fixed full-rank design, and common error variance.</td><td data-label="Main conclusion">The exact reduced-model bias is the projected omitted mean contribution.</td><td data-label="Boundary to remember">Zero omitted coefficients or orthogonal blocks are sufficient conditions; cancellations can also remove bias.</td></tr><tr><th scope="row"><a href="modules/05-restricted-gls.html#ideas">Restrictions and the right least-squares metric</a></th><td data-label="Required conditions">Independent restriction rows; a correct known positive-definite covariance shape for GLS.</td><td data-label="Main conclusion">Restrictions change allowed coefficients; GLS changes the residual metric.</td><td data-label="Boundary to remember">A false restriction introduces bias. Coefficient scale invariance does not imply uncertainty invariance.</td></tr></tbody></table></div></div></section>
 </body>
 </html>

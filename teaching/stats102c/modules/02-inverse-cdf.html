@@ -4,19 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 2: Inverse CDF &amp; Variable Transformations — Stats 102C</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/common.js"></script>
 </head>
-<body>
+<body data-voice="indigo">
 <nav class="topbar" aria-label="Module">
-  <div class="topbar-links"><a href="../../../teaching.html">← Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 2 of 8: Inverse CDF &amp; Variable Transformations</span></div>
-  <button id="themeBtn" type="button" style="min-height:32px;padding:0 12px;font-size:13px">Toggle dark/light</button>
+  <div class="topbar-links"><a class="brand-link" href="../../../index.html">Abhishek</a><span aria-hidden="true">/</span> <a href="../../../teaching.html">Teaching</a> <span style="color:var(--soft)">·</span> <a href="../index.html">All Modules</a> <span style="color:var(--soft)">·</span> <span>Module 2 of 8: Inverse CDF &amp; Variable Transformations</span></div>
+  <div class="topbar-meta"><span class="stream-clock" aria-hidden="true">STATS 102C · LAB</span><button id="themeBtn" type="button">Toggle theme</button></div>
 </nav>
+<div class="chord-rule" aria-hidden="true"></div>
 
 <header class="band" style="border-top:0">
 <div class="wrap">
@@ -35,6 +34,7 @@
   <h2>Block A: The Inverse-CDF Method</h2>
   <p class="lede">Suppose we want to sample values of $X$, which has a known CDF $F_X(x)$. Because $P(U \le u) = u$ for $U \sim \text{Unif}(0, 1)$, mapping $U$ backward through $F_X^{-1}$ turns uniform vertical draws into horizontal draws from $X$.</p>
 
+  <h2 class="sr-only">Core Theory and Methods</h2>
   <div class="method-grid">
     <div class="card">
       <div class="sec-label">Overview</div>
@@ -129,7 +129,7 @@ x_disc &lt;- sapply(u, function(ui) min(which(cdf_vals &gt;= ui)))</code></pre><
   <h3 style="margin-top:26px">Inverse-CDF Practice Problems (Similar to HW #2 &amp; HW #3)</h3>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 2.1: Inverse-CDF Drill 1 — Weibull Distribution</h4>
+      <h3>Problem 2.1: Inverse-CDF Drill 1 — Weibull Distribution</h3>
       <p class="goal"><b>Overarching goal:</b> Derive and implement an Inverse-CDF sampler for $X \sim \text{Weibull}(k, \lambda)$ with PDF $f_X(x) = \frac{k}{\lambda}(x/\lambda)^{k-1}e^{-(x/\lambda)^k}$ ($x \ge 0$).</p>
       <ol class="parts">
         <li>Integrate $f_X(t)$ from $0$ to $x$ via $w = (t/\lambda)^k$ to find $F_X(x)$.</li>
@@ -148,7 +148,7 @@ probs &lt;- c(0.1, 0.5, 0.9); rbind(sample = quantile(x, probs), theory = qweibu
     </div>
 
     <div class="prob">
-      <h4>Problem 2.2: Inverse-CDF Drill 2 — Logistic Distribution</h4>
+      <h3>Problem 2.2: Inverse-CDF Drill 2 — Logistic Distribution</h3>
       <p class="goal"><b>Overarching goal:</b> Sample from the Logistic distribution with CDF $F_X(x) = \frac{1}{1 + e^{-(x-\mu)/s}}$ ($x \in \mathbb{R}, s &gt; 0$) using the Inverse-CDF method.</p>
       <ol class="parts">
         <li>Verify $F_X(x)$ is strictly increasing from $0$ to $1$.</li>
@@ -167,7 +167,7 @@ probs &lt;- c(0.1, 0.5, 0.9); rbind(sample = quantile(x, probs), theory = qlogis
     </div>
 
     <div class="prob">
-      <h4>Problem 2.3: Inverse-CDF Drill 3 — Mixed CDF with a Jump at $0$</h4>
+      <h3>Problem 2.3: Inverse-CDF Drill 3 — Mixed CDF with a Jump at $0$</h3>
       <p class="goal"><b>Overarching goal:</b> Check why the generalized inverse $F_X^-(u) = \inf\{x : F_X(x) \ge u\}$ works for $F_X(x) = 0.4 + 0.6(1 - e^{-x})$ ($x \ge 0$), while forward PIT fails.</p>
       <ol class="parts">
         <li>Evaluate $F_X^-(u)$ separately on $u \in (0, 0.4]$ and $u \in (0.4, 1)$.</li>
@@ -186,7 +186,7 @@ c(prob_zero = mean(x == 0), cond_mean_pos = mean(x[x &gt; 0]))</code></pre></div
     </div>
 
     <div class="prob">
-      <h4>Problem 2.4: Discrete Inverse-CDF Search Efficiency</h4>
+      <h3>Problem 2.4: Discrete Inverse-CDF Search Efficiency</h3>
       <p class="goal"><b>Overarching goal:</b> Determine how category ordering impacts the speed of discrete linear search <code>min(which(cumsum(p) &gt;= u))</code>.</p>
       <ol class="parts">
         <li>Write the expected number of comparisons for linear search over ordered probabilities $(p_1, \dots, p_K)$.</li>
@@ -322,7 +322,7 @@ X_mvn &lt;- t(L %*% matrix(rnorm(4 * n), nrow = 4) + mu)</code></pre></div>
   <h3 style="margin-top:26px">Transformation &amp; Jacobian Practice Problems (Similar to HW #4)</h3>
   <div class="probs">
     <div class="prob">
-      <h4>Problem 2.5: Invertible Jacobian Drill — Inverse-Gamma &amp; Pareto</h4>
+      <h3>Problem 2.5: Invertible Jacobian Drill — Inverse-Gamma &amp; Pareto</h3>
       <p class="goal"><b>Overarching goal:</b> Practice computing the Jacobian $|dx/dy|$ and tracking the transformed support carefully (fixing common pitfalls from Week 3 notes).</p>
       <ol class="parts">
         <li>Let $X \sim \text{Gamma}(\alpha, \beta)$ with shape-scale PDF $f_X(x) = \frac{1}{\Gamma(\alpha)\beta^\alpha}x^{\alpha-1}e^{-x/\beta}$ ($x &gt; 0$). Set $Y = 1/X$. Find $x = g^{-1}(y)$, the Jacobian $\left|\frac{dx}{dy}\right|$, and the PDF $f_Y(y)$ on $y &gt; 0$.</li>
@@ -342,7 +342,7 @@ c(min_y = min(y_pareto), sample_mean = mean(y_pareto), exact_mean = 4 * 2 / (4 -
     </div>
 
     <div class="prob">
-      <h4>Problem 2.6: Non-Invertible Transformation — $Y = X^2$ &amp; $\chi_1^2 \to N(0,1)$</h4>
+      <h3>Problem 2.6: Non-Invertible Transformation — $Y = X^2$ &amp; $\chi_1^2 \to N(0,1)$</h3>
       <p class="goal"><b>Overarching goal:</b> Master splitting the domain for 2-to-1 transformations and see how randomizing the sign inverts $Y = X^2$.</p>
       <ol class="parts">
         <li>Let $X \sim N(0, 1)$ and $Y = X^2$. Why can't we apply the single-branch formula $f_X(g^{-1}(y))|dg^{-1}/dy|$ directly?</li>
@@ -361,7 +361,7 @@ probs &lt;- c(0.05, 0.25, 0.5, 0.75, 0.95); rbind(sample = quantile(z, probs), e
     </div>
 
     <div class="prob">
-      <h4>Problem 2.7: Convolutions vs. Transformations ($Z = X + Y$)</h4>
+      <h3>Problem 2.7: Convolutions vs. Transformations ($Z = X + Y$)</h3>
       <p class="goal"><b>Overarching goal:</b> Compute the density of a sum of independent random variables via convolution and verify it against Monte Carlo sampling.</p>
       <ol class="parts">
         <li>Let $X, Y \stackrel{\text{iid}}{\sim} \text{Exp}(1)$ and $Z = X + Y$. Write the convolution integral $f_Z(z) = \int_{-\infty}^\infty f_X(t)f_Y(z - t)\,dt$.</li>
@@ -381,7 +381,7 @@ curve(dgamma(x, shape = 2, rate = 1), add = TRUE, col = "steelblue", lwd = 2)</c
     </div>
 
     <div class="prob">
-      <h4>Problem 2.8: Multivariate Linear Transformation — MVN via Cholesky (HW #5 Q1)</h4>
+      <h3>Problem 2.8: Multivariate Linear Transformation — MVN via Cholesky (HW #5 Q1)</h3>
       <p class="goal"><b>Overarching goal:</b> Extend single-variable transformations to $d$ dimensions by mapping independent standard normals $Z \sim N_d(0, I)$ into $X = LZ + \mu \sim N_d(\mu, \Sigma)$.</p>
       <ol class="parts">
         <li>Suppose $Z \sim N_d(0, I_d)$ and we apply the affine transformation $X = A Z + \mu$. Show that $E[X] = \mu$ and $\text{Cov}(X) = A A^T$, explaining why we choose $A = L$ from $\Sigma = L L^T$.</li>
