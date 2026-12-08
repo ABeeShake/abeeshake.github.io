@@ -34,6 +34,8 @@ Underlined concepts open definitions and suggested interactions in the actual re
 3. In the repository, go to Settings → Pages. Under Build and deployment, choose Deploy from a branch, branch `main`, folder `/ (root)`, and save.
 4. Changes can take up to 10 minutes to appear. The site will be at `https://<username>.github.io/`.
 
+Before pushing changes to local stylesheets or JavaScript, run `node tools/version-assets.cjs` and include the updated HTML in the commit. It adds a short content hash to each local CSS/JS URL, so a new deployment requests changed files instead of combining new markup with an older cached layout or animation script. Relative paths work at both a user-site root and a project-site subdirectory. The checked-in files deploy directly; GitHub Pages needs no runtime or custom server. The Stats 100C authoring command refreshes these versions automatically. `node tools/version-assets.cjs --check` verifies that the references are current.
+
 ## Adding a project
 
 Create a folder under `projects/` containing an `index.html`, then add a card for it in `projects/index.html`.

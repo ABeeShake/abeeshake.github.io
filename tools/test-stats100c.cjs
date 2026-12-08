@@ -60,7 +60,7 @@ for(const [key,l] of Object.entries(lessons)){
  assert.ok(html.includes('data-stats100c="'+key+'"'));assert.ok(html.includes('<details class="rcard"'));
  for(const [,href]of html.matchAll(/href="([^"]+)"/g)){
   if(/^(https?:|mailto:)/.test(href)||href.startsWith('#'))continue;
-  assert.ok(fs.existsSync(path.resolve(path.dirname(filename),href.split('#')[0])),filename+' → '+href);
+  assert.ok(fs.existsSync(path.resolve(path.dirname(filename),href.split(/[?#]/)[0])),filename+' → '+href);
  }
  assert.ok(!html.includes('prediction list'));assert.ok(!html.includes('predictionss'));
 }

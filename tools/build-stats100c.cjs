@@ -82,4 +82,6 @@ for(const branch of ['christou','leong']) {
   html=html.replace(/^.*cdn\.jsdelivr\.net\/npm\/katex.*\n/gm,'');
   fs.writeFileSync(target,html);
 }
-console.log('Generated 10 Stats 100C modules and updated both course indexes. Original R examples retained.');
+const { versionAssets } = require('./version-assets.cjs');
+versionAssets(root);
+console.log('Generated 10 Stats 100C modules and updated both course indexes. Original R examples retained; local CSS/JS asset versions refreshed.');
